@@ -1,0 +1,23 @@
+openFDA Data Terms & Licensing Notification
+===========================================
+Recorded UTC: 2026-12-23T10:11:00Z
+Repository: sneed-and-feed/maude-verify
+
+NOTICE TO USER:
+Before downloading or querying openFDA data, review the openFDA API terms of
+service and licensing conditions at:
+  - API Terms: https://open.fda.gov/apis/
+  - License:   https://open.fda.gov/license/
+
+Key Attribution & Compliance Requirements:
+1. openFDA data is made available under CC0 1.0 Universal (Public Domain
+   Dedication) unless otherwise noted, subject to the openFDA disclaimer:
+   "Do not rely on openFDA to make decisions regarding medical care. While we
+   make every effort to ensure that data is accurate, you should assume all
+   results are unvalidated."
+2. Every harvest manifest (data/manifest.json), forensic report, and explorer
+   footer in this repository pins openFDA's `meta.last_updated` timestamp and
+   explicitly documents all schema projections and analytical transformations.
+3. Live API queries use the rate-limited wrapper (`scripts/openfda_query.py`)
+   with `FDA_API_KEY` from the environment (respecting 240 req/min and
+   120,000 req/day limits).

@@ -1,0 +1,117 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python ${{ matrix.python-version }} · Tests, Verdicts & Z3 Proofs
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+
+      - name: Set up Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: uv sync --frozen --extra dev --python ${{ matrix.python-version }}
+
+      - name: Run synthetic and regression tests
+        run: uv run --no-sync pytest -v
+
+      - name: Validate verdict files against JSON schema
+        run: |
+          if [ ! -f data/docket.json ]; then
+            echo "Pre-harvest scaffold state: data/docket.json not yet generated."
+            exit 0
+          fi
+          COUNT=$(find verdicts -maxdepth 1 -name 'DK-*.json' | wc -l)
+          if [ "$COUNT" -ge 32 ]; then
+            uv run --no-sync python scripts/validate_verdicts.py --require-complete --require-verified
+          else
+            uv run --no-sync python scripts/validate_verdicts.py
+          fi
+
+      - name: Replay docket and all exported Z3 SMT-LIB2 proofs
+        run: |
+          if [ ! -f data/docket.json ]; then
+            echo "Pre-harvest scaffold state: skipping corpus witness replay (covered by pytest)."
+            exit 0
+          fi
+          uv run --no-sync python scripts/verify_witness.py --docket data/docket.json --limit 32
+          uv run --no-sync python scripts/verify_witness.py --all-smt
+
+      - name: Verify site/data.json drift (when explorer is present)
+        run: |
+          if [ -f site/data.json ]; then
+            uv run --no-sync python scripts/build_site_data.py
+            git diff --exit-code site/data.json
+          else
+            echo "Wave 1/2 state: site/data.json not yet generated (built in Wave 3)."
+          fi
+
+  artifacts:
+    name: JSON Artifacts & Explorer Dry-Run
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate tracked JSON artifacts
+        run: |
+          node -e '
+            const fs = require("fs");
+            const candidates = [
+              "schemas/verdict.schema.json",
+              "data/docket.json",
+              "data/manifest.json",
+              "data/prevalence_summary.json",
+              "data/manufacturer_clusters.json",
+              "site/data.json",
+            ];
+            const files = [
+              ...candidates.filter((f) => fs.existsSync(f)),
+              ...(fs.existsSync("verdicts")
+                ? fs.readdirSync("verdicts").filter((f) => f.endsWith(".json")).map((f) => `verdicts/${f}`)
+                : []),
+            ];
+            for (const f of files) JSON.parse(fs.readFileSync(f, "utf8"));
+            console.log(`Parsed ${files.length} JSON files cleanly.`);
+          '
+
+      - name: Check static explorer and Wrangler dry-run (when site/ is present)
+        run: |
+          if [ -f site/app.js ]; then
+            node --check site/app.js
+            npx -y wrangler deploy --dry-run
+          else
+            echo "Wave 1/2 state: site/app.js not yet generated (built in Wave 3)."
+          fi

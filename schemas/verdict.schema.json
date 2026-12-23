@@ -1,0 +1,274 @@
+{
+  "$defs": {
+    "ContaminationHit": {
+      "description": "Downstream paper, review, guideline, or ML benchmark affected by MAUDE anomalies.",
+      "properties": {
+        "citing_source": {
+          "$ref": "#/$defs/LiteratureSource"
+        },
+        "contaminated_claim": {
+          "minLength": 10,
+          "title": "Contaminated Claim",
+          "type": "string"
+        },
+        "impact_severity": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ],
+          "title": "Impact Severity",
+          "type": "string"
+        }
+      },
+      "required": [
+        "citing_source",
+        "contaminated_claim",
+        "impact_severity"
+      ],
+      "title": "ContaminationHit",
+      "type": "object"
+    },
+    "LiteratureSource": {
+      "description": "Verified external literature or regulatory reference.",
+      "properties": {
+        "source_type": {
+          "enum": [
+            "pubmed",
+            "europepmc",
+            "arxiv",
+            "fda",
+            "openfda",
+            "journal_web",
+            "other"
+          ],
+          "title": "Source Type",
+          "type": "string"
+        },
+        "identifier": {
+          "description": "PMID, PMCID, arXiv ID, FDA Recall/510(k)/PMA ID, or DOI",
+          "minLength": 2,
+          "title": "Identifier",
+          "type": "string"
+        },
+        "url": {
+          "pattern": "^https?://",
+          "title": "Url",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 3,
+          "title": "Title",
+          "type": "string"
+        },
+        "relevance": {
+          "minLength": 5,
+          "title": "Relevance",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_type",
+        "identifier",
+        "url",
+        "title",
+        "relevance"
+      ],
+      "title": "LiteratureSource",
+      "type": "object"
+    }
+  },
+  "description": "Strict machine-validated Wave 2 forensic & red-team verdict schema.",
+  "properties": {
+    "docket_id": {
+      "pattern": "^DK-\\d{2}$",
+      "title": "Docket Id",
+      "type": "string"
+    },
+    "invariant_id": {
+      "enum": [
+        "INV-TIME-DAG",
+        "INV-COUNT-SMT",
+        "INV-RECLASS",
+        "INV-LINK-510K",
+        "INV-SCHEMA",
+        "INV-CLONE",
+        "INV-XREF-LIT"
+      ],
+      "title": "Invariant Id",
+      "type": "string"
+    },
+    "sub_rule": {
+      "title": "Sub Rule",
+      "type": "string"
+    },
+    "proof_backing": {
+      "enum": [
+        "Z3_SMT_UNSAT",
+        "EXACT_ARITHMETIC",
+        "INTERVAL_ORDER",
+        "GRAPH_REACHABILITY",
+        "HEURISTIC_SCREEN"
+      ],
+      "title": "Proof Backing",
+      "type": "string"
+    },
+    "mdr_report_keys": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Mdr Report Keys",
+      "type": "array"
+    },
+    "report_numbers": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Report Numbers",
+      "type": "array"
+    },
+    "verdict": {
+      "enum": [
+        "CONFIRMED_CORRUPTION",
+        "LITERATURE_CONTAMINATION",
+        "CONFIRMED_CONTRADICTION",
+        "DOWNGRADED_REGULATORY_EXPLAINED",
+        "KNOWN_ERRATA",
+        "KILLED_ARTIFACT"
+      ],
+      "title": "Verdict",
+      "type": "string"
+    },
+    "confidence": {
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ],
+      "title": "Confidence",
+      "type": "string"
+    },
+    "investigator_worker": {
+      "minLength": 2,
+      "title": "Investigator Worker",
+      "type": "string"
+    },
+    "red_team_worker": {
+      "minLength": 2,
+      "title": "Red Team Worker",
+      "type": "string"
+    },
+    "verifier_worker": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Verifier Worker"
+    },
+    "verifier_status": {
+      "default": "PENDING",
+      "enum": [
+        "PENDING",
+        "APPROVED",
+        "DISPUTED",
+        "REVISED"
+      ],
+      "title": "Verifier Status",
+      "type": "string"
+    },
+    "live_api_checked_utc": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T",
+      "title": "Live Api Checked Utc",
+      "type": "string"
+    },
+    "live_api_urls": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Live Api Urls",
+      "type": "array"
+    },
+    "verbatim_evidence": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Verbatim Evidence",
+      "type": "array"
+    },
+    "smt_replayed": {
+      "default": "not_applicable",
+      "enum": [
+        "unsat_verified",
+        "not_applicable",
+        "failed"
+      ],
+      "title": "Smt Replayed",
+      "type": "string"
+    },
+    "red_team_falsification_attempts": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Red Team Falsification Attempts",
+      "type": "array"
+    },
+    "contamination_hits": {
+      "items": {
+        "$ref": "#/$defs/ContaminationHit"
+      },
+      "title": "Contamination Hits",
+      "type": "array"
+    },
+    "literature_sources": {
+      "items": {
+        "$ref": "#/$defs/LiteratureSource"
+      },
+      "title": "Literature Sources",
+      "type": "array"
+    },
+    "regression_test_needed": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Regression Test Needed"
+    },
+    "summary": {
+      "minLength": 20,
+      "title": "Summary",
+      "type": "string"
+    }
+  },
+  "required": [
+    "docket_id",
+    "invariant_id",
+    "sub_rule",
+    "proof_backing",
+    "mdr_report_keys",
+    "verdict",
+    "confidence",
+    "investigator_worker",
+    "red_team_worker",
+    "live_api_checked_utc",
+    "live_api_urls",
+    "verbatim_evidence",
+    "red_team_falsification_attempts",
+    "summary"
+  ],
+  "title": "Verdict",
+  "type": "object"
+}

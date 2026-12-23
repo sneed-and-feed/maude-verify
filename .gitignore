@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Large bulk/derived datasets (reproducible via harvest & run_wave1)
+data/raw/
+data/parquet/
+data/db/
+data/invariants/
+tmp_*/
+
+# Swarm scratch & local env
+swarm/
+.env
+.DS_Store
+node_modules/
+.wrangler/
