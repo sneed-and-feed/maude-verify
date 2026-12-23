@@ -121,14 +121,9 @@ Every invariant maps to an explicit `proof_backing` tier:
 
 ---
 
-## Open Questions (Please Confirm Before Execution)
+## Finalized User Decisions
 
-> [!IMPORTANT]
-> Please let me know your preferences on these four choices so we can start cleanly:
-
-1. **Repository & Workspace**: Should we create a new public GitHub repo **`sneed-and-feed/maude-verify`** (at `/home/antigravity/maude-verify`) inside this conversation/project, or would you prefer a different repo name (or starting a fresh chat)?
-2. **MAUDE Corpus Scope**:
-   - **(Recommended)** **Full ~26.8M historical MAUDE corpus** (`1991–2026`, streamed shard-by-shard to ~10–14 GB Zstd Parquet across checkpointed batches, ~30–45 min) + **100%** of `device/recall`, `device/enforcement`, `device/510k`, `device/pma`, and `device/classification`.
-   - **Faster option**: Recent high-volume window (`2020–2026`, ~14–16M records, ~15–20 min) + 100% of recall/510k/PMA.
-3. **`FDA_API_KEY`**: Bulk `.json.zip` harvesting requires no key, but Wave 2 live verification via `openfda_query.py` can hit the 1,000/day keyless cap. Do you want to register a free `FDA_API_KEY` (instant at https://open.fda.gov/apis/authentication/ — raises limit to 120,000/day), or run Wave 2 cautiously in keyless mode?
-4. **Swarm & Deployment**: Same Wave 2 setup as `ct-verify` — 32-case stratified docket, `gemini-helium-xhigh` investigators/red-teamers/literature auditors + fresh `gemini-4-neon-high` verifier, GitHub Actions CI, and Cloudflare Workers deploy (`maude-verify.sneed-and-feed.workers.dev`)?
+1. **Repository & Chat Scope**: New public repository **`sneed-and-feed/maude-verify`**, started in a **fresh chat** seeded directly from `PLAN.md` in the repo root.
+2. **MAUDE Corpus Scope**: **Full ~26.8M historical MAUDE corpus** (`1991–2026`, streamed shard-by-shard into Zstd Parquet utilizing VM disk fully) + **100%** of `device/recall`, `device/enforcement`, `device/510k`, `device/pma`, and `device/classification`.
+3. **Authentication**: **`FDA_API_KEY`** already configured in secrets (120,000 req/day cap for Wave 2 live verification via `openfda_query.py`).
+4. **Swarm, Audit & Deployment**: 32-case stratified docket, `gemini-helium-xhigh` investigators/red-teamers/literature auditors + fresh `gemini-4-neon-high` independent verifier, GitHub Actions CI (`pytest`, `validate_verdicts.py`, `verify_witness.py --all-smt`, `site/data.json` drift check, Wrangler dry-run), **mandatory pre-deploy code audit for optimizations & bugfixes**, and live Cloudflare Workers deployment (`maude-verify.sneed-and-feed.workers.dev`).
