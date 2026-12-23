@@ -110,7 +110,9 @@ Every invariant maps to an explicit `proof_backing` tier:
 2. **Wave 2 Adjudication & Proof Gate**:
    - `uv run python scripts/validate_verdicts.py --require-complete --require-verified`
    - `uv run python scripts/verify_witness.py --all-smt`
-3. **CI & Explorer Checks**:
+3. **Pre-Deploy Optimization & Bugfix Audit (Mandatory before Cloudflare Deploy)**:
+   - Audit every Wave 1–3 module (`harvest.py`, DuckDB/Parquet queries, Z3 solvers, `site/` HTML/CSS/JS, and CI) for performance bottlenecks, memory/disk efficiency, edge-case bugs, and Modern Web Guidance compliance before running `npx wrangler deploy`.
+4. **CI & Explorer Checks**:
    - `node --check site/app.js && npx -y wrangler deploy --dry-run`
    - Browser verification of deployed Cloudflare Workers site (`0` console errors, collapsed default dossiers, light/dark mode, sortable table, live openFDA API check).
 
