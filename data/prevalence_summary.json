@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-24T01:25:46.479456+00:00",
+  "generated_utc": "2026-12-24T01:38:04.474374+00:00",
   "openfda_last_updated": "2026-12-23",
   "openfda_license": "https://open.fda.gov/license/",
   "shards_scanned": 380,
@@ -182,14 +182,14 @@
         "proof_backing": "EXACT_ARITHMETIC",
         "prevalence": {
           "death_as_malfunction": {
-            "total": 2745,
-            "death_related": 2745,
-            "distinct_manufacturers": 627
+            "total": 2894,
+            "death_related": 2894,
+            "distinct_manufacturers": 641
           },
           "death_event_no_death_outcome": {
-            "total": 12763,
-            "death_related": 12763,
-            "distinct_manufacturers": 1025
+            "total": 3245,
+            "death_related": 3245,
+            "distinct_manufacturers": 567
           },
           "future_date": {
             "total": 0,
@@ -208,7 +208,7 @@
           },
           "malformed_pma_pmn": {
             "total": 858131,
-            "death_related": 20078,
+            "death_related": 20116,
             "distinct_manufacturers": 3970
           }
         },
@@ -236,5 +236,5 @@
       }
     }
   },
-  "elapsed_sec": 155.25
+  "elapsed_sec": 150.82
 }

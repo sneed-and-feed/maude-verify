@@ -143,76 +143,6 @@
     "stratum": "Tier1-Count-SevereZeroNOE",
     "priority_rank": 3,
     "mdr_report_keys": [
-      "22160677"
-    ],
-    "report_numbers": [
-      "1020279-2025-01027"
-    ],
-    "product_code": "JDJ",
-    "brand_name": "CONTOUR ACETABULAR REINFORCEMENT RING",
-    "manufacturer_name": "SMITH & NEPHEW, INC.",
-    "pma_pmn_number": null,
-    "recall_numbers": [],
-    "witness": {
-      "invariant_id": "INV-COUNT-SMT",
-      "sub_rule": "severe_event_requires_event_count",
-      "proof_backing": "Z3_SMT_UNSAT",
-      "proof_tier": 1,
-      "mdr_report_key": "22160677",
-      "report_number": "1020279-2025-01027",
-      "related_keys": [],
-      "product_code": "JDJ",
-      "brand_name": "CONTOUR ACETABULAR REINFORCEMENT RING",
-      "generic_name": "MESH, SURGICAL, ACETABULAR, HIP, PROSTHESIS",
-      "manufacturer_name": "SMITH & NEPHEW, INC.",
-      "pma_pmn_number": null,
-      "event_type": "Injury",
-      "date_received": "20250606",
-      "severity_score": 50.0,
-      "summary": "Z3 QF_LIA UNSAT (severe_event_requires_event_count): count conservation violation on MDR 22160677 (event_type=Injury).",
-      "evidence": {
-        "number_devices_in_event": null,
-        "device_array_len": 1,
-        "number_patients_in_event": null,
-        "patient_array_len": 1,
-        "death_outcome_count": 0,
-        "summary_report_flag": "Y",
-        "noe_summarized": 0,
-        "chain_patient_counts": null,
-        "chain_device_counts": null
-      },
-      "smtlib2_ref": "witnesses/INV-COUNT-SMT_severe_event_requires_event_count_22160677.smt2",
-      "unsat_core": [
-        "cons_severe_event_requires_event_count",
-        "obs_events_summarized"
-      ],
-      "openfda_query": "mdr_report_key:\"22160677\""
-    },
-    "live_verification_queries": [
-      "https://api.fda.gov/device/event.json?search=mdr_report_key:\"22160677\"&limit=10",
-      "https://api.fda.gov/device/event.json?search=report_number:\"1020279-2025-01027\"&limit=20",
-      "https://api.fda.gov/device/classification.json?search=product_code:\"JDJ\"&limit=5"
-    ],
-    "literature_search_terms": [
-      "MAUDE \"JDJ\"",
-      "MAUDE \"CONTOUR ACETABULAR REINFORCEMENT RING\"",
-      "MAUDE \"MESH, SURGICAL, ACETABULAR, HIP, PROSTHESIS\" adverse events"
-    ],
-    "red_team_hypotheses": [
-      "Check whether multiple device[] entries represent components/accessories of a single kit rather than distinct devices.",
-      "Check whether patient[] array duplicates patient_sequence_number across supplemental submissions.",
-      "Verify exact counts against live openFDA API JSON."
-    ]
-  },
-  {
-    "docket_id": "DK-04",
-    "invariant_id": "INV-COUNT-SMT",
-    "sub_rule": "severe_event_requires_event_count",
-    "proof_backing": "Z3_SMT_UNSAT",
-    "proof_tier": 1,
-    "stratum": "Tier1-Count-SevereZeroNOE",
-    "priority_rank": 4,
-    "mdr_report_keys": [
       "22164399"
     ],
     "report_numbers": [
@@ -267,6 +197,79 @@
       "MAUDE \"MBH\"",
       "MAUDE \"LEGION CONCELOC TIBIAL BASEPLATES\"",
       "MAUDE \"PROSTHESIS, KNEE, PATELLO/FEMOROTIBIAL, SEMI-CONSTRAINED, UNCEMENTED, POROUS, CO\" adverse events"
+    ],
+    "red_team_hypotheses": [
+      "Check whether multiple device[] entries represent components/accessories of a single kit rather than distinct devices.",
+      "Check whether patient[] array duplicates patient_sequence_number across supplemental submissions.",
+      "Verify exact counts against live openFDA API JSON."
+    ]
+  },
+  {
+    "docket_id": "DK-04",
+    "invariant_id": "INV-COUNT-SMT",
+    "sub_rule": "severe_event_requires_event_count",
+    "proof_backing": "Z3_SMT_UNSAT",
+    "proof_tier": 1,
+    "stratum": "Tier1-Count-SevereZeroNOE",
+    "priority_rank": 4,
+    "mdr_report_keys": [
+      "25138930"
+    ],
+    "report_numbers": [
+      "0009613348-2026-007029"
+    ],
+    "product_code": "DZE",
+    "brand_name": "QUATTROCONE implant RI D 5.0 L 9",
+    "manufacturer_name": "Medentika GmbH",
+    "pma_pmn_number": "K140878",
+    "recall_numbers": [],
+    "witness": {
+      "invariant_id": "INV-COUNT-SMT",
+      "sub_rule": "severe_event_requires_event_count",
+      "proof_backing": "Z3_SMT_UNSAT",
+      "proof_tier": 1,
+      "mdr_report_key": "25138930",
+      "report_number": "0009613348-2026-007029",
+      "related_keys": [],
+      "product_code": "DZE",
+      "brand_name": "QUATTROCONE implant RI D 5.0 L 9",
+      "generic_name": "Endosseous Dental Implant",
+      "manufacturer_name": "Medentika GmbH",
+      "pma_pmn_number": "K140878",
+      "event_type": "Injury",
+      "date_received": "20260511",
+      "severity_score": 50.0,
+      "summary": "Z3 QF_LIA UNSAT (severe_event_requires_event_count): count conservation violation on MDR 25138930 (event_type=Injury).",
+      "evidence": {
+        "number_devices_in_event": null,
+        "device_array_len": 1,
+        "number_patients_in_event": null,
+        "patient_array_len": 1,
+        "death_outcome_count": 0,
+        "summary_report_flag": "N",
+        "noe_summarized": 0,
+        "chain_patient_counts": null,
+        "chain_device_counts": null
+      },
+      "smtlib2_ref": "witnesses/INV-COUNT-SMT_severe_event_requires_event_count_25138930.smt2",
+      "unsat_core": [
+        "cons_severe_event_requires_event_count",
+        "obs_events_summarized"
+      ],
+      "openfda_query": "mdr_report_key:\"25138930\""
+    },
+    "live_verification_queries": [
+      "https://api.fda.gov/device/event.json?search=mdr_report_key:\"25138930\"&limit=10",
+      "https://api.fda.gov/device/event.json?search=report_number:\"0009613348-2026-007029\"&limit=20",
+      "https://api.fda.gov/device/510k.json?search=k_number:\"K140878\"&limit=5",
+      "https://api.fda.gov/device/recall.json?search=k_numbers:\"K140878\"&limit=10",
+      "https://api.fda.gov/device/classification.json?search=product_code:\"DZE\"&limit=5"
+    ],
+    "literature_search_terms": [
+      "MAUDE \"DZE\"",
+      "MAUDE \"QUATTROCONE implant RI D 5.0 L 9\"",
+      "MAUDE \"Endosseous Dental Implant\" adverse events",
+      "\"K140878\" FDA"
     ],
     "red_team_hypotheses": [
       "Check whether multiple device[] entries represent components/accessories of a single kit rather than distinct devices.",
@@ -1088,7 +1091,7 @@
     ],
     "report_numbers": [],
     "product_code": "LZG",
-    "brand_name": "T:SLIM X2 INSULIN PUMP",
+    "brand_name": "T:SLIM INSULIN DELIVERY SYSTEM",
     "manufacturer_name": "TANDEM DIABETES CARE",
     "pma_pmn_number": "K111210",
     "recall_numbers": [
@@ -1112,7 +1115,7 @@
         "8852140"
       ],
       "product_code": "LZG",
-      "brand_name": "T:SLIM X2 INSULIN PUMP",
+      "brand_name": "T:SLIM INSULIN DELIVERY SYSTEM",
       "generic_name": "INSULIN PUMP",
       "manufacturer_name": "TANDEM DIABETES CARE",
       "pma_pmn_number": "K111210",
@@ -1144,7 +1147,7 @@
     ],
     "literature_search_terms": [
       "MAUDE \"LZG\"",
-      "MAUDE \"T:SLIM X2 INSULIN PUMP\"",
+      "MAUDE \"T:SLIM INSULIN DELIVERY SYSTEM\"",
       "MAUDE \"INSULIN PUMP\" adverse events",
       "\"K111210\" FDA"
     ],
@@ -1174,8 +1177,8 @@
     ],
     "report_numbers": [],
     "product_code": "DTK",
-    "brand_name": "OPTEASE RETRIEVAL FILTER",
-    "manufacturer_name": "CORDIS CASHEL",
+    "brand_name": "466FXXXX",
+    "manufacturer_name": "CORDIS CORPORATION",
     "pma_pmn_number": "K034050",
     "recall_numbers": [
       "Z-1887-2013"
@@ -1198,9 +1201,9 @@
         "11559897"
       ],
       "product_code": "DTK",
-      "brand_name": "OPTEASE RETRIEVAL FILTER",
+      "brand_name": "466FXXXX",
       "generic_name": "FILTER, INTRAVASCULAR, CARDIOVASCULAR",
-      "manufacturer_name": "CORDIS CASHEL",
+      "manufacturer_name": "CORDIS CORPORATION",
       "pma_pmn_number": "K034050",
       "event_type": "Death",
       "date_received": "20260605",
@@ -1230,7 +1233,7 @@
     ],
     "literature_search_terms": [
       "MAUDE \"DTK\"",
-      "MAUDE \"OPTEASE RETRIEVAL FILTER\"",
+      "MAUDE \"466FXXXX\"",
       "MAUDE \"FILTER, INTRAVASCULAR, CARDIOVASCULAR\" adverse events",
       "\"K034050\" FDA"
     ],
@@ -1251,11 +1254,11 @@
     "mdr_report_keys": [
       "12179515",
       "12126511",
-      "12031256",
       "12031263",
+      "12031256",
       "11964115",
-      "11964114",
       "11964121",
+      "11964114",
       "11861727"
     ],
     "report_numbers": [],
@@ -1274,11 +1277,11 @@
       "related_keys": [
         "12179515",
         "12126511",
-        "12031256",
         "12031263",
+        "12031256",
         "11964115",
-        "11964114",
         "11964121",
+        "11964114",
         "11861727"
       ],
       "product_code": "NIQ",
@@ -1418,8 +1421,8 @@
     "priority_rank": 17,
     "mdr_report_keys": [
       "10520363",
-      "10489136",
       "10489144",
+      "10489136",
       "10367948",
       "10367027",
       "10348747",
@@ -1443,8 +1446,8 @@
       "report_number": null,
       "related_keys": [
         "10520363",
-        "10489136",
         "10489144",
+        "10489136",
         "10367948",
         "10367027",
         "10348747",
@@ -1500,44 +1503,44 @@
     "stratum": "Tier2-Reclass-DeathToMalf",
     "priority_rank": 18,
     "mdr_report_keys": [
-      "22456623",
+      "22552173",
       "22347120"
     ],
     "report_numbers": [
       "3011175548-2025-000007"
     ],
-    "product_code": "DSY",
-    "brand_name": "FLIXENE SLIDER GDS",
+    "product_code": "KDQ",
+    "brand_name": "EXPRESS",
     "manufacturer_name": "ATRIUM MEDICAL CORPORATION",
-    "pma_pmn_number": "K071923",
+    "pma_pmn_number": "K984496",
     "recall_numbers": [],
     "witness": {
       "invariant_id": "INV-RECLASS",
       "sub_rule": "death_to_malfunction_downgrade",
       "proof_backing": "EXACT_ARITHMETIC",
       "proof_tier": 2,
-      "mdr_report_key": "22456623",
+      "mdr_report_key": "22552173",
       "report_number": "3011175548-2025-000007",
       "related_keys": [
         "22347120",
-        "22456623"
+        "22552173"
       ],
-      "product_code": "DSY",
-      "brand_name": "FLIXENE SLIDER GDS",
-      "generic_name": "PROSTHESIS, VASCULAR GRAFT, OF 6MM AND GREATER DIAMETER",
+      "product_code": "KDQ",
+      "brand_name": "EXPRESS",
+      "generic_name": "BOTTLE, COLLECTION, VACUUM",
       "manufacturer_name": "ATRIUM MEDICAL CORPORATION",
-      "pma_pmn_number": "K071923",
+      "pma_pmn_number": "K984496",
       "event_type": "Malfunction",
-      "date_received": "20250709",
+      "date_received": "20250720",
       "severity_score": 95.0,
-      "summary": "Cross-version death_to_malfunction_downgrade on report_number 3011175548-2025-000007 (chain_len=10): prior Death (MDR 22347120, 20250627) -> Malfunction (MDR 22456623, 20250709).",
+      "summary": "Cross-version death_to_malfunction_downgrade on report_number 3011175548-2025-000007 (chain_len=10): prior Death (MDR 22347120, 20250627) -> Malfunction (MDR 22552173, 20250720).",
       "evidence": {
         "report_number": "3011175548-2025-000007",
         "chain_length": 10,
         "first_mdr_key": "22347120",
         "first_date_received": "20250627",
-        "downgraded_mdr_key": "22456623",
-        "downgraded_date_received": "20250709",
+        "downgraded_mdr_key": "22552173",
+        "downgraded_date_received": "20250720",
         "prev_max_severity": "Death",
         "later_event_type": "Malfunction",
         "later_outcomes": ""
@@ -1548,15 +1551,15 @@
     },
     "live_verification_queries": [
       "https://api.fda.gov/device/event.json?search=report_number:\"3011175548-2025-000007\"&limit=10",
-      "https://api.fda.gov/device/510k.json?search=k_number:\"K071923\"&limit=5",
-      "https://api.fda.gov/device/recall.json?search=k_numbers:\"K071923\"&limit=10",
-      "https://api.fda.gov/device/classification.json?search=product_code:\"DSY\"&limit=5"
+      "https://api.fda.gov/device/510k.json?search=k_number:\"K984496\"&limit=5",
+      "https://api.fda.gov/device/recall.json?search=k_numbers:\"K984496\"&limit=10",
+      "https://api.fda.gov/device/classification.json?search=product_code:\"KDQ\"&limit=5"
     ],
     "literature_search_terms": [
-      "MAUDE \"DSY\"",
-      "MAUDE \"FLIXENE SLIDER GDS\"",
-      "MAUDE \"PROSTHESIS, VASCULAR GRAFT, OF 6MM AND GREATER DIAMETER\" adverse events",
-      "\"K071923\" FDA"
+      "MAUDE \"KDQ\"",
+      "MAUDE \"EXPRESS\"",
+      "MAUDE \"BOTTLE, COLLECTION, VACUUM\" adverse events",
+      "\"K984496\" FDA"
     ],
     "red_team_hypotheses": [
       "Check follow-up mdr_text narrative to see if manufacturer explicitly documented death was unrelated to device or originally misattributed.",
@@ -1573,63 +1576,63 @@
     "stratum": "Tier2-Reclass-DeathToMalf",
     "priority_rank": 19,
     "mdr_report_keys": [
-      "22506150",
-      "22347120"
+      "51189182",
+      "51134307"
     ],
     "report_numbers": [
-      "3011175548-2025-000007"
+      "3003442380-2026-012614"
     ],
-    "product_code": "KDQ",
-    "brand_name": "OASIS",
-    "manufacturer_name": "ATRIUM MEDICAL CORPORATION",
-    "pma_pmn_number": "K043140",
+    "product_code": "FPA",
+    "brand_name": "Inset",
+    "manufacturer_name": "Unomedical Devices S.A de C.V",
+    "pma_pmn_number": "K032854",
     "recall_numbers": [],
     "witness": {
       "invariant_id": "INV-RECLASS",
       "sub_rule": "death_to_malfunction_downgrade",
       "proof_backing": "EXACT_ARITHMETIC",
       "proof_tier": 2,
-      "mdr_report_key": "22506150",
-      "report_number": "3011175548-2025-000007",
+      "mdr_report_key": "51189182",
+      "report_number": "3003442380-2026-012614",
       "related_keys": [
-        "22347120",
-        "22506150"
+        "51134307",
+        "51189182"
       ],
-      "product_code": "KDQ",
-      "brand_name": "OASIS",
-      "generic_name": "BOTTLE, COLLECTION, VACUUM",
-      "manufacturer_name": "ATRIUM MEDICAL CORPORATION",
-      "pma_pmn_number": "K043140",
+      "product_code": "FPA",
+      "brand_name": "Inset",
+      "generic_name": "Set, Administration, Intravascular",
+      "manufacturer_name": "Unomedical Devices S.A de C.V",
+      "pma_pmn_number": "K032854",
       "event_type": "Malfunction",
-      "date_received": "20250715",
+      "date_received": "20261023",
       "severity_score": 95.0,
-      "summary": "Cross-version death_to_malfunction_downgrade on report_number 3011175548-2025-000007 (chain_len=10): prior Death (MDR 22347120, 20250627) -> Malfunction (MDR 22506150, 20250715).",
+      "summary": "Cross-version death_to_malfunction_downgrade on report_number 3003442380-2026-012614 (chain_len=10): prior Death (MDR 51134307, 20261019) -> Malfunction (MDR 51189182, 20261023).",
       "evidence": {
-        "report_number": "3011175548-2025-000007",
+        "report_number": "3003442380-2026-012614",
         "chain_length": 10,
-        "first_mdr_key": "22347120",
-        "first_date_received": "20250627",
-        "downgraded_mdr_key": "22506150",
-        "downgraded_date_received": "20250715",
+        "first_mdr_key": "51134307",
+        "first_date_received": "20261019",
+        "downgraded_mdr_key": "51189182",
+        "downgraded_date_received": "20261023",
         "prev_max_severity": "Death",
         "later_event_type": "Malfunction",
         "later_outcomes": ""
       },
       "smtlib2_ref": null,
       "unsat_core": [],
-      "openfda_query": "report_number:\"3011175548-2025-000007\""
+      "openfda_query": "report_number:\"3003442380-2026-012614\""
     },
     "live_verification_queries": [
-      "https://api.fda.gov/device/event.json?search=report_number:\"3011175548-2025-000007\"&limit=10",
-      "https://api.fda.gov/device/510k.json?search=k_number:\"K043140\"&limit=5",
-      "https://api.fda.gov/device/recall.json?search=k_numbers:\"K043140\"&limit=10",
-      "https://api.fda.gov/device/classification.json?search=product_code:\"KDQ\"&limit=5"
+      "https://api.fda.gov/device/event.json?search=report_number:\"3003442380-2026-012614\"&limit=10",
+      "https://api.fda.gov/device/510k.json?search=k_number:\"K032854\"&limit=5",
+      "https://api.fda.gov/device/recall.json?search=k_numbers:\"K032854\"&limit=10",
+      "https://api.fda.gov/device/classification.json?search=product_code:\"FPA\"&limit=5"
     ],
     "literature_search_terms": [
-      "MAUDE \"KDQ\"",
-      "MAUDE \"OASIS\"",
-      "MAUDE \"BOTTLE, COLLECTION, VACUUM\" adverse events",
-      "\"K043140\" FDA"
+      "MAUDE \"FPA\"",
+      "MAUDE \"Inset\"",
+      "MAUDE \"Set, Administration, Intravascular\" adverse events",
+      "\"K032854\" FDA"
     ],
     "red_team_hypotheses": [
       "Check follow-up mdr_text narrative to see if manufacturer explicitly documented death was unrelated to device or originally misattributed.",
@@ -1646,7 +1649,7 @@
     "stratum": "Tier2-Reclass-DeathToInj",
     "priority_rank": 20,
     "mdr_report_keys": [
-      "18979037",
+      "18989345",
       "18943335"
     ],
     "report_numbers": [
@@ -1654,7 +1657,7 @@
     ],
     "product_code": "KNT",
     "brand_name": "DUODOPA_DUOPA",
-    "manufacturer_name": "ABBVIE MEDICAL DEVICE CENTRE",
+    "manufacturer_name": "ABBVIE - MEDICAL DEVICE CENTER",
     "pma_pmn_number": "K142793",
     "recall_numbers": [],
     "witness": {
@@ -1662,31 +1665,31 @@
       "sub_rule": "death_to_injury_downgrade",
       "proof_backing": "EXACT_ARITHMETIC",
       "proof_tier": 2,
-      "mdr_report_key": "18979037",
+      "mdr_report_key": "18989345",
       "report_number": "3010757606-2024-000017",
       "related_keys": [
         "18943335",
-        "18979037"
+        "18989345"
       ],
       "product_code": "KNT",
       "brand_name": "DUODOPA_DUOPA",
       "generic_name": "TUBES, GASTROINTESTINAL (AND ACCESSORIES)",
-      "manufacturer_name": "ABBVIE MEDICAL DEVICE CENTRE",
+      "manufacturer_name": "ABBVIE - MEDICAL DEVICE CENTER",
       "pma_pmn_number": "K142793",
       "event_type": "Injury",
-      "date_received": "20240326",
+      "date_received": "20240327",
       "severity_score": 80.0,
-      "summary": "Cross-version death_to_injury_downgrade on report_number 3010757606-2024-000017 (chain_len=10): prior Death (MDR 18943335, 20240320) -> Injury (MDR 18979037, 20240326).",
+      "summary": "Cross-version death_to_injury_downgrade on report_number 3010757606-2024-000017 (chain_len=10): prior Death (MDR 18943335, 20240320) -> Injury (MDR 18989345, 20240327).",
       "evidence": {
         "report_number": "3010757606-2024-000017",
         "chain_length": 10,
         "first_mdr_key": "18943335",
         "first_date_received": "20240320",
-        "downgraded_mdr_key": "18979037",
-        "downgraded_date_received": "20240326",
+        "downgraded_mdr_key": "18989345",
+        "downgraded_date_received": "20240327",
         "prev_max_severity": "Death",
         "later_event_type": "Injury",
-        "later_outcomes": "Required Intervention"
+        "later_outcomes": "H|Required Intervention"
       },
       "smtlib2_ref": null,
       "unsat_core": [],
@@ -1719,52 +1722,54 @@
     "stratum": "Tier2-Schema-DeathAsMalf",
     "priority_rank": 21,
     "mdr_report_keys": [
-      "50536675"
+      "50601445"
     ],
     "report_numbers": [
-      "2032227-2026-231244"
+      "2124215-2026-45995"
     ],
-    "product_code": "OZP",
-    "brand_name": "Pump 1886 780G OUS BLE Pump mg/dL",
-    "manufacturer_name": "Medtronic Puerto Rico Operations Co.",
-    "pma_pmn_number": "Exempt",
+    "product_code": "LWP",
+    "brand_name": "ACUITY? X4 Spiral S",
+    "manufacturer_name": "BOSTON SCIENTIFIC CORPORATION",
+    "pma_pmn_number": "P010012",
     "recall_numbers": [],
     "witness": {
       "invariant_id": "INV-SCHEMA",
       "sub_rule": "death_as_malfunction",
       "proof_backing": "EXACT_ARITHMETIC",
       "proof_tier": 2,
-      "mdr_report_key": "50536675",
-      "report_number": "2032227-2026-231244",
+      "mdr_report_key": "50601445",
+      "report_number": "2124215-2026-45995",
       "related_keys": [],
-      "product_code": "OZP",
-      "brand_name": "Pump 1886 780G OUS BLE Pump mg/dL",
-      "generic_name": "AUTOMATED INSULIN DOSING DEVICE SYSTEM, SINGLE HORMONAL CONTROL",
-      "manufacturer_name": "Medtronic Puerto Rico Operations Co.",
-      "pma_pmn_number": "Exempt",
+      "product_code": "LWP",
+      "brand_name": "ACUITY? X4 Spiral S",
+      "generic_name": "Implantable Pulse Generator, Pacemaker (Non-Crt)",
+      "manufacturer_name": "BOSTON SCIENTIFIC CORPORATION",
+      "pma_pmn_number": "P010012",
       "event_type": "Malfunction",
-      "date_received": "20260901",
+      "date_received": "20260904",
       "severity_score": 98.0,
-      "summary": "Silent death-as-malfunction misfiling on MDR 50536675: event_type='Malfunction' despite patient.sequence_number_outcome containing 'Death' (Death).",
+      "summary": "Silent death-as-malfunction misfiling on MDR 50601445: event_type='Malfunction' despite patient.sequence_number_outcome containing Death/D (D|Life Threatening|R).",
       "evidence": {
         "event_type": "Malfunction",
-        "patient_outcomes_joined": "Death",
+        "patient_outcomes_joined": "D|Life Threatening|R",
         "death_outcome_count": 1
       },
       "smtlib2_ref": null,
       "unsat_core": [],
-      "openfda_query": "mdr_report_key:\"50536675\""
+      "openfda_query": "mdr_report_key:\"50601445\""
     },
     "live_verification_queries": [
-      "https://api.fda.gov/device/event.json?search=mdr_report_key:\"50536675\"&limit=10",
-      "https://api.fda.gov/device/event.json?search=report_number:\"2032227-2026-231244\"&limit=20",
-      "https://api.fda.gov/device/classification.json?search=product_code:\"OZP\"&limit=5"
+      "https://api.fda.gov/device/event.json?search=mdr_report_key:\"50601445\"&limit=10",
+      "https://api.fda.gov/device/event.json?search=report_number:\"2124215-2026-45995\"&limit=20",
+      "https://api.fda.gov/device/pma.json?search=pma_number:\"P010012\"&limit=5",
+      "https://api.fda.gov/device/recall.json?search=pma_numbers:\"P010012\"&limit=10",
+      "https://api.fda.gov/device/classification.json?search=product_code:\"LWP\"&limit=5"
     ],
     "literature_search_terms": [
-      "MAUDE \"OZP\"",
-      "MAUDE \"Pump 1886 780G OUS BLE Pump mg/dL\"",
-      "MAUDE \"AUTOMATED INSULIN DOSING DEVICE SYSTEM, SINGLE HORMONAL CONTROL\" adverse events",
-      "\"Exempt\" FDA"
+      "MAUDE \"LWP\"",
+      "MAUDE \"ACUITY? X4 Spiral S\"",
+      "MAUDE \"Implantable Pulse Generator, Pacemaker (Non-Crt)\" adverse events",
+      "\"P010012\" FDA"
     ],
     "red_team_hypotheses": [
       "Check mdr_text narrative to confirm whether a patient death actually occurred (true silent death-as-malfunction) or patient outcome code was miscoded.",
@@ -1781,54 +1786,54 @@
     "stratum": "Tier2-Schema-DeathAsMalf",
     "priority_rank": 22,
     "mdr_report_keys": [
-      "50594690"
+      "50616652"
     ],
     "report_numbers": [
-      "9614453-2026-03567"
+      "1018233-2026-05722"
     ],
-    "product_code": "NIK",
-    "brand_name": "Claria MRI Quad CRT-D SureScan",
-    "manufacturer_name": "Medtronic Europe Sarl",
-    "pma_pmn_number": "P010031",
+    "product_code": "MJC",
+    "brand_name": "Bardex\u00ae I.C. Temperature Sensing Foley Catheter",
+    "manufacturer_name": "C.R. Bard Inc. (Covington) -1018233",
+    "pma_pmn_number": "K910318",
     "recall_numbers": [],
     "witness": {
       "invariant_id": "INV-SCHEMA",
       "sub_rule": "death_as_malfunction",
       "proof_backing": "EXACT_ARITHMETIC",
       "proof_tier": 2,
-      "mdr_report_key": "50594690",
-      "report_number": "9614453-2026-03567",
+      "mdr_report_key": "50616652",
+      "report_number": "1018233-2026-05722",
       "related_keys": [],
-      "product_code": "NIK",
-      "brand_name": "Claria MRI Quad CRT-D SureScan",
-      "generic_name": "DEFIBRILLATOR, AUTOMATIC IMPLANTABLE CARDIOVERTER, WITH CARDIAC RESYNCHRONIZATIO",
-      "manufacturer_name": "Medtronic Europe Sarl",
-      "pma_pmn_number": "P010031",
+      "product_code": "MJC",
+      "brand_name": "Bardex\u00ae I.C. Temperature Sensing Foley Catheter",
+      "generic_name": "Foley Catheter",
+      "manufacturer_name": "C.R. Bard Inc. (Covington) -1018233",
+      "pma_pmn_number": "K910318",
       "event_type": "Malfunction",
-      "date_received": "20260903",
+      "date_received": "20260904",
       "severity_score": 98.0,
-      "summary": "Silent death-as-malfunction misfiling on MDR 50594690: event_type='Malfunction' despite patient.sequence_number_outcome containing 'Death' (Death).",
+      "summary": "Silent death-as-malfunction misfiling on MDR 50616652: event_type='Malfunction' despite patient.sequence_number_outcome containing Death/D (D|Other).",
       "evidence": {
         "event_type": "Malfunction",
-        "patient_outcomes_joined": "Death",
+        "patient_outcomes_joined": "D|Other",
         "death_outcome_count": 1
       },
       "smtlib2_ref": null,
       "unsat_core": [],
-      "openfda_query": "mdr_report_key:\"50594690\""
+      "openfda_query": "mdr_report_key:\"50616652\""
     },
     "live_verification_queries": [
-      "https://api.fda.gov/device/event.json?search=mdr_report_key:\"50594690\"&limit=10",
-      "https://api.fda.gov/device/event.json?search=report_number:\"9614453-2026-03567\"&limit=20",
-      "https://api.fda.gov/device/pma.json?search=pma_number:\"P010031\"&limit=5",
-      "https://api.fda.gov/device/recall.json?search=pma_numbers:\"P010031\"&limit=10",
-      "https://api.fda.gov/device/classification.json?search=product_code:\"NIK\"&limit=5"
+      "https://api.fda.gov/device/event.json?search=mdr_report_key:\"50616652\"&limit=10",
+      "https://api.fda.gov/device/event.json?search=report_number:\"1018233-2026-05722\"&limit=20",
+      "https://api.fda.gov/device/510k.json?search=k_number:\"K910318\"&limit=5",
+      "https://api.fda.gov/device/recall.json?search=k_numbers:\"K910318\"&limit=10",
+      "https://api.fda.gov/device/classification.json?search=product_code:\"MJC\"&limit=5"
     ],
     "literature_search_terms": [
-      "MAUDE \"NIK\"",
-      "MAUDE \"Claria MRI Quad CRT-D SureScan\"",
-      "MAUDE \"DEFIBRILLATOR, AUTOMATIC IMPLANTABLE CARDIOVERTER, WITH CARDIAC RESYNCHRONIZATIO\" adverse events",
-      "\"P010031\" FDA"
+      "MAUDE \"MJC\"",
+      "MAUDE \"Bardex\u00ae I.C. Temperature Sensing Foley Catheter\"",
+      "MAUDE \"Foley Catheter\" adverse events",
+      "\"K910318\" FDA"
     ],
     "red_team_hypotheses": [
       "Check mdr_text narrative to confirm whether a patient death actually occurred (true silent death-as-malfunction) or patient outcome code was miscoded.",
@@ -1845,54 +1850,54 @@
     "stratum": "Tier2-Schema-DeathNoOutcome",
     "priority_rank": 23,
     "mdr_report_keys": [
-      "51430877"
+      "24334205"
     ],
     "report_numbers": [
-      "2017865-2026-24700"
+      "3004753838-2026-091433"
     ],
-    "product_code": "PNJ",
-    "brand_name": "Aveir\u00bf Delivery Catheter",
-    "manufacturer_name": "Abbott Medical (CRM-Sylmar)",
-    "pma_pmn_number": "P150035",
+    "product_code": "QBJ",
+    "brand_name": "DEXCOM G7 CONTINUOUS GLUCOSE MONITORING SYSTEM",
+    "manufacturer_name": "DEXCOM, INC.",
+    "pma_pmn_number": "K213919",
     "recall_numbers": [],
     "witness": {
       "invariant_id": "INV-SCHEMA",
       "sub_rule": "death_event_no_death_outcome",
       "proof_backing": "EXACT_ARITHMETIC",
       "proof_tier": 2,
-      "mdr_report_key": "51430877",
-      "report_number": "2017865-2026-24700",
+      "mdr_report_key": "24334205",
+      "report_number": "3004753838-2026-091433",
       "related_keys": [],
-      "product_code": "PNJ",
-      "brand_name": "Aveir\u00bf Delivery Catheter",
-      "generic_name": "Leadless Pacemaker",
-      "manufacturer_name": "Abbott Medical (CRM-Sylmar)",
-      "pma_pmn_number": "P150035",
+      "product_code": "QBJ",
+      "brand_name": "DEXCOM G7 CONTINUOUS GLUCOSE MONITORING SYSTEM",
+      "generic_name": "CONTINUOUS GLUCOSE MONITOR",
+      "manufacturer_name": "DEXCOM, INC.",
+      "pma_pmn_number": "K213919",
       "event_type": "Death",
-      "date_received": "20261120",
+      "date_received": "20260213",
       "severity_score": 82.0,
-      "summary": "Contradictory Death classification on MDR 51430877: event_type='Death' but itemized patient outcomes (D|Life Threatening|R) contain zero 'Death' entries.",
+      "summary": "Contradictory Death classification on MDR 24334205: event_type='Death' but itemized patient outcomes (H|Other) contain zero 'Death'/'D' entries.",
       "evidence": {
         "event_type": "Death",
         "patient_array_len": 1,
-        "patient_outcomes_joined": "D|Life Threatening|R"
+        "patient_outcomes_joined": "H|Other"
       },
       "smtlib2_ref": null,
       "unsat_core": [],
-      "openfda_query": "mdr_report_key:\"51430877\""
+      "openfda_query": "mdr_report_key:\"24334205\""
     },
     "live_verification_queries": [
-      "https://api.fda.gov/device/event.json?search=mdr_report_key:\"51430877\"&limit=10",
-      "https://api.fda.gov/device/event.json?search=report_number:\"2017865-2026-24700\"&limit=20",
-      "https://api.fda.gov/device/pma.json?search=pma_number:\"P150035\"&limit=5",
-      "https://api.fda.gov/device/recall.json?search=pma_numbers:\"P150035\"&limit=10",
-      "https://api.fda.gov/device/classification.json?search=product_code:\"PNJ\"&limit=5"
+      "https://api.fda.gov/device/event.json?search=mdr_report_key:\"24334205\"&limit=10",
+      "https://api.fda.gov/device/event.json?search=report_number:\"3004753838-2026-091433\"&limit=20",
+      "https://api.fda.gov/device/510k.json?search=k_number:\"K213919\"&limit=5",
+      "https://api.fda.gov/device/recall.json?search=k_numbers:\"K213919\"&limit=10",
+      "https://api.fda.gov/device/classification.json?search=product_code:\"QBJ\"&limit=5"
     ],
     "literature_search_terms": [
-      "MAUDE \"PNJ\"",
-      "MAUDE \"Aveir\u00bf Delivery Catheter\"",
-      "MAUDE \"Leadless Pacemaker\" adverse events",
-      "\"P150035\" FDA"
+      "MAUDE \"QBJ\"",
+      "MAUDE \"DEXCOM G7 CONTINUOUS GLUCOSE MONITORING SYSTEM\"",
+      "MAUDE \"CONTINUOUS GLUCOSE MONITOR\" adverse events",
+      "\"K213919\" FDA"
     ],
     "red_team_hypotheses": [
       "Check mdr_text narrative to confirm whether a patient death actually occurred (true silent death-as-malfunction) or patient outcome code was miscoded.",
@@ -1982,16 +1987,16 @@
       "2020271"
     ],
     "report_numbers": [
-      "1644487-2011-00512",
+      "1644487-2011-00525",
       "1644487-2011-00523",
       "1644487-2011-00524",
-      "1644487-2011-00529",
-      "1644487-2011-00514",
-      "1644487-2011-00522",
       "1644487-2011-00516",
-      "1644487-2011-00521",
+      "1644487-2011-00527",
+      "1644487-2011-00512",
       "1644487-2011-00520",
-      "1644487-2011-00527"
+      "1644487-2011-00529",
+      "1644487-2011-00521",
+      "1644487-2011-00528"
     ],
     "product_code": "LYJ",
     "brand_name": "LEAD MODEL UNKNOWN",
@@ -2004,7 +2009,7 @@
       "proof_backing": "HEURISTIC_SCREEN",
       "proof_tier": 3,
       "mdr_report_key": "2020255",
-      "report_number": "1644487-2011-00512",
+      "report_number": "1644487-2011-00525",
       "related_keys": [
         "2020255",
         "2020256",
@@ -2037,16 +2042,16 @@
         "max_date_received": "20110311",
         "narrative_len": 470,
         "sample_report_numbers": [
-          "1644487-2011-00512",
+          "1644487-2011-00525",
           "1644487-2011-00523",
           "1644487-2011-00524",
-          "1644487-2011-00529",
-          "1644487-2011-00514",
-          "1644487-2011-00522",
           "1644487-2011-00516",
-          "1644487-2011-00521",
+          "1644487-2011-00527",
+          "1644487-2011-00512",
           "1644487-2011-00520",
-          "1644487-2011-00527"
+          "1644487-2011-00529",
+          "1644487-2011-00521",
+          "1644487-2011-00528"
         ]
       },
       "smtlib2_ref": null,
@@ -2055,7 +2060,7 @@
     },
     "live_verification_queries": [
       "https://api.fda.gov/device/event.json?search=mdr_report_key:\"2020255\"&limit=10",
-      "https://api.fda.gov/device/event.json?search=report_number:\"1644487-2011-00512\"&limit=20",
+      "https://api.fda.gov/device/event.json?search=report_number:\"1644487-2011-00525\"&limit=20",
       "https://api.fda.gov/device/pma.json?search=pma_number:\"P970003\"&limit=5",
       "https://api.fda.gov/device/recall.json?search=pma_numbers:\"P970003\"&limit=10",
       "https://api.fda.gov/device/classification.json?search=product_code:\"LYJ\"&limit=5"
@@ -2093,15 +2098,15 @@
       "21190116"
     ],
     "report_numbers": [
-      "2518422-2025-003701",
       "2518422-2025-001914",
+      "2518422-2025-001636",
       "2518422-2025-006319",
-      "2518422-2025-005117",
+      "2518422-2025-006312",
+      "2518422-2025-004467",
       "2518422-2025-004851",
       "2518422-2025-005322",
-      "2518422-2025-001498",
-      "2518422-2025-002644",
-      "2518422-2025-001636",
+      "2518422-2025-006933",
+      "2518422-2025-003701",
       "2518422-2025-004659"
     ],
     "product_code": "BZD",
@@ -2115,7 +2120,7 @@
       "proof_backing": "HEURISTIC_SCREEN",
       "proof_tier": 3,
       "mdr_report_key": "21101816",
-      "report_number": "2518422-2025-003701",
+      "report_number": "2518422-2025-001914",
       "related_keys": [
         "21101816",
         "21121953",
@@ -2148,15 +2153,15 @@
         "max_date_received": "20250123",
         "narrative_len": 771,
         "sample_report_numbers": [
-          "2518422-2025-003701",
           "2518422-2025-001914",
+          "2518422-2025-001636",
           "2518422-2025-006319",
-          "2518422-2025-005117",
+          "2518422-2025-006312",
+          "2518422-2025-004467",
           "2518422-2025-004851",
           "2518422-2025-005322",
-          "2518422-2025-001498",
-          "2518422-2025-002644",
-          "2518422-2025-001636",
+          "2518422-2025-006933",
+          "2518422-2025-003701",
           "2518422-2025-004659"
         ]
       },
@@ -2166,7 +2171,7 @@
     },
     "live_verification_queries": [
       "https://api.fda.gov/device/event.json?search=mdr_report_key:\"21101816\"&limit=10",
-      "https://api.fda.gov/device/event.json?search=report_number:\"2518422-2025-003701\"&limit=20",
+      "https://api.fda.gov/device/event.json?search=report_number:\"2518422-2025-001914\"&limit=20",
       "https://api.fda.gov/device/510k.json?search=k_number:\"K131982\"&limit=5",
       "https://api.fda.gov/device/recall.json?search=k_numbers:\"K131982\"&limit=10",
       "https://api.fda.gov/device/classification.json?search=product_code:\"BZD\"&limit=5"
@@ -2204,16 +2209,16 @@
       "15484709"
     ],
     "report_numbers": [
-      "2016493-2022-201518",
-      "2016493-2022-199623",
+      "2016493-2022-200549",
+      "2016493-2022-201994",
+      "2016493-2022-200397",
+      "2016493-2022-201491",
       "2016493-2022-201506",
-      "2016493-2022-201239",
-      "2016493-2022-202115",
-      "2016493-2022-199307",
-      "2016493-2022-201978",
-      "2016493-2022-201846",
-      "2016493-2022-200148",
-      "2016493-2022-202228"
+      "2016493-2022-199623",
+      "2016493-2022-200068",
+      "2016493-2022-199687",
+      "2016493-2022-201449",
+      "2016493-2022-201324"
     ],
     "product_code": "FRN",
     "brand_name": "ALARIS SYSTEM",
@@ -2226,7 +2231,7 @@
       "proof_backing": "HEURISTIC_SCREEN",
       "proof_tier": 3,
       "mdr_report_key": "15483870",
-      "report_number": "2016493-2022-201518",
+      "report_number": "2016493-2022-200549",
       "related_keys": [
         "15483870",
         "15483874",
@@ -2259,16 +2264,16 @@
         "max_date_received": "20221014",
         "narrative_len": 520,
         "sample_report_numbers": [
-          "2016493-2022-201518",
-          "2016493-2022-199623",
+          "2016493-2022-200549",
+          "2016493-2022-201994",
+          "2016493-2022-200397",
+          "2016493-2022-201491",
           "2016493-2022-201506",
-          "2016493-2022-201239",
-          "2016493-2022-202115",
-          "2016493-2022-199307",
-          "2016493-2022-201978",
-          "2016493-2022-201846",
-          "2016493-2022-200148",
-          "2016493-2022-202228"
+          "2016493-2022-199623",
+          "2016493-2022-200068",
+          "2016493-2022-199687",
+          "2016493-2022-201449",
+          "2016493-2022-201324"
         ]
       },
       "smtlib2_ref": null,
@@ -2277,7 +2282,7 @@
     },
     "live_verification_queries": [
       "https://api.fda.gov/device/event.json?search=mdr_report_key:\"15483870\"&limit=10",
-      "https://api.fda.gov/device/event.json?search=report_number:\"2016493-2022-201518\"&limit=20",
+      "https://api.fda.gov/device/event.json?search=report_number:\"2016493-2022-200549\"&limit=20",
       "https://api.fda.gov/device/510k.json?search=k_number:\"K133532\"&limit=5",
       "https://api.fda.gov/device/recall.json?search=k_numbers:\"K133532\"&limit=10",
       "https://api.fda.gov/device/classification.json?search=product_code:\"FRN\"&limit=5"
@@ -2303,117 +2308,6 @@
     "stratum": "Tier3-Clone-BatchReplay",
     "priority_rank": 28,
     "mdr_report_keys": [
-      "16626995",
-      "16662155",
-      "16663481",
-      "16672296",
-      "16691683",
-      "16691685",
-      "16691687",
-      "16691690",
-      "16691693",
-      "16691694"
-    ],
-    "report_numbers": [
-      "2016493-2023-142290",
-      "2016493-2023-143374",
-      "2016493-2023-141108",
-      "2016493-2023-142975",
-      "2016493-2023-143848",
-      "2016493-2023-144068",
-      "2016493-2023-143555",
-      "2016493-2023-140984",
-      "2016493-2023-143525",
-      "2016493-2023-143018"
-    ],
-    "product_code": "FRN",
-    "brand_name": "ALARIS SYSTEM",
-    "manufacturer_name": "CAREFUSION SD",
-    "pma_pmn_number": "K133532",
-    "recall_numbers": [],
-    "witness": {
-      "invariant_id": "INV-CLONE",
-      "sub_rule": "high_entropy_batch_replay",
-      "proof_backing": "HEURISTIC_SCREEN",
-      "proof_tier": 3,
-      "mdr_report_key": "16626995",
-      "report_number": "2016493-2023-142290",
-      "related_keys": [
-        "16626995",
-        "16662155",
-        "16663481",
-        "16672296",
-        "16691683",
-        "16691685",
-        "16691687",
-        "16691690",
-        "16691693",
-        "16691694"
-      ],
-      "product_code": "FRN",
-      "brand_name": "ALARIS SYSTEM",
-      "generic_name": "PUMP, INFUSION",
-      "manufacturer_name": "CAREFUSION SD",
-      "pma_pmn_number": "K133532",
-      "event_type": "Malfunction",
-      "date_received": "20230413",
-      "severity_score": 80.0,
-      "summary": "High-entropy clone cluster (632 distinct report_numbers, 632 MDRs, 0 Death / 0 Injury, narrative_len=523) for CAREFUSION SD / ALARIS SYSTEM on event date 20230322.",
-      "evidence": {
-        "clone_key": "dfbe5e397d371f6814dc1742",
-        "distinct_report_numbers": 632,
-        "total_mdrs_in_cluster": 632,
-        "death_count": 0,
-        "injury_count": 0,
-        "date_of_event": "20230322",
-        "min_date_received": "20230328",
-        "max_date_received": "20230413",
-        "narrative_len": 523,
-        "sample_report_numbers": [
-          "2016493-2023-142290",
-          "2016493-2023-143374",
-          "2016493-2023-141108",
-          "2016493-2023-142975",
-          "2016493-2023-143848",
-          "2016493-2023-144068",
-          "2016493-2023-143555",
-          "2016493-2023-140984",
-          "2016493-2023-143525",
-          "2016493-2023-143018"
-        ]
-      },
-      "smtlib2_ref": null,
-      "unsat_core": [],
-      "openfda_query": "mdr_report_key:\"16626995\""
-    },
-    "live_verification_queries": [
-      "https://api.fda.gov/device/event.json?search=mdr_report_key:\"16626995\"&limit=10",
-      "https://api.fda.gov/device/event.json?search=report_number:\"2016493-2023-142290\"&limit=20",
-      "https://api.fda.gov/device/510k.json?search=k_number:\"K133532\"&limit=5",
-      "https://api.fda.gov/device/recall.json?search=k_numbers:\"K133532\"&limit=10",
-      "https://api.fda.gov/device/classification.json?search=product_code:\"FRN\"&limit=5"
-    ],
-    "literature_search_terms": [
-      "MAUDE \"FRN\"",
-      "MAUDE \"ALARIS SYSTEM\"",
-      "MAUDE \"PUMP, INFUSION\" adverse events",
-      "\"K133532\" FDA"
-    ],
-    "red_team_hypotheses": [
-      "Check whether distinct report_numbers actually describe distinct patients in a multi-patient clinical incident using a shared template narrative.",
-      "Check whether manufacturer submitted batch-replayed gateway duplicates with identical lot/event_date/narrative.",
-      "Compare full mdr_text across at least 3 distinct report_numbers on live openFDA API."
-    ]
-  },
-  {
-    "docket_id": "DK-29",
-    "invariant_id": "INV-CLONE",
-    "sub_rule": "high_entropy_batch_replay",
-    "proof_backing": "HEURISTIC_SCREEN",
-    "proof_tier": 3,
-    "stratum": "Tier3-Clone-BatchReplay",
-    "priority_rank": 29,
-    "mdr_report_keys": [
       "22951737",
       "22951738",
       "22951740",
@@ -2426,16 +2320,16 @@
       "22951752"
     ],
     "report_numbers": [
-      "9680577-2025-00759",
-      "9680577-2025-01674",
-      "9680577-2025-02047",
-      "9680577-2025-02401",
-      "9680577-2025-02439",
-      "9680577-2025-02640",
-      "9680577-2025-01196",
-      "9680577-2025-02472",
-      "9680577-2025-02449",
-      "9680577-2025-01029"
+      "9680577-2025-00858",
+      "9680577-2025-00492",
+      "9680577-2025-00930",
+      "9680577-2025-00977",
+      "9680577-2025-00736",
+      "9680577-2025-02013",
+      "9680577-2025-02182",
+      "9680577-2025-02652",
+      "9680577-2025-02788",
+      "9680577-2025-01739"
     ],
     "product_code": "KZI",
     "brand_name": "PLATE COLUMBIA AG 5% SB 90MM 20",
@@ -2448,7 +2342,7 @@
       "proof_backing": "HEURISTIC_SCREEN",
       "proof_tier": 3,
       "mdr_report_key": "22951737",
-      "report_number": "9680577-2025-00759",
+      "report_number": "9680577-2025-00858",
       "related_keys": [
         "22951737",
         "22951738",
@@ -2481,16 +2375,16 @@
         "max_date_received": "20250919",
         "narrative_len": 1760,
         "sample_report_numbers": [
-          "9680577-2025-00759",
-          "9680577-2025-01674",
-          "9680577-2025-02047",
-          "9680577-2025-02401",
-          "9680577-2025-02439",
-          "9680577-2025-02640",
-          "9680577-2025-01196",
-          "9680577-2025-02472",
-          "9680577-2025-02449",
-          "9680577-2025-01029"
+          "9680577-2025-00858",
+          "9680577-2025-00492",
+          "9680577-2025-00930",
+          "9680577-2025-00977",
+          "9680577-2025-00736",
+          "9680577-2025-02013",
+          "9680577-2025-02182",
+          "9680577-2025-02652",
+          "9680577-2025-02788",
+          "9680577-2025-01739"
         ]
       },
       "smtlib2_ref": null,
@@ -2499,7 +2393,7 @@
     },
     "live_verification_queries": [
       "https://api.fda.gov/device/event.json?search=mdr_report_key:\"22951737\"&limit=10",
-      "https://api.fda.gov/device/event.json?search=report_number:\"9680577-2025-00759\"&limit=20",
+      "https://api.fda.gov/device/event.json?search=report_number:\"9680577-2025-00858\"&limit=20",
       "https://api.fda.gov/device/classification.json?search=product_code:\"KZI\"&limit=5"
     ],
     "literature_search_terms": [
@@ -2507,6 +2401,117 @@
       "MAUDE \"PLATE COLUMBIA AG 5% SB 90MM 20\"",
       "MAUDE \"CULTURE MEDIA, ENRICHED\" adverse events",
       "\"NA\" FDA"
+    ],
+    "red_team_hypotheses": [
+      "Check whether distinct report_numbers actually describe distinct patients in a multi-patient clinical incident using a shared template narrative.",
+      "Check whether manufacturer submitted batch-replayed gateway duplicates with identical lot/event_date/narrative.",
+      "Compare full mdr_text across at least 3 distinct report_numbers on live openFDA API."
+    ]
+  },
+  {
+    "docket_id": "DK-29",
+    "invariant_id": "INV-CLONE",
+    "sub_rule": "high_entropy_batch_replay",
+    "proof_backing": "HEURISTIC_SCREEN",
+    "proof_tier": 3,
+    "stratum": "Tier3-Clone-BatchReplay",
+    "priority_rank": 29,
+    "mdr_report_keys": [
+      "16626995",
+      "16662155",
+      "16663481",
+      "16672296",
+      "16691683",
+      "16691685",
+      "16691687",
+      "16691690",
+      "16691693",
+      "16691694"
+    ],
+    "report_numbers": [
+      "2016493-2023-141106",
+      "2016493-2023-142851",
+      "2016493-2023-143555",
+      "2016493-2023-144068",
+      "2016493-2023-142975",
+      "2016493-2023-143848",
+      "2016493-2023-142522",
+      "2016493-2023-142792",
+      "2016493-2023-142393",
+      "2016493-2023-142648"
+    ],
+    "product_code": "FRN",
+    "brand_name": "ALARIS SYSTEM",
+    "manufacturer_name": "CAREFUSION SD",
+    "pma_pmn_number": "K133532",
+    "recall_numbers": [],
+    "witness": {
+      "invariant_id": "INV-CLONE",
+      "sub_rule": "high_entropy_batch_replay",
+      "proof_backing": "HEURISTIC_SCREEN",
+      "proof_tier": 3,
+      "mdr_report_key": "16626995",
+      "report_number": "2016493-2023-141106",
+      "related_keys": [
+        "16626995",
+        "16662155",
+        "16663481",
+        "16672296",
+        "16691683",
+        "16691685",
+        "16691687",
+        "16691690",
+        "16691693",
+        "16691694"
+      ],
+      "product_code": "FRN",
+      "brand_name": "ALARIS SYSTEM",
+      "generic_name": "PUMP, INFUSION",
+      "manufacturer_name": "CAREFUSION SD",
+      "pma_pmn_number": "K133532",
+      "event_type": "Malfunction",
+      "date_received": "20230413",
+      "severity_score": 80.0,
+      "summary": "High-entropy clone cluster (632 distinct report_numbers, 632 MDRs, 0 Death / 0 Injury, narrative_len=523) for CAREFUSION SD / ALARIS SYSTEM on event date 20230322.",
+      "evidence": {
+        "clone_key": "dfbe5e397d371f6814dc1742",
+        "distinct_report_numbers": 632,
+        "total_mdrs_in_cluster": 632,
+        "death_count": 0,
+        "injury_count": 0,
+        "date_of_event": "20230322",
+        "min_date_received": "20230328",
+        "max_date_received": "20230413",
+        "narrative_len": 523,
+        "sample_report_numbers": [
+          "2016493-2023-141106",
+          "2016493-2023-142851",
+          "2016493-2023-143555",
+          "2016493-2023-144068",
+          "2016493-2023-142975",
+          "2016493-2023-143848",
+          "2016493-2023-142522",
+          "2016493-2023-142792",
+          "2016493-2023-142393",
+          "2016493-2023-142648"
+        ]
+      },
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "openfda_query": "mdr_report_key:\"16626995\""
+    },
+    "live_verification_queries": [
+      "https://api.fda.gov/device/event.json?search=mdr_report_key:\"16626995\"&limit=10",
+      "https://api.fda.gov/device/event.json?search=report_number:\"2016493-2023-141106\"&limit=20",
+      "https://api.fda.gov/device/510k.json?search=k_number:\"K133532\"&limit=5",
+      "https://api.fda.gov/device/recall.json?search=k_numbers:\"K133532\"&limit=10",
+      "https://api.fda.gov/device/classification.json?search=product_code:\"FRN\"&limit=5"
+    ],
+    "literature_search_terms": [
+      "MAUDE \"FRN\"",
+      "MAUDE \"ALARIS SYSTEM\"",
+      "MAUDE \"PUMP, INFUSION\" adverse events",
+      "\"K133532\" FDA"
     ],
     "red_team_hypotheses": [
       "Check whether distinct report_numbers actually describe distinct patients in a multi-patient clinical incident using a shared template narrative.",
@@ -2523,32 +2528,28 @@
     "stratum": "Tier3-Lit-Contamination",
     "priority_rank": 30,
     "mdr_report_keys": [
-      "10431563",
-      "10431609",
-      "10431683",
-      "10431771",
-      "10444625",
-      "10445086",
-      "10445967",
-      "10447771",
-      "10447784",
-      "10447802"
+      "12669562",
+      "12668865",
+      "12628852",
+      "12628851",
+      "12628848",
+      "12628850",
+      "12628900",
+      "12449678"
     ],
     "report_numbers": [
-      "3013756811-2020-89271",
-      "3013756811-2020-90263",
-      "3013756811-2020-90154",
-      "3013756811-2020-89267",
-      "3013756811-2020-90378",
-      "3013756811-2020-89194",
-      "3013756811-2020-89295",
-      "3013756811-2020-89279",
-      "3013756811-2020-89915",
-      "3013756811-2020-89318"
+      "3011416935-2021-00041",
+      "3011416935-2021-00040",
+      "3011416935-2021-00035",
+      "3011416935-2021-00037",
+      "3011416935-2021-00036",
+      "3011416935-2021-00038",
+      "3011416935-2021-00034",
+      "3011416935-2021-00026"
     ],
-    "product_code": "QBJ",
+    "product_code": "ONU",
     "brand_name": null,
-    "manufacturer_name": "DEXCOM, INC.",
+    "manufacturer_name": "SPECTRANETICS",
     "pma_pmn_number": null,
     "recall_numbers": [],
     "witness": {
@@ -2556,60 +2557,56 @@
       "sub_rule": "literature_signal_contamination",
       "proof_backing": "HEURISTIC_SCREEN",
       "proof_tier": 3,
-      "mdr_report_key": "10431563",
-      "report_number": "3013756811-2020-89271",
+      "mdr_report_key": "12669562",
+      "report_number": "3011416935-2021-00041",
       "related_keys": [
-        "10431563",
-        "10431609",
-        "10431683",
-        "10431771",
-        "10444625",
-        "10445086",
-        "10445967",
-        "10447771",
-        "10447784",
-        "10447802"
+        "12669562",
+        "12668865",
+        "12628852",
+        "12628851",
+        "12628848",
+        "12628850",
+        "12628900",
+        "12449678"
       ],
-      "product_code": "QBJ",
+      "product_code": "ONU",
       "brand_name": null,
       "generic_name": null,
-      "manufacturer_name": "DEXCOM, INC.",
+      "manufacturer_name": "SPECTRANETICS",
       "pma_pmn_number": null,
-      "event_type": "Systemic Cluster",
+      "event_type": "Death",
       "date_received": null,
       "severity_score": 99.0,
-      "summary": "Downstream literature & ML-benchmark contamination audit target for product_code QBJ (DEXCOM, INC.): 185,074 INV-CLONE:high_entropy_batch_replay hits (0 death-associated) potentially distorting published MAUDE analyses.",
+      "summary": "Downstream literature & ML-benchmark contamination audit target for product_code ONU (SPECTRANETICS): 394 INV-SCHEMA:death_event_no_death_outcome hits (394 death-associated) potentially distorting published MAUDE analyses.",
       "evidence": {
-        "source_invariant": "INV-CLONE",
-        "source_sub_rule": "high_entropy_batch_replay",
-        "source_proof_backing": "HEURISTIC_SCREEN",
-        "cluster_hit_count": 185074,
-        "cluster_death_count": 0,
-        "cluster_injury_count": 29,
+        "source_invariant": "INV-SCHEMA",
+        "source_sub_rule": "death_event_no_death_outcome",
+        "source_proof_backing": "EXACT_ARITHMETIC",
+        "cluster_hit_count": 394,
+        "cluster_death_count": 394,
+        "cluster_injury_count": 0,
         "sample_report_numbers": [
-          "3013756811-2020-89271",
-          "3013756811-2020-90263",
-          "3013756811-2020-90154",
-          "3013756811-2020-89267",
-          "3013756811-2020-90378",
-          "3013756811-2020-89194",
-          "3013756811-2020-89295",
-          "3013756811-2020-89279",
-          "3013756811-2020-89915",
-          "3013756811-2020-89318"
+          "3011416935-2021-00041",
+          "3011416935-2021-00040",
+          "3011416935-2021-00035",
+          "3011416935-2021-00037",
+          "3011416935-2021-00036",
+          "3011416935-2021-00038",
+          "3011416935-2021-00034",
+          "3011416935-2021-00026"
         ]
       },
       "smtlib2_ref": null,
       "unsat_core": [],
-      "openfda_query": "device.device_report_product_code:\"QBJ\""
+      "openfda_query": "device.device_report_product_code:\"ONU\""
     },
     "live_verification_queries": [
-      "https://api.fda.gov/device/event.json?search=device.device_report_product_code:\"QBJ\"&limit=10",
-      "https://api.fda.gov/device/event.json?search=report_number:\"3013756811-2020-89271\"&limit=20",
-      "https://api.fda.gov/device/classification.json?search=product_code:\"QBJ\"&limit=5"
+      "https://api.fda.gov/device/event.json?search=device.device_report_product_code:\"ONU\"&limit=10",
+      "https://api.fda.gov/device/event.json?search=report_number:\"3011416935-2021-00041\"&limit=20",
+      "https://api.fda.gov/device/classification.json?search=product_code:\"ONU\"&limit=5"
     ],
     "literature_search_terms": [
-      "MAUDE \"QBJ\""
+      "MAUDE \"ONU\""
     ],
     "red_team_hypotheses": [
       "Search PubMed, Europe PMC, and arXiv for MAUDE disproportionality, safety-signal, or NLP benchmark papers using this product_code or device family.",
@@ -2626,22 +2623,19 @@
     "stratum": "Tier3-Lit-Contamination",
     "priority_rank": 31,
     "mdr_report_keys": [
-      "10739765",
-      "10745762",
-      "10746240",
-      "10746374",
-      "10761739"
+      "51507028",
+      "51499711",
+      "51477864",
+      "51425977",
+      "51424995",
+      "51425510",
+      "51424096",
+      "51406157"
     ],
-    "report_numbers": [
-      "2954323-2020-08684",
-      "2954323-2020-08656",
-      "2954323-2020-09115",
-      "2954323-2020-08560",
-      "2954323-2020-08288"
-    ],
-    "product_code": "PZE",
+    "report_numbers": [],
+    "product_code": "NPT",
     "brand_name": null,
-    "manufacturer_name": "ABBOTT DIABETES CARE INC",
+    "manufacturer_name": "EDWARDS LIFESCIENCES",
     "pma_pmn_number": null,
     "recall_numbers": [],
     "witness": {
@@ -2649,50 +2643,46 @@
       "sub_rule": "literature_signal_contamination",
       "proof_backing": "HEURISTIC_SCREEN",
       "proof_tier": 3,
-      "mdr_report_key": "10739765",
-      "report_number": "2954323-2020-08684",
+      "mdr_report_key": "51507028",
+      "report_number": null,
       "related_keys": [
-        "10739765",
-        "10745762",
-        "10746240",
-        "10746374",
-        "10761739"
+        "51507028",
+        "51499711",
+        "51477864",
+        "51425977",
+        "51424995",
+        "51425510",
+        "51424096",
+        "51406157"
       ],
-      "product_code": "PZE",
+      "product_code": "NPT",
       "brand_name": null,
       "generic_name": null,
-      "manufacturer_name": "ABBOTT DIABETES CARE INC",
+      "manufacturer_name": "EDWARDS LIFESCIENCES",
       "pma_pmn_number": null,
-      "event_type": "Systemic Cluster",
+      "event_type": "Death",
       "date_received": null,
-      "severity_score": 99.0,
-      "summary": "Downstream literature & ML-benchmark contamination audit target for product_code PZE (ABBOTT DIABETES CARE INC): 64,289 INV-CLONE:high_entropy_batch_replay hits (0 death-associated) potentially distorting published MAUDE analyses.",
+      "severity_score": 97.0,
+      "summary": "Downstream literature & ML-benchmark contamination audit target for product_code NPT (EDWARDS LIFESCIENCES): 22,285 INV-LINK-510K:post_termination_severe_cluster hits (2,787 death-associated) potentially distorting published MAUDE analyses.",
       "evidence": {
-        "source_invariant": "INV-CLONE",
-        "source_sub_rule": "high_entropy_batch_replay",
-        "source_proof_backing": "HEURISTIC_SCREEN",
-        "cluster_hit_count": 64289,
-        "cluster_death_count": 0,
-        "cluster_injury_count": 2,
-        "sample_report_numbers": [
-          "2954323-2020-08684",
-          "2954323-2020-08656",
-          "2954323-2020-09115",
-          "2954323-2020-08560",
-          "2954323-2020-08288"
-        ]
+        "source_invariant": "INV-LINK-510K",
+        "source_sub_rule": "post_termination_severe_cluster",
+        "source_proof_backing": "GRAPH_REACHABILITY",
+        "cluster_hit_count": 22285,
+        "cluster_death_count": 2787,
+        "cluster_injury_count": 19498,
+        "sample_report_numbers": []
       },
       "smtlib2_ref": null,
       "unsat_core": [],
-      "openfda_query": "device.device_report_product_code:\"PZE\""
+      "openfda_query": "device.device_report_product_code:\"NPT\""
     },
     "live_verification_queries": [
-      "https://api.fda.gov/device/event.json?search=device.device_report_product_code:\"PZE\"&limit=10",
-      "https://api.fda.gov/device/event.json?search=report_number:\"2954323-2020-08684\"&limit=20",
-      "https://api.fda.gov/device/classification.json?search=product_code:\"PZE\"&limit=5"
+      "https://api.fda.gov/device/event.json?search=device.device_report_product_code:\"NPT\"&limit=10",
+      "https://api.fda.gov/device/classification.json?search=product_code:\"NPT\"&limit=5"
     ],
     "literature_search_terms": [
-      "MAUDE \"PZE\""
+      "MAUDE \"NPT\""
     ],
     "red_team_hypotheses": [
       "Search PubMed, Europe PMC, and arXiv for MAUDE disproportionality, safety-signal, or NLP benchmark papers using this product_code or device family.",
@@ -2709,22 +2699,32 @@
     "stratum": "Tier3-Lit-Contamination",
     "priority_rank": 32,
     "mdr_report_keys": [
-      "17815164",
-      "17815286",
-      "17815424",
-      "17815681",
-      "17815731"
+      "25025313",
+      "25026796",
+      "25027187",
+      "25027578",
+      "25031472",
+      "25040631",
+      "25041963",
+      "25041971",
+      "25041974",
+      "25042001"
     ],
     "report_numbers": [
-      "2954323-2023-42355",
-      "2954323-2023-42326",
-      "2954323-2023-42288",
-      "2954323-2023-42368",
-      "2954323-2023-42335"
+      "2016493-2026-24659",
+      "2016493-2026-25172",
+      "2016493-2026-24630",
+      "2016493-2026-24922",
+      "2016493-2026-25031",
+      "2016493-2026-24517",
+      "2016493-2026-25035",
+      "2016493-2026-25027",
+      "2016493-2026-24684",
+      "2016493-2026-25166"
     ],
-    "product_code": "QLG",
+    "product_code": "FRN",
     "brand_name": null,
-    "manufacturer_name": "ABBOTT DIABETES CARE INC",
+    "manufacturer_name": "CAREFUSION SD",
     "pma_pmn_number": null,
     "recall_numbers": [],
     "witness": {
@@ -2732,50 +2732,60 @@
       "sub_rule": "literature_signal_contamination",
       "proof_backing": "HEURISTIC_SCREEN",
       "proof_tier": 3,
-      "mdr_report_key": "17815164",
-      "report_number": "2954323-2023-42355",
+      "mdr_report_key": "25025313",
+      "report_number": "2016493-2026-24659",
       "related_keys": [
-        "17815164",
-        "17815286",
-        "17815424",
-        "17815681",
-        "17815731"
+        "25025313",
+        "25026796",
+        "25027187",
+        "25027578",
+        "25031472",
+        "25040631",
+        "25041963",
+        "25041971",
+        "25041974",
+        "25042001"
       ],
-      "product_code": "QLG",
+      "product_code": "FRN",
       "brand_name": null,
       "generic_name": null,
-      "manufacturer_name": "ABBOTT DIABETES CARE INC",
+      "manufacturer_name": "CAREFUSION SD",
       "pma_pmn_number": null,
       "event_type": "Systemic Cluster",
       "date_received": null,
-      "severity_score": 99.0,
-      "summary": "Downstream literature & ML-benchmark contamination audit target for product_code QLG (ABBOTT DIABETES CARE INC): 36,479 INV-CLONE:high_entropy_batch_replay hits (0 death-associated) potentially distorting published MAUDE analyses.",
+      "severity_score": 95.0,
+      "summary": "Downstream literature & ML-benchmark contamination audit target for product_code FRN (CAREFUSION SD): 427,505 INV-CLONE:high_entropy_batch_replay hits (0 death-associated) potentially distorting published MAUDE analyses.",
       "evidence": {
         "source_invariant": "INV-CLONE",
         "source_sub_rule": "high_entropy_batch_replay",
         "source_proof_backing": "HEURISTIC_SCREEN",
-        "cluster_hit_count": 36479,
+        "cluster_hit_count": 427505,
         "cluster_death_count": 0,
-        "cluster_injury_count": 12,
+        "cluster_injury_count": 5,
         "sample_report_numbers": [
-          "2954323-2023-42355",
-          "2954323-2023-42326",
-          "2954323-2023-42288",
-          "2954323-2023-42368",
-          "2954323-2023-42335"
+          "2016493-2026-24659",
+          "2016493-2026-25172",
+          "2016493-2026-24630",
+          "2016493-2026-24922",
+          "2016493-2026-25031",
+          "2016493-2026-24517",
+          "2016493-2026-25035",
+          "2016493-2026-25027",
+          "2016493-2026-24684",
+          "2016493-2026-25166"
         ]
       },
       "smtlib2_ref": null,
       "unsat_core": [],
-      "openfda_query": "device.device_report_product_code:\"QLG\""
+      "openfda_query": "device.device_report_product_code:\"FRN\""
     },
     "live_verification_queries": [
-      "https://api.fda.gov/device/event.json?search=device.device_report_product_code:\"QLG\"&limit=10",
-      "https://api.fda.gov/device/event.json?search=report_number:\"2954323-2023-42355\"&limit=20",
-      "https://api.fda.gov/device/classification.json?search=product_code:\"QLG\"&limit=5"
+      "https://api.fda.gov/device/event.json?search=device.device_report_product_code:\"FRN\"&limit=10",
+      "https://api.fda.gov/device/event.json?search=report_number:\"2016493-2026-24659\"&limit=20",
+      "https://api.fda.gov/device/classification.json?search=product_code:\"FRN\"&limit=5"
     ],
     "literature_search_terms": [
-      "MAUDE \"QLG\""
+      "MAUDE \"FRN\""
     ],
     "red_team_hypotheses": [
       "Search PubMed, Europe PMC, and arXiv for MAUDE disproportionality, safety-signal, or NLP benchmark papers using this product_code or device family.",

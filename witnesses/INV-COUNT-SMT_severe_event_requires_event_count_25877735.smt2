@@ -1,4 +1,4 @@
-; INV-COUNT-SMT formal QF_LIA witness for MDR 51508313 (severe_event_requires_event_count)
+; INV-COUNT-SMT formal QF_LIA witness for MDR 25877735 (severe_event_requires_event_count)
 (set-option :produce-unsat-cores true)
 (set-logic QF_LIA)
 (declare-const events_summarized Int)

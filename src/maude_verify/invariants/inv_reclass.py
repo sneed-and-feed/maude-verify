@@ -178,7 +178,7 @@ def scan_inv_reclass(
                 e.mdr_report_key,
                 e.date_received,
                 e.event_type,
-                e.has_death_outcome,
+                (e.has_death_outcome OR list_contains(string_split(COALESCE(e.patient_outcomes_joined, ''), '|'), 'D')) AS eff_death_outcome,
                 e.patient_outcomes_joined,
                 e.product_code,
                 e.brand_name,
@@ -203,7 +203,12 @@ def scan_inv_reclass(
                     ORDER BY e.date_received, CASE WHEN e.is_initial THEN 0 ELSE 1 END, e.mdr_report_key
                     ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
                 ) AS prev_max_sev,
-                MAX(CASE WHEN e.has_death_outcome THEN 1 ELSE 0 END) OVER (
+                MAX(
+                    CASE
+                        WHEN (e.has_death_outcome OR list_contains(string_split(COALESCE(e.patient_outcomes_joined, ''), '|'), 'D'))
+                        THEN 1 ELSE 0
+                    END
+                ) OVER (
                     PARTITION BY e.report_number
                     ORDER BY e.date_received, CASE WHEN e.is_initial THEN 0 ELSE 1 END, e.mdr_report_key
                     ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
@@ -226,13 +231,13 @@ def scan_inv_reclass(
                 WHEN prev_max_sev = 3 AND sev_rank = 1 THEN 'death_to_malfunction_downgrade'
                 WHEN prev_max_sev = 3 AND sev_rank = 2 THEN 'death_to_injury_downgrade'
                 WHEN prev_max_sev = 2 AND sev_rank = 1 THEN 'injury_to_malfunction_downgrade'
-                WHEN prev_had_death_outcome = 1 AND NOT has_death_outcome THEN 'patient_outcome_erasure'
+                WHEN prev_had_death_outcome = 1 AND NOT eff_death_outcome THEN 'patient_outcome_erasure'
                 ELSE NULL
             END AS sub_rule
         FROM ordered
         WHERE (prev_max_sev = 3 AND sev_rank IN (1, 2))
            OR (prev_max_sev = 2 AND sev_rank = 1)
-           OR (prev_had_death_outcome = 1 AND NOT has_death_outcome)
+           OR (prev_had_death_outcome = 1 AND NOT eff_death_outcome)
         """
     )
 
@@ -311,15 +316,24 @@ def scan_inv_reclass(
     for sr, score in score_map.items():
         rows = con.execute(
             """
-            WITH dedup AS (
+            WITH per_report AS (
                 SELECT *,
                        ROW_NUMBER() OVER (
-                           PARTITION BY COALESCE(NULLIF(product_code, ''), 'UNK'),
-                                        COALESCE(NULLIF(manufacturer_d_name, ''), 'UNK')
+                           PARTITION BY report_number
                            ORDER BY date_received DESC, mdr_report_key DESC
-                       ) AS rn
+                       ) AS rn_rep
                 FROM reclass_chains
                 WHERE sub_rule = ?
+            ),
+            dedup AS (
+                SELECT *,
+                       ROW_NUMBER() OVER (
+                           PARTITION BY COALESCE(NULLIF(manufacturer_d_name, ''), 'UNK'),
+                                        COALESCE(NULLIF(product_code, ''), 'UNK')
+                           ORDER BY chain_len DESC, date_received DESC, mdr_report_key DESC
+                       ) AS rn
+                FROM per_report
+                WHERE rn_rep = 1
             )
             SELECT
                 mdr_report_key, report_number, first_mdr_key, first_date_received,

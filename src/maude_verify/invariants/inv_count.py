@@ -164,10 +164,11 @@ def scan_inv_count_smt(
             WITH ranked AS (
                 SELECT {", ".join(cols)},
                        ROW_NUMBER() OVER (
-                           PARTITION BY COALESCE(NULLIF(product_code, ''), 'UNK'),
-                                        COALESCE(NULLIF(manufacturer_d_name, ''), 'UNK')
+                           PARTITION BY COALESCE(NULLIF(manufacturer_d_name, ''), 'UNK'),
+                                        COALESCE(NULLIF(product_code, ''), 'UNK')
                            ORDER BY
                                CASE event_type WHEN 'Death' THEN 0 WHEN 'Injury' THEN 1 ELSE 2 END,
+                               CASE WHEN UPPER(COALESCE(summary_report_flag, '')) = 'N' THEN 0 ELSE 1 END,
                                (device_array_len - COALESCE(number_devices_in_event, 0)) DESC,
                                (patient_array_len - COALESCE(number_patients_in_event, 0)) DESC,
                                date_received DESC
@@ -180,6 +181,7 @@ def scan_inv_count_smt(
             WHERE rn <= 2
             ORDER BY
                 CASE event_type WHEN 'Death' THEN 0 WHEN 'Injury' THEN 1 ELSE 2 END,
+                CASE WHEN UPPER(COALESCE(summary_report_flag, '')) = 'N' THEN 0 ELSE 1 END,
                 date_received DESC
             LIMIT {max_witnesses_per_rule * 2}
             """

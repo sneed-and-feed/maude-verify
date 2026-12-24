@@ -129,31 +129,51 @@ def _build_lit_terms(w: Witness) -> list[str]:
 def _synthesize_xref_lit_witnesses(
     all_clusters: list[dict[str, Any]],
 ) -> list[Witness]:
-    """Build Tier 3 INV-XREF-LIT literature-contamination audit targets from top macro clusters."""
-    # Rank clusters by systemic signal distortion impact (deaths + hit_count)
-    ranked = sorted(
-        all_clusters,
-        key=lambda c: (
-            int(c.get("death_count", 0)) * 20 + int(c.get("hit_count", 0)),
-            int(c.get("hit_count", 0)),
-        ),
-        reverse=True,
-    )
+    """Build Tier 3 INV-XREF-LIT literature-contamination targets stratified across anomaly families."""
+    by_source_inv: dict[str, list[dict[str, Any]]] = {}
+    for c in all_clusters:
+        inv_src = str(c.get("invariant_id") or "")
+        by_source_inv.setdefault(inv_src, []).append(c)
+
+    for bucket in by_source_inv.values():
+        bucket.sort(
+            key=lambda c: (
+                int(c.get("death_count", 0)) * 50 + int(c.get("hit_count", 0)),
+                int(c.get("hit_count", 0)),
+            ),
+            reverse=True,
+        )
+
+    # Round-robin across distinct source invariant families so DK-30..DK-32 span
+    # (1) silent death-as-malfunction, (2) high-entropy clone inflation, and (3) recall/reclass clusters.
+    preferred_order = ["INV-SCHEMA", "INV-CLONE", "INV-LINK-510K", "INV-RECLASS"]
+    ordered_candidates: list[dict[str, Any]] = []
+    max_depth = max((len(v) for v in by_source_inv.values()), default=0)
+    for depth in range(max_depth):
+        for inv_src in preferred_order:
+            bucket = by_source_inv.get(inv_src) or []
+            if depth < len(bucket):
+                ordered_candidates.append(bucket[depth])
+
     witnesses: list[Witness] = []
     seen_pc: set[str] = set()
-    for c in ranked:
+    seen_mfr: set[str] = set()
+    for c in ordered_candidates:
         pc = (c.get("product_code") or "").strip()
-        if not pc or pc == "UNK" or pc in seen_pc:
+        mfr = (c.get("manufacturer_name") or "UNKNOWN").strip()
+        if not pc or pc == "UNK" or pc in seen_pc or mfr.upper() in seen_mfr:
             continue
         keys = c.get("sample_mdr_keys") or []
         if not keys:
             continue
         seen_pc.add(pc)
-        mfr = c.get("manufacturer_name") or "UNKNOWN"
+        seen_mfr.add(mfr.upper())
         inv_src = c.get("invariant_id")
         sub_src = c.get("sub_rule")
         hits = int(c.get("hit_count", 0))
         deaths = int(c.get("death_count", 0))
+        # Preserve stratified round-robin priority in severity_score so top 3 cover 3 distinct families
+        rank_bonus = max(0, 6 - len(witnesses))
         witnesses.append(
             Witness(
                 invariant_id="INV-XREF-LIT",
@@ -166,7 +186,7 @@ def _synthesize_xref_lit_witnesses(
                 product_code=pc,
                 manufacturer_name=mfr,
                 event_type="Death" if deaths > 0 else "Systemic Cluster",
-                severity_score=round(min(99.0, 50.0 + deaths * 0.5 + hits * 0.01), 2),
+                severity_score=round(90.0 + rank_bonus + min(deaths * 0.01, 3.0), 2),
                 summary=(
                     f"Downstream literature & ML-benchmark contamination audit target for "
                     f"product_code {pc} ({mfr}): {hits:,} {inv_src}:{sub_src} hits "
@@ -206,7 +226,7 @@ def build_stratified_docket(
             pool_by_rule.setdefault((w.invariant_id, w.sub_rule), []).append(w)
             all_witnesses.append(w)
 
-    # Synthesize INV-XREF-LIT targets from top macro clusters
+    # Synthesize INV-XREF-LIT targets from top macro clusters across distinct families
     lit_witnesses = _synthesize_xref_lit_witnesses(all_clusters)
     for w in lit_witnesses:
         pool_by_rule.setdefault((w.invariant_id, w.sub_rule), []).append(w)
@@ -218,33 +238,53 @@ def build_stratified_docket(
 
     selected: list[tuple[str, Witness]] = []
     used_keys: set[tuple[str, str]] = set()
-    used_mfr_per_rule: Counter[tuple[str, str]] = Counter()
+    used_reports: set[str] = set()
+    used_mfr_per_subrule: Counter[tuple[str, str, str]] = Counter()
+    used_mfr_per_inv: Counter[tuple[str, str]] = Counter()
+
+    def _is_duplicate(w: Witness) -> bool:
+        if (w.mdr_report_key, w.sub_rule) in used_keys:
+            return True
+        rn = (w.report_number or "").strip()
+        if rn and rn in used_reports:
+            return True
+        return False
+
+    def _record(stratum: str, w: Witness) -> None:
+        used_keys.add((w.mdr_report_key, w.sub_rule))
+        rn = (w.report_number or "").strip()
+        if rn:
+            used_reports.add(rn)
+        mfr = (w.manufacturer_name or "UNK").strip().upper()
+        used_mfr_per_subrule[(w.invariant_id, w.sub_rule, mfr)] += 1
+        used_mfr_per_inv[(w.invariant_id, mfr)] += 1
+        selected.append((stratum, w))
 
     def _pick_from_bucket(inv_id: str, sub_rule: str, quota: int, stratum: str) -> int:
         picked = 0
         bucket = pool_by_rule.get((inv_id, sub_rule), [])
-        # First pass: prefer distinct manufacturers within same rule
+        # First pass: strict distinct manufacturer per sub_rule (<= 1) and per invariant (<= 2)
         for w in bucket:
             if picked >= quota:
                 break
-            k = (w.mdr_report_key, w.sub_rule)
-            mfr_k = (w.invariant_id, (w.manufacturer_name or "UNK").upper())
-            if k in used_keys or used_mfr_per_rule[mfr_k] >= 2:
+            if _is_duplicate(w):
                 continue
-            used_keys.add(k)
-            used_mfr_per_rule[mfr_k] += 1
-            selected.append((stratum, w))
+            mfr = (w.manufacturer_name or "UNK").strip().upper()
+            if (
+                used_mfr_per_subrule[(w.invariant_id, w.sub_rule, mfr)] >= 1
+                or used_mfr_per_inv[(w.invariant_id, mfr)] >= 2
+            ):
+                continue
+            _record(stratum, w)
             picked += 1
-        # Second pass: relax manufacturer cap if bucket still has unused candidates
+        # Second pass: relax manufacturer cap while still preserving report_number uniqueness
         if picked < quota:
             for w in bucket:
                 if picked >= quota:
                     break
-                k = (w.mdr_report_key, w.sub_rule)
-                if k in used_keys:
+                if _is_duplicate(w):
                     continue
-                used_keys.add(k)
-                selected.append((stratum, w))
+                _record(stratum, w)
                 picked += 1
         return picked
 
@@ -253,19 +293,27 @@ def build_stratified_docket(
 
     # Backfill to exact target_size if any sub-rule had fewer hits than its quota
     if len(selected) < target_size:
-        # Prioritize Tier 1 & Tier 2 first, then Tier 3
         backfill_candidates = sorted(
             all_witnesses,
             key=lambda w: (w.proof_tier, -w.severity_score, w.mdr_report_key),
         )
+        # First backfill pass respects manufacturer diversity
         for w in backfill_candidates:
             if len(selected) >= target_size:
                 break
-            k = (w.mdr_report_key, w.sub_rule)
-            if k in used_keys:
+            if _is_duplicate(w):
                 continue
-            used_keys.add(k)
-            selected.append((f"Tier{w.proof_tier}-Backfill-{w.invariant_id}", w))
+            mfr = (w.manufacturer_name or "UNK").strip().upper()
+            if used_mfr_per_inv[(w.invariant_id, mfr)] >= 2:
+                continue
+            _record(f"Tier{w.proof_tier}-Backfill-{w.invariant_id}", w)
+        # Second backfill pass if still short
+        for w in backfill_candidates:
+            if len(selected) >= target_size:
+                break
+            if _is_duplicate(w):
+                continue
+            _record(f"Tier{w.proof_tier}-Backfill-{w.invariant_id}", w)
 
     # Order cleanly: Tier 1 first, then Tier 2, then Tier 3, highest severity first within tier
     selected.sort(key=lambda item: (item[1].proof_tier, item[1].invariant_id, -item[1].severity_score))

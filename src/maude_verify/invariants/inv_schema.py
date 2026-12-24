@@ -15,6 +15,16 @@ _RE_VALID_PMN = re.compile(r"^(K|P|H|DEN|BP|BK)\d{5,7}$", re.IGNORECASE)
 _PMN_IGNORE = frozenset({"", "UNKNOWN", "UNK", "N/A", "NA", "NONE", "EXEMPT", "NOT APPLICABLE", "510K EXEMPT"})
 
 
+def _has_death_or_code(has_death_flag: Any, outcomes_joined: str) -> bool:
+    """Return True if has_death_outcome is set OR outcomes contain 'Death' or FDA code 'D'."""
+    if bool(has_death_flag):
+        return True
+    if not outcomes_joined:
+        return False
+    tokens = {tok.strip().lower() for tok in outcomes_joined.split("|") if tok.strip()}
+    return "death" in tokens or "d" in tokens
+
+
 def check_record_schema_anomalies(
     row: dict[str, Any],
     *,
@@ -24,8 +34,8 @@ def check_record_schema_anomalies(
     witnesses: list[Witness] = []
     mdr_key = str(row["mdr_report_key"])
     ev_type = (row.get("event_type") or "").strip()
-    has_death_outcome = bool(row.get("has_death_outcome"))
     outcomes = (row.get("patient_outcomes_joined") or "").strip()
+    has_death_outcome = _has_death_or_code(row.get("has_death_outcome"), outcomes)
     patient_len = int(row.get("patient_array_len") or 0)
 
     def _mk(sub_rule: str, score: float, summary: str, evidence: dict[str, Any]) -> Witness:
@@ -56,7 +66,7 @@ def check_record_schema_anomalies(
                 "death_as_malfunction",
                 98.0,
                 f"Silent death-as-malfunction misfiling on MDR {mdr_key}: event_type='Malfunction' "
-                f"despite patient.sequence_number_outcome containing 'Death' ({outcomes}).",
+                f"despite patient.sequence_number_outcome containing Death/D ({outcomes}).",
                 {
                     "event_type": ev_type,
                     "patient_outcomes_joined": outcomes,
@@ -65,14 +75,14 @@ def check_record_schema_anomalies(
             )
         )
 
-    # 2. Death event_type with explicit non-Death patient outcomes
+    # 2. Death event_type with explicit non-Death patient outcomes (excluding FDA code 'D')
     if ev_type == "Death" and patient_len > 0 and outcomes and not has_death_outcome:
         witnesses.append(
             _mk(
                 "death_event_no_death_outcome",
                 82.0,
                 f"Contradictory Death classification on MDR {mdr_key}: event_type='Death' "
-                f"but itemized patient outcomes ({outcomes}) contain zero 'Death' entries.",
+                f"but itemized patient outcomes ({outcomes}) contain zero 'Death'/'D' entries.",
                 {
                     "event_type": ev_type,
                     "patient_array_len": patient_len,
@@ -162,22 +172,25 @@ def scan_inv_schema(
 ) -> dict[str, Any]:
     """Full-corpus DuckDB scan for INV-SCHEMA pipeline & metadata corruptions."""
     sentinel_sql = ", ".join(f"'{s}'" for s in sorted(SENTINEL_DATES))
+    has_death_expr = (
+        "(has_death_outcome = TRUE OR list_contains(string_split(COALESCE(patient_outcomes_joined, ''), '|'), 'D'))"
+    )
 
     sub_queries: dict[str, tuple[str, float]] = {
         "death_as_malfunction": (
-            """
+            f"""
             WHERE event_type = 'Malfunction'
-              AND has_death_outcome = TRUE
+              AND {has_death_expr}
             """,
             98.0,
         ),
         "death_event_no_death_outcome": (
-            """
+            f"""
             WHERE event_type = 'Death'
               AND patient_array_len > 0
               AND patient_outcomes_joined IS NOT NULL
               AND TRIM(patient_outcomes_joined) <> ''
-              AND has_death_outcome = FALSE
+              AND NOT {has_death_expr}
             """,
             82.0,
         ),
@@ -256,7 +269,7 @@ def scan_inv_schema(
             f"""
             SELECT
                 COUNT(*)::BIGINT AS total,
-                SUM(CASE WHEN event_type = 'Death' OR has_death_outcome THEN 1 ELSE 0 END)::BIGINT AS death_related,
+                SUM(CASE WHEN event_type = 'Death' OR {has_death_expr} THEN 1 ELSE 0 END)::BIGINT AS death_related,
                 COUNT(DISTINCT manufacturer_d_name)::BIGINT AS distinct_manufacturers
             FROM read_parquet('{events_glob}')
             {where_clause}

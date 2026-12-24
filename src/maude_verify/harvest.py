@@ -271,9 +271,9 @@ def _extract_event_rows(shard_id: int, results: list[dict[str, Any]]) -> pa.Tabl
                     continue
                 all_outcomes.add(os_clean)
                 ol = os_clean.lower()
-                if ol == "death":
+                if ol in ("death", "d"):
                     pat_has_death = True
-                elif any(k in ol for k in INJURY_OUTCOME_KEYWORDS):
+                elif ol in ("l", "h", "ds", "ca", "r") or any(k in ol for k in INJURY_OUTCOME_KEYWORDS):
                     has_inj = True
             if pat_has_death:
                 death_pat_cnt += 1
