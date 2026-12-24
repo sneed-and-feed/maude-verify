@@ -1,0 +1,102 @@
+{
+  "docket_id": "DK-25",
+  "invariant_id": "INV-CLONE",
+  "sub_rule": "high_entropy_death_replay",
+  "proof_backing": "HEURISTIC_SCREEN",
+  "mdr_report_keys": [
+    "2020255",
+    "2020256",
+    "2020257",
+    "2020258",
+    "2020259",
+    "2020278",
+    "2020283",
+    "2020285",
+    "2020310"
+  ],
+  "report_numbers": [
+    "1644487-2011-00527",
+    "1644487-2011-00528",
+    "1644487-2011-00524",
+    "1644487-2011-00526",
+    "1644487-2011-00522",
+    "1644487-2011-00517",
+    "1644487-2011-00512",
+    "1644487-2011-00530",
+    "1644487-2011-00533"
+  ],
+  "verdict": "CONFIRMED_CORRUPTION",
+  "confidence": "high",
+  "investigator_worker": "inv-4",
+  "red_team_worker": "redteam-2",
+  "verifier_worker": "verifier-2",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-24T01:48:48Z",
+  "live_api_urls": [
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"2020255\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"2020256\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"2020257\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"2020258\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"2020259\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"2020278\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"2020283\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"2020285\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"2020310\"&limit=10",
+    "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=21144802&retmode=text&rettype=abstract"
+  ],
+  "verbatim_evidence": [
+    "Cluster[1] mdr_report_key=2020255 report_number=1644487-2011-00527 event_type=Death type_of_report=['Initial submission'] ae=N pp=Y doe=20100101 dmfr=20110209 drep=20110209 dr=20110311 da=20110318 country='' state='' rem='' prod_prob=['Fracture'] dev(brand='LEAD MODEL UNKNOWN', model='', lot='', cat='', dom=None, exp=None, udi_di='', eval='') pat(age='', sex='', outcomes=[''], probs=['Death', 'Neck Pain']) mdr_text: [Additional Manufacturer Narrative] \"ARTICLE CITATION: ELLIOT, ROBERT, A. MORSI, A SILVERBERG, C. CARLSON, E. GELLER, O. DEVINSKY, AND W. DOYLE. \"VAGUS NERVE STIMULATION IN 436 CONSECUTIVE PATIENTS WITH TREATMENT-RESISTANT EPILEPSY: LONG-TERM OUTCOMES AND PREDICTORS OF RESPONSE.\"\" | [Description of Event or Problem] \"IT WAS REPORTED IN A SCIENTIFIC ARTICLE THAT A VNS PT EXPERIENCED A LEAD FRACTURE AND PRESENTED WITH DELAYED NECK PAIN IN SYNCHRONY WITH THE DUTY CYCLE. GOOD FAITH ATTEMPTS TO OBTAIN ADD'L INFO HAVE BEEN UNSUCCESSFUL TO DATE.\"",
+    "Cluster[2] mdr_report_key=2020256 report_number=1644487-2011-00528 event_type=Death type_of_report=['Initial submission'] ae=N pp=Y doe=20100101 dmfr=20110209 drep=20110209 dr=20110311 da=20110318 country='US' state='NJ' rem='' prod_prob=['Fracture'] dev(brand='LEAD MODEL UNKNOWN', model='', lot='', cat='', dom=None, exp=None, udi_di='', eval='R') pat(age='', sex='', outcomes=[''], probs=['Death', 'Neck Pain']) mdr_text: [Additional Manufacturer Narrative] \"ARTICLE CITATION: ELLIOT, ROBERT, A. MORSI, A SILVERBERG, C. CARLSON, E. GELLER, O. DEVINSKY, AND W. DOYLE. \"VAGUS NERVE STIMULATION IN 436 CONSECUTIVE PATIENTS WITH TREATMENT-RESISTANT EPILEPSY: LONG-TERM OUTCOMES AND PREDICTORS OF RESPONSE.\"\" | [Description of Event or Problem] \"IT WAS REPORTED IN A SCIENTIFIC ARTICLE THAT A VNS PT EXPERIENCED A LEAD FRACTURE AND PRESENTED WITH DELAYED NECK PAIN IN SYNCHRONY WITH THE DUTY CYCLE. GOOD FAITH ATTEMPTS TO OBTAIN ADD'L INFO HAVE BEEN UNSUCCESSFUL TO DATE.\"",
+    "Cluster[3] mdr_report_key=2020257 report_number=1644487-2011-00524 event_type=Death type_of_report=['Initial submission'] ae=N pp=Y doe=20100101 dmfr=20110209 drep=20110209 dr=20110311 da=20110318 country='' state='' rem='' prod_prob=['Fracture'] dev(brand='LEAD MODEL UNKNOWN', model='', lot='', cat='', dom=None, exp=None, udi_di='', eval='') pat(age='', sex='', outcomes=[''], probs=['Death', 'Neck Pain']) mdr_text: [Additional Manufacturer Narrative] \"ARTICLE CITATION: ELLIOT, ROBERT, A. MORSI, A SILVERBERG, C. CARLSON, E. GELLER, O. DEVINSKY, AND W. DOYLE. \"VAGUS NERVE STIMULATION IN 436 CONSECUTIVE PATIENTS WITH TREATMENT-RESISTANT EPILEPSY: LONG-TERM OUTCOMES AND PREDICTORS OF RESPONSE.\"\" | [Description of Event or Problem] \"IT WAS REPORTED IN A SCIENTIFIC ARTICLE THAT A VNS PT EXPERIENCED A LEAD FRACTURE AND PRESENTED WITH DELAYED NECK PAIN IN SYNCHRONY WITH THE DUTY CYCLE. GOOD FAITH ATTEMPTS TO OBTAIN ADD'L INFO HAVE BEEN UNSUCCESSFUL TO DATE.\"",
+    "Cluster[4] mdr_report_key=2020258 report_number=1644487-2011-00526 event_type=Death type_of_report=['Initial submission'] ae=N pp=Y doe=20100101 dmfr=20110209 drep=20110209 dr=20110311 da=20110318 country='US' state='NJ' rem='' prod_prob=['Fracture'] dev(brand='LEAD MODEL UNKNOWN', model='', lot='', cat='', dom=None, exp=None, udi_di='', eval='R') pat(age='', sex='', outcomes=[''], probs=['Death', 'Neck Pain']) mdr_text: [Additional Manufacturer Narrative] \"ARTICLE CITATION: ELLIOT, ROBERT, A. MORSI, A SILVERBERG, C. CARLSON, E. GELLER, O. DEVINSKY, AND W. DOYLE. \"VAGUS NERVE STIMULATION IN 436 CONSECUTIVE PATIENTS WITH TREATMENT-RESISTANT EPILEPSY: LONG-TERM OUTCOMES AND PREDICTORS OF RESPONSE.\"\" | [Description of Event or Problem] \"IT WAS REPORTED IN A SCIENTIFIC ARTICLE THAT A VNS PT EXPERIENCED A LEAD FRACTURE AND PRESENTED WITH DELAYED NECK PAIN IN SYNCHRONY WITH THE DUTY CYCLE. GOOD FAITH ATTEMPTS TO OBTAIN ADD'L INFO HAVE BEEN UNSUCCESSFUL TO DATE.\"",
+    "Cluster[5] mdr_report_key=2020259 report_number=1644487-2011-00522 event_type=Death type_of_report=['Initial submission'] ae=N pp=Y doe=20100101 dmfr=20110209 drep=20110209 dr=20110311 da=20110318 country='' state='' rem='' prod_prob=['Fracture'] dev(brand='LEAD MODEL UNKNOWN', model='', lot='', cat='', dom=None, exp=None, udi_di='', eval='') pat(age='', sex='', outcomes=[''], probs=['Death', 'Neck Pain']) mdr_text: [Additional Manufacturer Narrative] \"ARTICLE CITATION: ELLIOT, ROBERT, A. MORSI, A SILVERBERG, C. CARLSON, E. GELLER, O. DEVINSKY, AND W. DOYLE. \"VAGUS NERVE STIMULATION IN 436 CONSECUTIVE PATIENTS WITH TREATMENT-RESISTANT EPILEPSY: LONG-TERM OUTCOMES AND PREDICTORS OF RESPONSE.\"\" | [Description of Event or Problem] \"IT WAS REPORTED IN A SCIENTIFIC ARTICLE THAT A VNS PT EXPERIENCED A LEAD FRACTURE AND PRESENTED WITH DELAYED NECK PAIN IN SYNCHRONY WITH THE DUTY CYCLE. GOOD FAITH ATTEMPTS TO OBTAIN ADD'L INFO HAVE BEEN UNSUCCESSFUL TO DATE.\"",
+    "SplitVariant(LEAD MODEL UNK) mdr_report_key=2020278 report_number=1644487-2011-00517 event_type=Death type_of_report=['Initial submission'] ae=N pp=Y doe=20100101 dmfr=20110209 drep=20110209 dr=20110311 da=20110318 country='US' state='NJ' rem='' prod_prob=['Fracture'] dev(brand='LEAD MODEL UNK', model='', lot='', cat='', dom=None, exp=None, udi_di='', eval='R') pat(age='', sex='', outcomes=[''], probs=['Death', 'Neck Pain']) mdr_text: [Additional Manufacturer Narrative] \"ARTICLE CITATION: ELLIOT, ROBERT, A. MORSI, A SILVERBERG, C. CARLSON, E. GELLER, O. DEVINSKY, AND W. DOYLE. \"VAGUS NERVE STIMULATION IN 436 CONSECUTIVE PATIENTS WITH TREATMENT-RESISTANT EPILEPSY: LONG-TERM OUTCOMES AND PREDICTORS OF RESPONSE.\"\" | [Description of Event or Problem] \"IT WAS REPORTED IN A SCIENTIFIC ARTICLE THAT A VNS PT EXPERIENCED A LEAD FRACTURE AND PRESENTED WITH DELAYED NECK PAIN IN SYNCHRONY WITH THE DUTY CYCLE. GOOD FAITH ATTEMPTS TO OBTAIN ADD'L INFO HAVE BEEN UNSUCCESSFUL TO DATE.\"",
+    "Cluster[first_rn] mdr_report_key=2020283 report_number=1644487-2011-00512 event_type=Death type_of_report=['Initial submission'] ae=N pp=Y doe=20100101 dmfr=20110209 drep=20110209 dr=20110311 da=20110318 country='' state='' rem='' prod_prob=['Fracture'] dev(brand='LEAD MODEL UNKNOWN', model='', lot='', cat='', dom=None, exp=None, udi_di='', eval='') pat(age='', sex='', outcomes=[''], probs=['Death', 'Neck Pain']) mdr_text: [Additional Manufacturer Narrative] \"ARTICLE CITATION: ELLIOT, ROBERT, A. MORSI, A. SILVERBERG, C. CARLSON, E. GELLER, O. DEVINSKY, AND W. DOYLE. \"VAGUS NERVE STIMULATION IN 436 CONSECUTIVE PATIENTS WITH TREATMENT-RESISTANT EPILEPSY: LONG-TERM OUTCOMES AND PREDICTORS OF RESPONSE.\"\" | [Description of Event or Problem] \"IT WAS REPORTED IN A SCIENTIFIC ARTICLE THAT A VNS PT EXPERIENCED A LEAD FRACTURE AND PRESENTED WITH DELAYED NECK PAIN IN SYNCHRONY WITH THE DUTY CYCLE. GOOD FAITH ATTEMPTS TO OBTAIN ADD'L INFO HAVE BEEN UNSUCCESSFUL TO DATE.\"",
+    "NeighborNonFatalLeadFracture mdr_report_key=2020285 report_number=1644487-2011-00530 event_type=Death type_of_report=['Initial submission'] ae=N pp=Y doe=20100101 dmfr=20110209 drep=20110209 dr=20110311 da=20110318 country='' state='' rem='' prod_prob=['Fracture'] dev(brand='LEAD MODEL UNKNOWN', model='', lot='', cat='', dom=None, exp=None, udi_di='', eval='') pat(age='', sex='', outcomes=[''], probs=['Death']) mdr_text: [Additional Manufacturer Narrative] \"ARTICLE CITATION: ELLIOT, ROBERT, A. MORSI, A. SILVERBERG, C. CARLSON, E. GELLER, O. DEVINSKY, AND W. DOYLE. \"VAGUS NERVE STIMULATION IN 436 CONSECUTIVE PATIENTS WITH TREATMENT-RESISTANT EPILEPSY: LONG-TERM OUTCOMES AND PREDICTORS OF RESPONSE.\"\" | [Description of Event or Problem] \"IT WAS REPORTED IN A SCIENTIFIC ARTICLE THAT A VNS PT EXPERIENCED A LEAD FRACTURE AND PRESENTED BY LOSS OF DEVICE EFFICACY. GOOD FAITH ATTEMPTS TO OBTAIN ADD'L INFO HAVE BEEN UNSUCCESSFUL TO DATE.\"",
+    "NeighborGenuineDeathControl mdr_report_key=2020310 report_number=1644487-2011-00533 event_type=Death type_of_report=['Initial submission'] ae=N pp=N doe=20100101 dmfr=20110209 drep=20101206 dr=20110311 da=20110318 country='' state='' rem='' prod_prob=['Insufficient Device Problem Information'] dev(brand='PULSE GEN MODEL UNK', model='', lot='', cat='', dom=None, exp=None, udi_di='', eval='') pat(age='', sex='', outcomes=['Death'], probs=['Death']) mdr_text: [Additional Manufacturer Narrative] \"R.E. ELLIOTT ET AL. VAGUS NERVE STIMULATION IN 436 CONSECUTIVE PATIENTS WITH TREATMENT-RESISTANT EPILEPSY: LONG TERM OUTCOMES AND PREDICTORS OF RESPONSE. EPILEPSY & BEHAVIOR 2011;20:57 -63.\" | [Description of Event or Problem] \"IT WAS REPORTED IN AN ARTICLE FOLLOWING 436 CONSECUTIVE PTS IMPLANTED WITH VNS THAT TWELVE PTS DIED DUE TO UNRELATED CAUSES. IT IS UNK IF \"UNRELATED\" MEANS UNRELATED TO EPILEPSY OR UNRELATED TO VNS. THIS MDR WILL HOUSE THE NINTH PT THAT DIED DUE TO UNRELATED CAUSES. GOOD FAITH ATTEMPTS TO OBTAIN ADD'L INFO INCLUDING PT AND PRODUCT INFO TO DETERMINE IF THIS EVENT HAS BEEN PREVIOUSLY REPORTED TO THE MFR HAVE BEEN UNSUCCESSFUL TO DATE.\"",
+    "DuckDB 27.1M-row corpus check: clone_key=8932ffd7fc78c214e37489cf has 16 distinct report_numbers (16 MDRs, 16 event_type='Death', 0 has_death_outcome=True, all date_of_event='20100101', date_report='20110209', date_received='20110311', summary_report_flag='N', noe_summarized=1). Expanding to narr_hash=0913192df2e4262ae107ebb9 adds a 17th record (2020278 / 1644487-2011-00517, split by brand_name='LEAD MODEL UNK'). Across the adjacent Elliott 2011 batch 1644487-2011-00512..00536 (24 MDRs), 20 MDRs have (event_type='Death', has_death_outcome=False) — 17 delayed neck pain lead fractures (00512..00529) + 3 loss-of-efficacy lead fractures (00530..00532) — while only 4 (00533..00536) have (event_type='Death', has_death_outcome=True) explicitly describing unrelated cohort deaths. Manufacturer footprint: CYBERONICS, INC. / LYJ has 27,735 total MDRs (1,805 deaths); 157 MDRs (22 deaths) fall in 20 INV-CLONE clusters (>=5 distinct report_numbers).",
+    "Note on docket sample alignment: inv_clone.py lists sample_keys and sample_report_numbers via independent DuckDB LIST() aggregations; live API confirms mdr_report_key=2020255 corresponds to report_number=1644487-2011-00527 (not 00525).",
+    "[redteam-2] Manufacturer spelling scope check on LYJ: inv-4's '27,735 total / 1,805 deaths' matches exact string 'CYBERONICS, INC.' only. Including corporate/spelling variants raises Cyberonics+LivaNova LYJ totals materially: 'LIVANOVA USA, INC.' (9,543 / 343 deaths), 'CYBERONICS - HOUSTON' (6,659 / 431), 'CYBERONICS INC' (4,725 / 161), 'CYBERONICS' (1,846 / 112), etc. (all LIKE '%CYBERONICS%': 41,264 / 2,520 deaths). Thus the 20 phantom deaths represent 1.11% of exact 'CYBERONICS, INC.' LYJ deaths (0.79% of all '%CYBERONICS%' LYJ deaths)."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Tested whether these 16 MDRs are a single-event gateway replay vs. multi-patient literature extraction: VERIFIED multi-patient literature extraction from Elliott et al. (2011), Epilepsy Behav 20(1):57-63 (PMID 21144802, 436 consecutive patients). Neighboring records 00533-00536 explicitly enumerate distinct patients ('NINTH PT THAT DIED DUE TO UNRELATED CAUSES'), and reporter_state_code/device_evaluated_by_manufacturer alternate ('', 'NJ') / ('', 'R') across 00512-00529.",
+    "Attempted to downgrade as harmless literature-template reporting: FAILS because EVERY single one of the 17 neck-pain lead-fracture reports (16 in clone_key + 00517 split by 'LEAD MODEL UNK') plus 3 adjacent loss-of-efficacy lead-fracture reports (00530-00532) is coded event_type='Death' and patient_problems=['Death', 'Neck Pain'] (or ['Death']) despite adverse_event_flag='N', product_problem_flag='Y', patient.sequence_number_outcome=[''], and narratives describing ONLY non-fatal lead fractures. In contrast, true death reports 00533-00536 have product_problem_flag='N' and sequence_number_outcome=['Death']. Thus +16 (cluster) / +20 (full Elliott 2011 lead-fracture batch) phantom Death events corrupt MAUDE LYJ/P970003 mortality counts.",
+    "Checked ASR/VMSR summary-report flags: summary_report_flag='N' and noe_summarized=1 across all 17 records; not exempt summary reports.",
+    "[redteam-2] Live-verified PMID:21144802 (Elliott et al. 2011) and audited full 24-row batch 1644487-2011-00512..00536 in DuckDB: confirmed exactly 17 neck-pain lead fractures (16 in clone_key 8932ffd7fc78c214e37489cf + 1 split 00517 'LEAD MODEL UNK') + 3 loss-of-efficacy lead fractures (00530..00532) with event_type='Death' & has_death_outcome=False, vs 4 genuine cohort deaths (00533..00536) with has_death_outcome=True.",
+    "[redteam-2] Searched PubMed for ALL VNS MAUDE studies to check whether these 20 phantom deaths contaminated published mortality figures (2 hits: PMID:38875724, PMID:37341672): PMID:38875724 (J Neurosurg 2024, 21,448 MDRs) spans Nov 2013–Sep 2022, post-dating the 2011-03-11 Elliott batch. PMID:37341672 (Neuromodulation 2024, 5,888 complications / 449 deaths, 2011–2021 implants) restricts to three pulse-generator models (Demipulse 103, AspireSR 106, SenTiva 1000), excluding the 20 corrupted records (brand='LEAD MODEL UNKNOWN'/'UNK', date_of_event='20100101'). No published VNS MAUDE study contamination found (contamination_hits remains []); verdict CONFIRMED_CORRUPTION upheld."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:21144802",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/21144802/",
+      "title": "Vagus nerve stimulation in 436 consecutive patients with treatment-resistant epilepsy: long-term outcomes and predictors of response.",
+      "relevance": "Source paper cited verbatim inside Cyberonics MDR narratives (Elliott et al., Epilepsy Behav. 2011;20(1):57-63); confirms 436-patient retrospective cohort from which Cyberonics batch-extracted 2011-03-11 MDRs 1644487-2011-00512..00536."
+    },
+    {
+      "source_type": "openfda",
+      "identifier": "P970003",
+      "url": "https://api.fda.gov/device/pma.json?search=pma_number:%22P970003%22&limit=5",
+      "title": "FDA PMA P970003 (VNS Therapy System, Cyberonics / LivaNova USA, Inc.)",
+      "relevance": "PMA linked to all 17 phantom-death lead-fracture MDRs in this batch."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:38875724",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38875724/",
+      "title": "Characterizing the safety profile of vagus nerve stimulation devices for epilepsy from 21,448 manufacturer and user reports.",
+      "relevance": "J Neurosurg 2024 MAUDE study (Nov 2013-Sep 2022); post-dates the 2011-03-11 Elliott batch (checked and excluded from contamination_hits)."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:37341672",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37341672/",
+      "title": "Adverse Events and Complications Associated With Vagal Nerve Stimulation: An Analysis of the Manufacturer And User Facility Device Experience Database.",
+      "relevance": "Neuromodulation 2024 MAUDE study (2011-2021 implants, 449 deaths) filtered to Demipulse 103, AspireSR 106, and SenTiva 1000 — excludes 'LEAD MODEL UNKNOWN'/'UNK' 20100101 phantom deaths (checked and excluded from contamination_hits)."
+    }
+  ],
+  "regression_test_needed": "Add a cross-invariant note/check pairing INV-CLONE with INV-SCHEMA death_event_no_death_outcome and normalizing brand_name abbreviations ('UNK' vs 'UNKNOWN') so split clones like 1644487-2011-00517 are not fragmented out of clone_key; also test that inv_clone.py preserves key-to-report_number tuple alignment when emitting sample lists.",
+  "summary": "CONFIRMED_CORRUPTION (with critical nuance): While the 16 cloned Cyberonics LYJ/P970003 reports (17 total including 'LEAD MODEL UNK' split 1644487-2011-00517) stem from multi-patient literature extraction of Elliott et al. 2011 (PMID 21144802) rather than a 1-patient gateway replay, ALL 17 neck-pain lead-fracture MDRs (plus 3 adjacent loss-of-efficacy lead-fracture MDRs 00530-00532 = +20 total) are corrupted with event_type='Death' and patient_problems=['Death', ...] despite adverse_event_flag='N', product_problem_flag='Y', patient.sequence_number_outcome=[''], and narratives mentioning only non-fatal lead fractures—directly contrasting with genuine cohort-death reports 00533-00536 (has_death_outcome=True). This batch injects 20 phantom Death events into MAUDE's P970003/LYJ mortality count (1.1% of Cyberonics' 1,805 all-time LYJ deaths)."
+}

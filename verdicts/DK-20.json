@@ -1,0 +1,43 @@
+{
+  "docket_id": "DK-20",
+  "invariant_id": "INV-RECLASS",
+  "sub_rule": "death_to_injury_downgrade",
+  "proof_backing": "EXACT_ARITHMETIC",
+  "mdr_report_keys": [
+    "18989345",
+    "18943335"
+  ],
+  "report_numbers": [
+    "3010757606-2024-000017"
+  ],
+  "verdict": "KILLED_ARTIFACT",
+  "confidence": "high",
+  "investigator_worker": "inv-3",
+  "red_team_worker": "redteam-2",
+  "verifier_worker": "verifier-2",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-24T01:45:37Z",
+  "live_api_urls": [
+    "https://api.fda.gov/device/event.json?search=report_number:\"3010757606-2024-000017\"&limit=100"
+  ],
+  "verbatim_evidence": [
+    "Live openFDA returns exactly 10 records with report_number='3010757606-2024-000017' (exact length=22 chars): ALL 10 are separate DUODOPA_DUOPA PEG/PEG-J initial case reports (9 'Initial submission', 1 'Initial submission'+'Followup' 18988236) from at least 6 different countries: UK (18943335, Injury, evt=20240201), Spain (18946851, evt=20240223; 18978973, evt=20240201), Italy (18965460, Death, evt=20240201; 18979037, evt=20240101), Australia (18978426, evt=20240222), Israel (18988236, evt=20240215), Germany (18989345, Injury, evt=20240219), plus 18978708 (unknown country, evt=20240225).",
+    "18943335 (misidentified by Wave 1 witness as prior Death due to FIRST_VALUE SQL bug) is actually event_type='Injury', female patient in the United Kingdom, stoma site infection treated with oral antibiotics (catalog 062910). The actual colliding Death record is 18965460: 84-year-old male in Italy, septic shock following chemical peritonitis from unintentional PEG tube tampering/dislocation (catalog 062945, sequence_number_outcome=['Other'] — also missing 'Death' outcome code!).",
+    "18989345 (claimed downgraded record) is event_type='Injury', 66-year-old male in Germany, catalog 062941, lot 32361129, hospitalized for stoma inflammation and buried bumper syndrome (evt=20240219) — a completely different patient, country, catalog/lot, and clinical event.",
+    "AbbVie FEI 3010757606 in DuckDB: length=21 has 7,719 rows / 7,719 distinct report_numbers (0 collisions, 20150312..20261130); length=22 has 260 rows collapsed into 27 distinct prefixes (233 extra rows, 20240320..20240828), with 27 colliding groups of up to 10 records each (2 spanning multiple event_types). Fits the corpus-wide hard 22-char report_number truncation cap across 27,115,485 rows (0 rows >=23 chars; 802,314 colliding extra rows).",
+    "Non-truncated INV-RECLASS survival count (redteam-2 DuckDB 27,115,485-row audit): len<22 yields 0 death_to_malfunction_downgrade, 0 death_to_injury_downgrade, 0 patient_outcome_erasure, and 14 injury_to_malfunction_downgrade (11 of which are mdr_report_key string-sort artifacts, leaving only 3 genuine multi-year delayed re-filings: 2124215-2008-30902, 2124215-2008-31995, 9710014-2006-00292)."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Fetched all 10 live openFDA records sharing report_number='3010757606-2024-000017' (limit=100, total_matching=10) and compared countries, patient age/sex, catalog numbers, lot numbers, event dates, and verbatim narratives — zero overlap between 18965460 (84M Italy Death) and 18989345 (66M Germany Injury).",
+    "Queried DuckDB for AbbVie FEI 3010757606 report_number length breakdown: 0 collisions across 7,719 len=21 rows (2015..2026) vs 233 extra rows across 260 len=22 rows restricted to a 2024-03-20..2024-08-28 7-digit numbering batch.",
+    "Confirmed Wave 1 SQL FIRST_VALUE bug in src/maude_verify/invariants/inv_reclass.py: witness reported first_mdr_key=18943335 (Injury) as the prior Death instead of 18965460 (Death).",
+    "[redteam-2] Independently ran full-corpus DuckDB audit across all 27,115,485 rows: max(length(report_number))=22, 0 rows >=23 chars; len=22 has 3,892,877 rows / 3,090,562 distinct (802,315 extra rows), of which 10-4-6 FEI-YYYY-NNNNNN accounts for 3,892,861 rows / 3,090,547 distinct (802,314 colliding extra rows) vs only 96 extra rows across 6,337,408 len=21 rows. 100% of len=22 Death downgrade chains contain >=2 Initial submission records (n_init distribution: 2:1, 4:1, 6:4, 7:4, 8:8, 9:7, 10:17).",
+    "[redteam-2] Non-truncated (len(report_number) < 22) INV-RECLASS survival count across all 27,115,485 rows: death_to_malfunction_downgrade=0 (vs 33 distinct / 92 rows at len=22), death_to_injury_downgrade=0 (vs 33 distinct / 98 rows at len=22), patient_outcome_erasure=0 (independent scan, vs 34 distinct / 172 rows at len=22), injury_to_malfunction_downgrade=14 (vs 6,364 distinct / 22,155 rows at len=22). Moreover, 11 of the 14 len<22 injury_to_malfunction hits (Medtronic 258xxxxx vs 478xxx..929xxx, same date_received) are lexicographic string-sort bugs in inv_reclass.py ('25812656' < '689066' — live API confirms 25812656 was added 20260721 vs 689066 added 20060320!), leaving only 3 genuine delayed re-filings (2124215-2008-30902, 2124215-2008-31995, 9710014-2006-00292; live-verified 2124215-2008-30902 and 9710014-2006-00292).",
+    "[redteam-2] Verified cached dk20_reclass.json (10/10 results, DUODOPA_DUOPA multi-country; 18943335 Injury vs 18965460 Death outcome=['Other'] vs 18989345 Injury) and DuckDB AbbVie 3010757606 (len=21: 7,719/7,719, 20150312..20261130; len=22: 260/27, 20240320..20240828). Verdict KILLED_ARTIFACT upheld."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [],
+  "regression_test_needed": "In src/maude_verify/invariants/inv_reclass.py: (1) exclude len(report_number) == 22 truncated prefixes matching ^[0-9]{10}-[0-9]{4}-[0-9]{6}$ from follow-up chain joins (isolating them into a separate report_number_truncation_collision diagnostic rule, eliminating 100% of false Death downgrades and 6,364/6,378 injury downgrades); (2) fix the FIRST_VALUE(mdr_report_key) / FIRST_VALUE(date_received) SQL bug (lines 216-223) to anchor on the actual prior-max-severity MDR key holding prev_max_sev (e.g., ARG_MAX/MAX_BY or window subquery over preceding rows); (3) order ties by TRY_CAST(e.mdr_report_key AS BIGINT) instead of string mdr_report_key (eliminating 11/14 false len<22 Medtronic downgrades such as '25812656' < '689066'); (4) wrap string_split(COALESCE(patient_outcomes_joined,''),'|') tokens in UPPER(TRIM()) (lines 181, 208) to prevent whitespace/case bypasses on code 'D'. Add unit tests covering 22-char colliding Initial submissions, non-first max-severity anchor keys, and 6-digit vs 8-digit mdr_report_key tie-breaking.",
+  "summary": "KILLED_ARTIFACT (as an INV-RECLASS downgrade; confirms upstream FDA 22-char report_number truncation): No death-to-injury downgrade occurred on 3010757606-2024-000017. All 10 live records are unrelated DUODOPA_DUOPA case reports from at least 6 countries (UK, Spain, Italy, Australia, Israel, Germany), including 84M Italy Death 18965460 (septic shock, catalog 062945) vs 66M Germany Injury 18989345 (buried bumper, catalog 062941, lot 32361129). For AbbVie 3010757606, 7,719 len=21 rows have 0 collisions, whereas 260 len=22 rows (2024-03-20..2024-08-28) collapse into 27 prefixes (233 extra rows). Secondary findings: Wave 1 misattributed first_mdr_key 18943335 (Injury) as Death via FIRST_VALUE bug, and colliding Death record 18965460 omits 'Death' from patient.sequence_number_outcome (['Other'])."
+}

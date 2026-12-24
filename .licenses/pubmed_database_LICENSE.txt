@@ -1,0 +1,8 @@
+PubMed Database Usage Notification
+Timestamp: 2026-12-24T01:42:22Z
+
+User notified to check the terms and policies at:
+- https://pubmed.ncbi.nlm.nih.gov/disclaimer/
+- https://www.ncbi.nlm.nih.gov/home/about/policies/
+
+Always check the license of individual papers retrieved via PubMed/PMC for any restrictions.

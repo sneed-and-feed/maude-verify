@@ -1,0 +1,43 @@
+{
+  "docket_id": "DK-03",
+  "invariant_id": "INV-COUNT-SMT",
+  "sub_rule": "severe_event_requires_event_count",
+  "proof_backing": "Z3_SMT_UNSAT",
+  "mdr_report_keys": [
+    "22164399"
+  ],
+  "report_numbers": [
+    "1020279-2025-01030"
+  ],
+  "verdict": "DOWNGRADED_REGULATORY_EXPLAINED",
+  "confidence": "high",
+  "investigator_worker": "inv-1",
+  "red_team_worker": "redteam-1",
+  "verifier_worker": "verifier-1",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-24T01:45:08Z",
+  "live_api_urls": [
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"22164399\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=report_number:\"1020279-2025-01030\"&limit=20",
+    "https://api.fda.gov/device/classification.json?search=product_code:\"MBH\"&limit=5",
+    "https://api.fda.gov/device/event.json?search=report_number:\"1020279-2025-00799\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=exemption_number:\"RWD2300584\"&limit=5"
+  ],
+  "verbatim_evidence": [
+    "openFDA last_updated=2026-12-09; mdr_report_key=\"22164399\", report_number=\"1020279-2025-01030\", event_type=\"Injury\", summary_report_flag=\"Y\", exemption_number=\"RWD2300584\", noe_summarized=\"0\", type_of_report=['Initial submission', 'Followup'], date_received=\"20250608\", date_report=\"20250821\", suppl_dates_fda_received=\"08/21/2025\".",
+    "mdr_text[key=382672604, Additional Manufacturer Narrative]: \"AS A RESULT, THE DATA PREVIOUSLY REPORTED THROUGH MDR 1020279-2025-01030 IS NO LONGER VALID AS IT WILL BE MIGRATED AND SUBMITTED UNDER MDR 1020279-2025-00799 BY THE END OF THE THIRD REPORTING QUARTER, AS AGREED WITH THE FDA.\"",
+    "Live verification of migrated target report_number=\"1020279-2025-00799\" (mdr_report_key=\"21990428\"): summary_report_flag=\"Y\", exemption_number=\"RWD2300584\", noe_summarized=\"45\", date_report=\"20260430\", H11 states: \"THE SUBMISSION CONSOLIDATES PREVIOUSLY REPORTED CASES AND NEW CASES INTO A SINGLE DATASET PER FDA¿S RWD2300584 EXEMPTION GUIDANCE.\"",
+    "Z3 replay witnesses/INV-COUNT-SMT_severe_event_requires_event_count_22164399.smt2 -> ('unsat', ['obs_events_summarized', 'cons_severe_event_requires_event_count'])."
+  ],
+  "smt_replayed": "unsat_verified",
+  "red_team_falsification_attempts": [
+    "Verified the referenced migration target MDR 1020279-2025-00799 live on openFDA: confirmed it exists (mdr_report_key=21990428), carries the same exemption_number='RWD2300584', and holds noe_summarized='45' consolidating prior quarterly AJRR registry revisions (33 previously reported + 12 new).",
+    "Checked DuckDB for all severe_event_requires_event_count rows with summary_report_flag='Y' and non-empty exemption_number: 67 rows total, ALL attributable to Smith & Nephew (41 SMITH & NEPHEW, INC. + 26 SMITH & NEPHEW ORTHOPAEDICS AG), with RWD2300584 spanning 60 rows received 2025-01-28 to 2025-07-01.",
+    "Confirmed Z3 proof replays unsat on the raw record field noe_summarized=0, so the mathematical check holds, but semantically zeroing the count is an intentional FDA-agreed de-duplication/migration rather than data corruption.",
+    "[redteam-1] Independently re-verified cached live JSONs dk03_event.json (22164399, summary_report_flag='Y', exemption_number='RWD2300584', noe_summarized='0', H11 void/migrate notice to 1020279-2025-00799) and dk03_migrated.json (21990428, RWD2300584, noe_summarized='45', consolidating 33 prior + 12 new). Verified DuckDB counts for severe noe_summarized=0: 67 rows are summary_report_flag='Y' with exemption_number (ALL S&N), 39,635 are 'Y' with blank exemption (Straumann 2020-2021), and 99,546 are 'N' with blank exemption — confirming inv_count.py lines 91-95 lack any summary_report_flag/exemption_number guard. Secondary quirks in 22164399: mdr_text[0] contains a raw CSV column header row, and patient_problems duplicates all 7 terms twice (14 items). Independently replayed Z3 SMT proof -> unsat."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [],
+  "regression_test_needed": "In src/maude_verify/invariants/inv_count.py (severe_event_requires_event_count, lines 91-95), filter or stratify by summary_report_flag ('N' vs 'Y') and non-empty exemption_number (e.g., RWD*) so FDA-directed summary-report migrations (67 S&N RWD rows) and historical 'Y' filings (39,635 Straumann 2020-2021 rows) are separated from non-summary noe_summarized=0 corruptions (99,546 'N' rows).",
+  "summary": "Downgraded as FDA-directed regulatory reporting behavior: although Z3 replays unsat for noe_summarized=0 on Injury MDR 22164399 (1020279-2025-01030), live H11 narrative explicitly states that per FDA's July 1, 2025 observations under summary exemption RWD2300584, the previously reported AJRR registry data (24 knee revisions) is voided and migrated to MDR 1020279-2025-00799. Live lookup confirms target MDR 21990428 (1020279-2025-00799) exists with exemption RWD2300584 and noe_summarized=45."
+}

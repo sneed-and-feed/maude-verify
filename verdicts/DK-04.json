@@ -1,0 +1,47 @@
+{
+  "docket_id": "DK-04",
+  "invariant_id": "INV-COUNT-SMT",
+  "sub_rule": "severe_event_requires_event_count",
+  "proof_backing": "Z3_SMT_UNSAT",
+  "mdr_report_keys": [
+    "25138930"
+  ],
+  "report_numbers": [
+    "0009613348-2026-007029"
+  ],
+  "verdict": "CONFIRMED_CORRUPTION",
+  "confidence": "high",
+  "investigator_worker": "inv-1",
+  "red_team_worker": "redteam-1",
+  "verifier_worker": "verifier-1",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-24T01:45:08Z",
+  "live_api_urls": [
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"25138930\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=report_number:\"0009613348-2026-007029\"&limit=20",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"25138929\"&limit=5",
+    "https://api.fda.gov/device/510k.json?search=k_number:\"K140878\"&limit=5",
+    "https://api.fda.gov/device/recall.json?search=k_numbers:\"K140878\"&limit=10",
+    "https://api.fda.gov/device/classification.json?search=product_code:\"DZE\"&limit=5"
+  ],
+  "verbatim_evidence": [
+    "openFDA last_updated=2026-12-09; mdr_report_key=\"25138930\", report_number=\"0009613348-2026-007029\", event_type=\"Injury\", adverse_event_flag=\"Y\", summary_report_flag=\"N\", exemption_number=\"\", noe_summarized=\"0\", type_of_report=['Initial submission', 'Followup'], date_received=\"20260511\", date_report=\"20261012\", suppl_dates_fda_received=\"10/12/2026\", pma_pmn_number=\"K140878\".",
+    "device[0]: brand_name=\"QUATTROCONE implant RI D 5.0 L 9\", manufacturer_d_name=\"Medentika GmbH\", catalog_number=\"3-01-12\" — conflicts with live 510(k) K140878 (decision_date=\"2014-08-20\", device_name=\"STRAUMANN BONE LEVEL TAPERED IMPLANT\", applicant=\"Straumann USA, LLC\").",
+    "mdr_text[key=400901443, Description of Event or Problem]: \"THERE WERE NO REPORTED PATIENT INJURIES OR COMPLICATIONS.\" (contradicts event_type=\"Injury\", adverse_event_flag=\"Y\", patient[0].sequence_number_outcome=[\"Required Intervention\"]).",
+    "mdr_text[key=16620942512, Additional Manufacturer Narrative, filed 2026-10-12]: \"Non-fatal serious injury or device malfunction stored due to COVID 19\\\\pandemic in accordance with FDA Guidance \\\\\\\"Postmarketing Adverse Event\\\\Reporting for Medical Products and Dietary Supplements During a\\\\Pandemic\\\\\\\" published May 2020.\"",
+    "Live report_number=\"0009613348-2026-007029\" (length=22 chars) collides 10 distinct mdr_report_keys (25138929..25138974) spanning 4 different 510(k)s (K140878, K173961, K062129, K033922), 2 event dates (20260330, 20260331), and 2 manufacturers (Institut Straumann AG vs Medentika GmbH). DuckDB 0009613348-% length distribution: len=21 has 331,493 rows / 331,493 distinct (0 collisions), while len=22 has 731,340 rows / 249,526 distinct (481,814 colliding extra rows) due to openFDA/MAUDE's hard 22-char report_number truncation (cf. inv-3 #6). Within this collided bucket, all 9 Initial-only siblings have noe_summarized=\"1\" and date_report=\"20260511\"; only followup record 25138930 (date_report=\"20261012\") has noe_summarized=\"0\".",
+    "Z3 replay witnesses/INV-COUNT-SMT_severe_event_requires_event_count_25138930.smt2 -> ('unsat', ['obs_events_summarized', 'cons_severe_event_requires_event_count']).",
+    "DuckDB date_report transition across all 4 Straumann Group FEIs (0009613348, 3008261720, 0001222315, 0008020776): 20260720=3,463 (noe='1'), 20260721=22 ('1'), 20260722=22 ('1'), 20260723=1,277 ('0'), 20260724=1,360 ('0'), 20260727=5,136 ('0'), 20260728=123 ('0'). Corpus-wide for date_report >= '20260723' and noe_summarized=0: 99,545/99,545 (100.00%) are Straumann Group (plus 1 earlier 2025-12-29 Institut Straumann AG Initial row 51092767 = 99,546 total summary_report_flag='N' rows)."
+  ],
+  "smt_replayed": "unsat_verified",
+  "red_team_falsification_attempts": [
+    "Checked whether DK-04 matches DK-03's FDA-agreed RWD exemption voiding pattern: FALSE. summary_report_flag='N', exemption_number is blank, and mdr_text contains no migration/invalidation notice.",
+    "Checked sibling record 25138929 live on openFDA: distinct Initial-only report collided onto the same 22-char prefix '0009613348-2026-007029' (noe_summarized='1', date_report='20260511', Straumann BLT, K140878). Because 0009613348-% shows 0 collisions at len=21 (331,493/331,493) vs 481,814 extra rows at len=22 (731,340/249,526), the 10-way collision is openFDA 22-char truncation — NOT evidence that 25138930 overwrote 25138929. Independently, on 25138930 itself, the Oct 12, 2026 followup exhibits noe_summarized='0' (summary_report_flag='N', blank exemption_number), Medentika QUATTROCONE paired with Straumann K140878, stale May 2020 COVID-19 storage boilerplate, and 'NO REPORTED PATIENT INJURIES' vs event_type='Injury'.",
+    "Checked DuckDB corpus-wide scale: 16,479 of 16,480 report_numbers under 0009613348-2026-* collide across multiple MDR keys (max 10) specifically because len('0009613348-2026-007029') == 22 hits openFDA/MAUDE's hard 22-char report_number truncation limit (0 rows >=23 chars corpus-wide; cf. inv-3 #6). Crucially, this truncation does NOT excuse DK-04's core defect: 25138930 itself flipped noe_summarized from '1' to '0' on Oct 12, 2026 with summary_report_flag='N' and blank exemption_number. Straumann Group entities (Institut Straumann AG, JJGC S.A., Anthogyr, Medentika GmbH) account for 139,179 of 139,248 (99.95%) severe events with noe_summarized=0 in the entire corpus.",
+    "[redteam-1] Adversarial check — general CDRH submission-gateway bug vs Straumann-specific defect: FALSIFIED general CDRH outage. Independently confirmed exact Straumann Group share 139,179/139,248 (99.95%) across Institut Straumann AG, JJGC S.A., Anthogyr, and Medentika GmbH. ALL 4 Straumann Group subsidiaries flipped noe_summarized from '1' to '0' on the exact cutoff date_report='20260723', with ZERO non-Straumann manufacturers showing noe_summarized=0 on or after 2026-07-23 (99,545/99,545 = 100.00% Straumann Group) — pinpointing a Straumann-specific shared eMDR/XML submission regression (following an earlier 2020-2021 summary_report_flag='Y' blank-exemption cluster of 39,635 rows). Confirmed verbatim May 2020 COVID-19 storage boilerplate in full mdr_text[16620942512] (absent from Initial 400901442). Verified Medentika GmbH holds its own DZE implant 510(k) (K200906, MINICONE Implant, 2020-10-16) — NOT K140878 (Straumann BLT); QUATTROCONE also appears under Anthogyr's K230104 in 1 other MDR. Nuance: sibling 25138929 also pairs 'NO REPORTED PATIENT INJURIES' with event_type='Injury' and outcome=['Required Intervention'] (consistent Straumann non-osseointegration coding). Confirmed 0009613348-% truncation (len=21: 331,493/331,493; len=22: 731,340/249,526) and replayed Z3 SMT proof -> unsat."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [],
+  "regression_test_needed": "In src/maude_verify/invariants/inv_count.py (severe_event_requires_event_count, lines 91-95), stratify summary_report_flag='N' (Straumann post-2026-07-23 gateway regression, 99,546 rows) vs 'Y' (39,635 blank-exemption + 67 S&N RWD rows), and avoid joining follow-up siblings solely on 22-char truncated report_number prefixes (key by mdr_report_key).",
+  "summary": "Confirmed multi-layer corruption on non-summary, non-exempt Injury MDR 25138930 (0009613348-2026-007029, len=22): (1) noe_summarized='0' on a followup with summary_report_flag='N' and blank exemption_number (Straumann Group accounts for 139,179/139,248 = 99.95% of all severe noe_summarized=0 records corpus-wide); (2) Medentika QUATTROCONE paired with Straumann K140878 and stale May 2020 COVID-19 storage boilerplate appended in Oct 2026; (3) narrative claims 'NO REPORTED PATIENT INJURIES' despite event_type='Injury' and outcome='Required Intervention'. Separately, the 10-way report_number collision (0009613348-% len=21: 0 collisions in 331,493 rows; len=22: 731,340 rows / 249,526 prefixes) reflects openFDA/MAUDE's hard 22-char truncation (cf. inv-3 #6). Z3 QF_LIA proof replayed unsat."
+}

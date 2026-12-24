@@ -1,0 +1,91 @@
+{
+  "docket_id": "DK-15",
+  "invariant_id": "INV-LINK-510K",
+  "sub_rule": "unrecalled_death_cluster",
+  "proof_backing": "GRAPH_REACHABILITY",
+  "mdr_report_keys": [
+    "12179515",
+    "12126511",
+    "12031263",
+    "12031256",
+    "11964115",
+    "11964121",
+    "11964114",
+    "11861727"
+  ],
+  "report_numbers": [],
+  "verdict": "DOWNGRADED_REGULATORY_EXPLAINED",
+  "confidence": "high",
+  "investigator_worker": "inv-2",
+  "red_team_worker": "redteam-1",
+  "verifier_worker": "verifier-1",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-24T01:44:29Z",
+  "live_api_urls": [
+    "https://api.fda.gov/device/pma.json?search=pma_number:\"P060033\"+AND+supplement_number:\"\"&limit=5",
+    "https://api.fda.gov/device/recall.json?search=pma_numbers:\"P060033\"&limit=50",
+    "https://api.fda.gov/device/recall.json?search=product_description:\"Endeavor\"&limit=50",
+    "https://api.fda.gov/device/recall.json?search=res_event_number:\"53012\"&limit=5",
+    "https://api.fda.gov/device/event.json?search=pma_pmn_number:\"P060033\"&count=event_type.exact",
+    "https://api.fda.gov/device/event.json?search=pma_pmn_number:\"P060033\"+AND+event_type:\"Death\"&count=source_type.exact",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"12179515\"&limit=5",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"3933727\"&limit=5",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"2909157\"&limit=5"
+  ],
+  "verbatim_evidence": [
+    "Live base PMA P060033: pma_number='P060033', decision_date='2008-02-01', decision_code='APWD' (openFDA PMA reference defines APWD as 'Withdrawal after approval'), applicant='Medtronic, Inc.', trade_name='ENDEAVOR ZOTAROLIMUS ELUTING CORONARY STENT SYSTEM', product_code='NIQ'.",
+    "Live event_type counts for P060033 (exact match to docket): Injury=4081, Death=1528, Malfunction=989, ''=11, Other=2 (total=6611).",
+    "Live source_type counts across ALL 1,528 Death MDRs on P060033: Study=1163 (76.1%) (+ S=2), Foreign=939 (+ FOREIG=184 + FOREIGN=17), Health Professional=1331, Company representation=1303, Literature=46 (+ L=3 + LITERA=1 + LITERATUR=1), User facility=4, Consumer=1.",
+    "Live recall search pma_numbers:'P060033' returned 0 entries. Text search product_description:'Endeavor' returned 1 recall: Z-1367-2011 (res_event_number='53012', initiated 2009-08-06, terminated 2011-02-17, Medtronic Vascular Galway Limited, pma_numbers=null, k_numbers=null) for 'Endeavor Resolute' investigational units missing foil pouch, oxygen absorber, and IFU.",
+    "Latest Death MDR 12179515 (RN 9612164-2021-02758, date_of_event='20210523', implant_date_year='2016', source_type=['COMPANY REPRESENTATIVE', 'FOREIG']): 'APPROXIMATELY 59 MONTHS POST PROCEDURE PATIENT SUFFERED GASTRIC BLEEDING AND DIED. DEATH WAS CLASSIFIED AS NON-CARDIAC DEATH.'",
+    "Secondary data-quality finding — min_event_date='19450323' in docket comes from MDR 3933727 (RN 9612164-2014-00938, event_type='Injury', date_received='20140715', implant_date_year='2012', expiration_date_of_device='20120829', patient_age='0 DA'), a clear date-entry corruption on a 2012 study implant (narrative also mentions a separate 36-month non-cardiac/CEC-adjudicated cardiac death).",
+    "Earliest Death MDR 2909157 (RN 9612164-2013-00056, date_of_event='20050601', source_type=['Foreign', 'Health Professional', 'Company representation']): 'CLARIFICATION: DATE OF DEATH UNKNOWN. PATIENTS WERE MONITORED BETWEEN JUNE 2005 AND MARCH 2010.' (University of Ottawa literature cohort-start placeholder)."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Tested whether an unlinked Medtronic Endeavor recall explains the deaths: found only Z-1367-2011 (res_event_number='53012', pma_numbers=null), an investigational Endeavor Resolute packaging removal (missing foil pouch/IFU), not a commercial Endeavor RX safety recall.",
+    "Tested whether the 19450323 min_event_date represents genuine pre-approval historic events: falsified — live MDR 3933727 has implant_date_year='2012', expiration_date_of_device='20120829', and date_received='20140715', confirming a stray 19450323 date typo/corruption.",
+    "Tested whether the 1,528 Death MDRs reflect acute device-defect mortality lacking regulatory action: weakened/explained — 76.1% (1,163/1,528) are Study MDRs (plus foreign/literature all-cause and non-cardiac mortality in long-term post-approval cohorts for a discontinued/withdrawn DES PMA, decision_code='APWD'), and DuckDB shows deaths peaked in 2011 (347) and dropped to 7 by 2021.",
+    "[redteam-1] Independently verified pma.parquet base P060033 (2008-02-01, APWD), recall.parquet Z-1367-2011 (cfres_id='84457', res_event_number='53012', k_numbers=[], pma_numbers=[]), exact DuckDB Death-by-year curve (peak 2011=347, 2021=7), secondary date corruption 3933727 (Injury, date_of_event='19450323', implant='2012', exp='20120829', drec='20140715'), and literature cohort-start placeholder 2909157 ('20050601'). Confirmed Wave 1 ETL gap: device_event parquet lacks source_type, preventing inv_link_510k.py (unrecalled_death_cluster, lines 542-605) from filtering clinical-study Death MDRs (76.1%)."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "openfda",
+      "identifier": "devicepma_reference",
+      "url": "https://open.fda.gov/fields/devicepma_reference.pdf",
+      "title": "openFDA Device PMA Reference Guide",
+      "relevance": "Defines PMA decision_code 'APWD' as 'Withdrawal after approval'."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:26467552",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/26467552/",
+      "title": "Structural Mechanics Predictions Relating to Clinical Coronary Stent Fracture in a 5 Year Period in FDA MAUDE Database.",
+      "relevance": "Ann Biomed Eng 2016: Coronary stent fracture in MAUDE (2006-2011) linked to structural mechanics modeling."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:27499060",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/27499060/",
+      "title": "Review: Stent fracture in the drug-eluting stent era.",
+      "relevance": "Cardiovasc Revasc Med 2016: Review of stent fracture in the DES era."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:19595398",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19595398/",
+      "title": "Drug-eluting stent fracture and acute coronary syndrome.",
+      "relevance": "Cardiovasc Revasc Med 2009: DES fracture and ACS in MEDLINE (n=202) and MAUDE (n=337, 2003-2008)."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:43217175 (PMC13886456)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43217175/",
+      "title": "Data quality of device identification in FDA MAUDE reports for cardiovascular devices.",
+      "relevance": "Digital Health 2026 (PMC13886456): Includes NIQ in coronary group GUDID matching audit; notes Medtronic appears under 34 name variants."
+    }
+  ],
+  "regression_test_needed": "Add source_type to the device_event parquet ETL schema and update src/maude_verify/invariants/inv_link_510k.py (unrecalled_death_cluster, lines 542-605) to: (1) stratify/annotate clinical/post-approval study Death MDRs (source_type='Study') and Literature reports; (2) join base PMA decision_code (e.g., APWD withdrawn-after-approval) and check product-description recall links when recall pma_numbers is empty (e.g., Z-1367-2011); and (3) sanitize/flag impossible min_event_date typos like 19450323 relative to implant_date_year.",
+  "summary": "The 1,528 Death / 4,081 Injury MDRs on Medtronic Endeavor RX (P060033, APWD — approval withdrawn after approval) reflect long-term coronary DES clinical/post-approval trial safety reporting rather than an overlooked acute recall: 76.1% (1,163/1,528) of Death MDRs carry source_type='Study', Deaths peaked in 2011 (347) and tailed to 7 in 2021, and the sole Endeavor recall (Z-1367-2011, missing pma_numbers) was an investigational Resolute foil-pouch packaging removal. Secondary finding: min_event_date='19450323' (MDR 3933727) is a confirmed date-entry corruption on a 2012 implant, and '20050601' (MDR 2909157) is a literature cohort-start placeholder."
+}

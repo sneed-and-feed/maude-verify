@@ -1,0 +1,7 @@
+Europe PMC Usage Notification
+Timestamp: 2026-12-24T01:42:22Z
+
+User notified to check the terms at:
+- https://europepmc.org/
+
+Always check the license of individual open-access papers retrieved via Europe PMC for any restrictions.

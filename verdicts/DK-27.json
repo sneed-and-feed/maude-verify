@@ -1,0 +1,70 @@
+{
+  "docket_id": "DK-27",
+  "invariant_id": "INV-CLONE",
+  "sub_rule": "high_entropy_batch_replay",
+  "proof_backing": "HEURISTIC_SCREEN",
+  "mdr_report_keys": [
+    "15483870",
+    "15483874",
+    "15484278",
+    "15484409",
+    "15484415"
+  ],
+  "report_numbers": [
+    "2016493-2022-198522",
+    "2016493-2022-198523",
+    "2016493-2022-198553",
+    "2016493-2022-198554",
+    "2016493-2022-198552"
+  ],
+  "verdict": "DOWNGRADED_REGULATORY_EXPLAINED",
+  "confidence": "high",
+  "investigator_worker": "inv-4",
+  "red_team_worker": "redteam-2",
+  "verifier_worker": "verifier-2",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-24T01:48:48Z",
+  "live_api_urls": [
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"15483870\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"15483874\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"15484278\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"15484409\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"15484415\"&limit=10"
+  ],
+  "verbatim_evidence": [
+    "Cluster[1] mdr_report_key=15483870 report_number=2016493-2022-198522 event_type=Malfunction type_of_report=['Initial submission'] ae=N pp=Y doe=20220916 dmfr=20220916 drep=20220922 dr=20220926 da=20220926 country='US' state='CO' rem='Z-2718-2020' prod_prob=['Corroded', 'Corroded'] dev(brand='ALARIS SYSTEM', model='8100', lot='', cat='8100 ALARIS LVP MODULE', dom='20120320', exp=None, udi_di='', eval='Y') pat(age='', sex='Unknown', outcomes=[''], probs=['No Clinical Signs, Symptoms or Conditions', 'No Clinical Signs, Symptoms or Conditions']) mdr_text: [Additional Manufacturer Narrative] \"A DEVICE HISTORY RECORD REVIEW IS PERFORMED ON EACH DEVICE REPORTED IN A MDR REPORTABLE EVENT ALONG WITH OTHER METHODS OF INVESTIGATION AS CODED IN THIS MDR REPORT. PER 803.52(F)(11)(III) THE INFORMATION PROVIDED WAS OBTAINED FROM SERVICING ACTIVITIES PERFORMED ON THE DEVICE. THERE WERE NO ADDITIONAL DETAILS OBTAINABLE OR PROVIDED AT THE TIME OF SERVICE.\" | [Description of Event or Problem] \"IT WAS REPORTED THAT A FAILURE WAS OBSERVED DURING A PLANNED PREVENTIVE MAINTENANCE OR RECALL REMEDIATION SERVICE EVENT. THERE WAS NO REPORTED PATIENT INVOLVEMENT.\"",
+    "Cluster[2] mdr_report_key=15483874 report_number=2016493-2022-198523 event_type=Malfunction type_of_report=['Initial submission'] ae=N pp=Y doe=20220916 dmfr=20220916 drep=20220922 dr=20220926 da=20220926 country='US' state='CO' rem='' prod_prob=['No Display/Image', 'No Display/Image'] dev(brand='ALARIS SYSTEM', model='8100', lot='', cat='8100 ALARIS LVP MODULE', dom='20190712', exp=None, udi_di='', eval='Y') pat(age='', sex='Unknown', outcomes=[''], probs=['No Clinical Signs, Symptoms or Conditions', 'No Clinical Signs, Symptoms or Conditions']) mdr_text: [Additional Manufacturer Narrative] \"A DEVICE HISTORY RECORD REVIEW IS PERFORMED ON EACH DEVICE REPORTED IN A MDR REPORTABLE EVENT ALONG WITH OTHER METHODS OF INVESTIGATION AS CODED IN THIS MDR REPORT. PER 803.52(F)(11)(III) THE INFORMATION PROVIDED WAS OBTAINED FROM SERVICING ACTIVITIES PERFORMED ON THE DEVICE. THERE WERE NO ADDITIONAL DETAILS OBTAINABLE OR PROVIDED AT THE TIME OF SERVICE.\" | [Description of Event or Problem] \"IT WAS REPORTED THAT A FAILURE WAS OBSERVED DURING A PLANNED PREVENTIVE MAINTENANCE OR RECALL REMEDIATION SERVICE EVENT. THERE WAS NO REPORTED PATIENT INVOLVEMENT.\"",
+    "Cluster[3] mdr_report_key=15484278 report_number=2016493-2022-198553 event_type=Malfunction type_of_report=['Initial submission'] ae=N pp=Y doe=20220916 dmfr=20220916 drep=20220922 dr=20220926 da=20220926 country='US' state='LA' rem='' prod_prob=['Physical Resistance/Sticking', 'Physical Resistance/Sticking'] dev(brand='ALARIS SYSTEM', model='8100', lot='', cat='8100 ALARIS LVP MODULE', dom='20110324', exp=None, udi_di='', eval='Y') pat(age='', sex='Unknown', outcomes=[''], probs=['No Clinical Signs, Symptoms or Conditions', 'No Clinical Signs, Symptoms or Conditions']) mdr_text: [Additional Manufacturer Narrative] \"A DEVICE HISTORY RECORD REVIEW IS PERFORMED ON EACH DEVICE REPORTED IN A MDR REPORTABLE EVENT ALONG WITH OTHER METHODS OF INVESTIGATION AS CODED IN THIS MDR REPORT. PER 803.52(F)(11)(III) THE INFORMATION PROVIDED WAS OBTAINED FROM SERVICING ACTIVITIES PERFORMED ON THE DEVICE. THERE WERE NO ADDITIONAL DETAILS OBTAINABLE OR PROVIDED AT THE TIME OF SERVICE.\" | [Description of Event or Problem] \"IT WAS REPORTED THAT A FAILURE WAS OBSERVED DURING A PLANNED PREVENTIVE MAINTENANCE OR RECALL REMEDIATION SERVICE EVENT. THERE WAS NO REPORTED PATIENT INVOLVEMENT.\"",
+    "Cluster[4] mdr_report_key=15484409 report_number=2016493-2022-198554 event_type=Malfunction type_of_report=['Initial submission'] ae=N pp=Y doe=20220916 dmfr=20220916 drep=20220922 dr=20220926 da=20220926 country='US' state='CO' rem='' prod_prob=['Break', 'Break'] dev(brand='ALARIS SYSTEM', model='8100', lot='', cat='8100 ALARIS LVP MODULE', dom='20190710', exp=None, udi_di='', eval='Y') pat(age='', sex='Unknown', outcomes=[''], probs=['No Clinical Signs, Symptoms or Conditions', 'No Clinical Signs, Symptoms or Conditions']) mdr_text: [Additional Manufacturer Narrative] \"A DEVICE HISTORY RECORD REVIEW IS PERFORMED ON EACH DEVICE REPORTED IN A MDR REPORTABLE EVENT ALONG WITH OTHER METHODS OF INVESTIGATION AS CODED IN THIS MDR REPORT. PER 803.52(F)(11)(III) THE INFORMATION PROVIDED WAS OBTAINED FROM SERVICING ACTIVITIES PERFORMED ON THE DEVICE. THERE WERE NO ADDITIONAL DETAILS OBTAINABLE OR PROVIDED AT THE TIME OF SERVICE.\" | [Description of Event or Problem] \"IT WAS REPORTED THAT A FAILURE WAS OBSERVED DURING A PLANNED PREVENTIVE MAINTENANCE OR RECALL REMEDIATION SERVICE EVENT. THERE WAS NO REPORTED PATIENT INVOLVEMENT.\"",
+    "Cluster[5] mdr_report_key=15484415 report_number=2016493-2022-198552 event_type=Malfunction type_of_report=['Initial submission'] ae=N pp=Y doe=20220916 dmfr=20220916 drep=20220922 dr=20220926 da=20220926 country='US' state='CO' rem='' prod_prob=['No Display/Image', 'No Display/Image'] dev(brand='ALARIS SYSTEM', model='8100', lot='', cat='8100 ALARIS LVP MODULE', dom='20180605', exp=None, udi_di='', eval='Y') pat(age='', sex='Unknown', outcomes=[''], probs=['No Clinical Signs, Symptoms or Conditions', 'No Clinical Signs, Symptoms or Conditions']) mdr_text: [Additional Manufacturer Narrative] \"A DEVICE HISTORY RECORD REVIEW IS PERFORMED ON EACH DEVICE REPORTED IN A MDR REPORTABLE EVENT ALONG WITH OTHER METHODS OF INVESTIGATION AS CODED IN THIS MDR REPORT. PER 803.52(F)(11)(III) THE INFORMATION PROVIDED WAS OBTAINED FROM SERVICING ACTIVITIES PERFORMED ON THE DEVICE. THERE WERE NO ADDITIONAL DETAILS OBTAINABLE OR PROVIDED AT THE TIME OF SERVICE.\" | [Description of Event or Problem] \"IT WAS REPORTED THAT A FAILURE WAS OBSERVED DURING A PLANNED PREVENTIVE MAINTENANCE OR RECALL REMEDIATION SERVICE EVENT. THERE WAS NO REPORTED PATIENT INVOLVEMENT.\"",
+    "Distinct physical device evidence across 5 live records: 5 different device_date_of_manufacturer values ('20120320', '20190712', '20110324', '20190710', '20180605'), 2 states (CO, LA), 4 distinct product_problems ('Corroded', 'No Display/Image', 'Physical Resistance/Sticking', 'Break'), and remedial_action='Recall' (Z-2718-2020) only on 15483870. Verbatim text explicitly invokes 21 CFR 803.52(f)(11)(iii): 'PER 803.52(F)(11)(III) THE INFORMATION PROVIDED WAS OBTAINED FROM SERVICING ACTIVITIES PERFORMED ON THE DEVICE... THERE WAS NO REPORTED PATIENT INVOLVEMENT.'",
+    "DuckDB 27.1M-row corpus check: clone_key=45ce7aea8dec173b6e5b2b52 has 731 distinct report_numbers (731 Initial Malfunctions, 0 Death / 0 Injury) spanning 328 DISTINCT device_date_of_manufacturer dates (20040619 to 20211101), 3 distinct non-empty udi_di values (4 including blank ''), and 7 distinct recall strings (Z-2718-2020 Class I, Z-2822-2020 Class II, Z-2736-2020 Class I, Z-0950-2017 Class I and combinations). Identical narr_hash=2eabbff98fca66bcec4d5c1f appears in 123,258 CareFusion MDRs (120,289 in FRN; 2,258 clone_keys; 668 event dates 20201221-20240906; 100% Malfunction). Overall CAREFUSION SD / FRN has 1,346,508 MDRs (178 deaths, 1,110 injuries), of which 427,504 (31.7%, 0 deaths, 5 injuries) hit INV-CLONE across 11,338 clusters — accounting for 40.0% of all 1,067,794 INV-CLONE hits corpus-wide, and its top 10 boilerplate narr_hashes alone explain 385,277/427,504 (90.1%) of those hits."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Tested gateway-replay hypothesis: REFUTED by 328 distinct device_date_of_manufacturer dates (2004-2021), 4 distinct udi_di values, 7 distinct recall combinations, 2+ reporter states (CO, LA), and distinct coded failure modes ('Corroded', 'No Display/Image', 'Physical Resistance/Sticking', 'Break') across the 5 live records.",
+    "Verified regulatory basis: Every narrative explicitly cites 21 CFR 803.52(f)(11)(iii) preventive maintenance / recall remediation servicing activities with no patient involvement—standard individual-MDR servicing reporting by CareFusion/BD for Alaris 8100 modules (even though FDA allows summary reporting for certain eligible malfunctions, manufacturers submit individual MDRs citing 803.52(f)(11)(iii)).",
+    "Quantified global INV-CLONE impact: Confirmed this single servicing template (narr_hash=2eabbff98fca66bcec4d5c1f) and 9 sibling templates drive 385,277+ of the 1,067,794 corpus-wide INV-CLONE hits (36.1% of all Tier 3 clone alarms!), demonstrating a major boilerplate blind spot in fingerprints.py.",
+    "[redteam-2] Independently verified DuckDB cluster metrics (clone_key=45ce7aea8dec173b6e5b2b52: 731/731 distinct reports, 328 doms 20040619..20211101, 7 recall strings, and 3 distinct non-empty udi_di values — correcting inv-4's '4' which included blank ''). Also verified narr_hash=2eabbff98fca66bcec4d5c1f (123,258 total, 120,289 FRN, 100% Malfunction, 668 event dates, 2,258 clone_keys).",
+    "[redteam-2] Checked consistency with DK-32 (lit-auditor LITERATURE_CONTAMINATION): NO contradiction — DK-27 correctly downgrades the INV-CLONE gateway-replay alarm because these are distinct serviced pump units reported under 21 CFR 803.52(f)(11)(iii), while DK-32 correctly proves that filing 862,992 non-summary servicing MDRs (summary_report_flag='N') in 2022 still contaminates macro MAUDE volume/lag literature (PMID:39850626, PMID:39516116, DOI:10.31354/globalce.v6i1.157). Verdict DOWNGRADED_REGULATORY_EXPLAINED upheld for INV-CLONE."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "openfda",
+      "identifier": "Z-2718-2020",
+      "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-2718-2020%22&limit=5",
+      "title": "FDA Class I Recall Z-2718-2020 (CareFusion 303, Inc., Alaris IUI Connector Corrosion, 2020-06-30)",
+      "relevance": "Referenced on record 15483870 (product_problem='Corroded'); explains why servicing remediation generated bursts of Alaris 8100 MDRs."
+    },
+    {
+      "source_type": "openfda",
+      "identifier": "K133532",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K133532%22&limit=5",
+      "title": "FDA 510(k) K133532 (Alaris System with Guardrails Suite MX, CareFusion 303, Inc., 2014-08-21)",
+      "relevance": "510(k) clearance linked to the Alaris 8100 cluster."
+    }
+  ],
+  "regression_test_needed": "Update src/maude_verify/logic/fingerprints.py _BOILERPLATE_SUBSTRINGS to include 21 CFR 803.52(f)(11)(iii) servicing phrases ('per 803 52 f 11 iii', 'planned preventive maintenance or recall remediation service event', 'there was no reported patient involvement'), and include device_date_of_manufacturer + product_problems + udi_di in compute_clone_fingerprint so distinct serviced pump units are not flagged as replays. Add a unit test verifying 5 Alaris 8100 servicing MDRs with distinct manufacture dates/failure modes are NOT flagged.",
+  "summary": "DOWNGRADED_REGULATORY_EXPLAINED: These 731 CareFusion SD Alaris 8100 Malfunction MDRs (0 Death / 0 Injury) on event date 2022-09-16 are NOT gateway-replayed duplicates. They represent distinct physical pump modules (328 distinct manufacture dates from 2004-06-19 to 2021-11-01, 3 non-empty UDIs, 7 recall strings including Class I Z-2718-2020 and Z-2736-2020, multiple states, and distinct failure modes: Corroded, No Display/Image, Sticking, Break) discovered during planned preventive maintenance or recall remediation servicing under 21 CFR 803.52(f)(11)(iii). CareFusion's top 10 servicing boilerplate narratives account for 385,277 of its 427,504 INV-CLONE hits (36.1% of the entire 27.1M-row corpus's clone screen hits)."
+}

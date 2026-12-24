@@ -1,0 +1,43 @@
+{
+  "docket_id": "DK-01",
+  "invariant_id": "INV-COUNT-SMT",
+  "sub_rule": "death_requires_itemized_patient",
+  "proof_backing": "Z3_SMT_UNSAT",
+  "mdr_report_keys": [
+    "13757175"
+  ],
+  "report_numbers": [
+    "MW5108095"
+  ],
+  "verdict": "CONFIRMED_CORRUPTION",
+  "confidence": "high",
+  "investigator_worker": "inv-1",
+  "red_team_worker": "redteam-1",
+  "verifier_worker": "verifier-1",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-24T01:55:29Z",
+  "live_api_urls": [
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"13757175\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=report_number:\"MW5108095\"&limit=20",
+    "https://api.fda.gov/device/classification.json?search=product_code:\"MOZ\"&limit=5",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"13764989\"&limit=5"
+  ],
+  "verbatim_evidence": [
+    "openFDA last_updated=2026-12-09; mdr_report_key=\"13757175\", report_number=\"MW5108095\", report_source_code=\"Voluntary report\", event_type=\"Death\", adverse_event_flag=\"Y\", summary_report_flag=\"N\", noe_summarized=\"1\", number_patients_in_event=\"\", len(patient)=0, len(device)=1.",
+    "device[0]: brand_name=\"SUPARTZ FX PFS\", generic_name=\"ACID, HYALURONIC, INTRAARTICULAR\", manufacturer_d_name=\"SEIKAGAKU CORPORATION, TAKAHAGI PLANT\", device_report_product_code=\"MOZ\", combination_product_flag=\"Y\", device_class=\"3\".",
+    "mdr_text[key=287181753, Description of Event or Problem]: \"PER (B)(6) AUTHORIZATION SPECIALIST, PATIENT HAS PASSED AWAY, NO FURTHER INFORMATION GIVEN. UNKNOWN DATE OR CAUSE. MD AWARE. NO FURTHER INFORMATION KNOWN.\"",
+    "Z3 replay witnesses/INV-COUNT-SMT_death_requires_itemized_patient_13757175.smt2 -> ('unsat', ['obs_itemized_patients', 'cons_death_requires_itemized_patient']).",
+    "Live openFDA cross-check of concurrent Manufacturer Death mdr_report_key=\"13764989\" (2916596-2022-01500, HeartMate 3, date_added=\"20220315\", date_changed=\"20250801\"): len(patient)=0, number_patients_in_event=\"\", len(device)=1, len(mdr_text)=2 — confirming openFDA itself serves dropped patient[] arrays from the 2022-03-14..15 ingestion window."
+  ],
+  "smt_replayed": "unsat_verified",
+  "red_team_falsification_attempts": [
+    "Checked report_number=\"MW5108095\" live on openFDA for follow-up submissions that might supply the missing patient[] block: total_matching=1 (initial submission only, no follow-ups).",
+    "Checked corpus-wide DuckDB distribution of death_requires_itemized_patient: 21 total Death MDRs (17 Manufacturer, 2 User Facility, 1 Distributor, 1 Voluntary), confirming this is a rare omission rather than a rule affecting all voluntary MedWatch reports (cf. DK-02 MW5162688, which IS a voluntary Death report and DOES include a patient[] stub with patient_sex='Unknown' and outcome='Death').",
+    "Noted combination_product_flag='Y' on SUPARTZ FX PFS (Class 3 intraarticular hyaluronic acid, MOZ), which could explain partial MedWatch intake routing, but does not justify omitting a patient[] stub when the narrative explicitly reports a patient death.",
+    "[redteam-1] Tested voluntary MedWatch omission vs openFDA/CDRH ETL ingestion drop by stratifying patient_array_len=0 across ALL event_types and date_added windows in DuckDB: 4,223/4,224 Voluntary Death MDRs DO contain patient[] (ruling out a MedWatch form rule), while 15/21 (71.4%) corpus-wide death_requires_itemized_patient rows cluster on two single date_added days — 2022-03-14 (2 Death, 1,004 Injury, 42 Malfunction = 1,048 dropped patient[] arrays) and 2022-03-15 (13 Death, 2,067 Injury, 2,141 Malfunction = 4,221 dropped patient[] arrays; total 5,269 in 2 days), vs 0/0/0 on 2022-03-10..13 and 2022-03-17..19 (and 1 Injury on 2022-03-16). Live query of Manufacturer Death 13764989 confirms patient:[] directly in openFDA. Also independently replayed Z3 SMT proof -> unsat. Upgrades confidence from medium to high."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [],
+  "regression_test_needed": "In src/maude_verify/invariants/inv_count.py (death_requires_itemized_patient, lines 101-105), group and annotate rows by date_added to separate acute FDA/openFDA ingestion-batch drops (e.g., 2022-03-14..15: 15 Deaths / 5,269 total empty patient[] arrays) from isolated record-level omissions.",
+  "summary": "Confirmed acute FDA/openFDA ingestion-batch corruption (upgraded confidence medium->high) on Death MDR 13757175 (MW5108095, SUPARTZ FX PFS): NOT a voluntary MedWatch omission (4,223/4,224 Voluntary Deaths include patient[]). DuckDB shows 15/21 (71.4%) corpus-wide death_requires_itemized_patient rows — plus 5,254 Injury/Malfunction rows (5,269 total dropped patient[] arrays) — cluster solely on date_added 2022-03-14..2022-03-15 across unrelated manufacturers (live-verified on Manufacturer Death 13764989, also patient:[] in openFDA). Z3 QF_LIA proof replayed unsat."
+}

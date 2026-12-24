@@ -1,0 +1,44 @@
+{
+  "docket_id": "DK-10",
+  "invariant_id": "INV-TIME-DAG",
+  "sub_rule": "manufacture_after_event",
+  "proof_backing": "Z3_SMT_UNSAT",
+  "mdr_report_keys": [
+    "17869960"
+  ],
+  "report_numbers": [
+    "3006556115-2023-01799"
+  ],
+  "verdict": "CONFIRMED_CONTRADICTION",
+  "confidence": "high",
+  "investigator_worker": "inv-2",
+  "red_team_worker": "redteam-1",
+  "verifier_worker": "verifier-1",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-24T01:42:11Z",
+  "live_api_urls": [
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"17869960\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=report_number:\"3006556115-2023-01799\"&limit=20",
+    "https://api.fda.gov/device/pma.json?search=pma_number:\"P960058\"&limit=5"
+  ],
+  "verbatim_evidence": [
+    "Live event fields (MDR 17869960, RN 3006556115-2023-01799): event_type='Injury', pma_pmn_number='P960058', device_date_of_manufacturer='20220421', date_of_event='20180709', date_report='20230927', date_received='20231004', date_added='20231004', date_changed='20261108', suppl_dates_fda_received='10/20/2023;12/13/2023', source_type=['Foreign', 'Health Professional'], type_of_report=['Initial submission', 'Followup', 'Followup'].",
+    "Live device[0] fields: brand_name='HIRES¿ ULTRA 3D IMPLANT', generic_name='COCHLEAR IMPLANT', model_number='CI-1601-05', device_report_product_code='MCM', manufacturer_d_name='ADVANCED BIONICS, LLC', implant_date_year='2023', date_removed_year='2018', expiration_date_of_device='20250228', device_availability='No', device_evaluated_by_manufacturer='R'.",
+    "Live patient[0]: sequence_number_outcome=['Required Intervention'], patient_age='38 YR', patient_sex='Female', patient_problems=['Discomfort', 'Appropriate Clinical Signs, Symptoms and Conditions Term/Code Not Available'].",
+    "mdr_text[1] (Description of Event or Problem): \"THE COMPANY WAS INFORMED THAT THE RECIPIENT'S DEVICE WAS EXPLANTED. THE RECIPIENT WAS REIMPLANTED WITH ANOTHER ADVANCED BIONICS COCHLEAR DEVICE.\"",
+    "mdr_text[3] (Additional Manufacturer Narrative, final followup): \"ADVANCED BIONICS CONSIDERS THE INVESTIGATION INTO THIS REPORTABLE EVENT AS CLOSED. THE RECIPIENT'S DEVICE WAS NOT EXPLANTED AND REMAINS IN SITU. THE RECIPIENT'S ISSUES HAVE REPORTEDLY RESOLVED WITH THE USE OF MOLESKIN. ... THIS IS THE FINAL REPORT.\"",
+    "DuckDB prevalence across P960058 (data/parquet/device_event/): out of 21,214 MDRs, only 3 have implant_date_year > date_removed_year and only 2 have device_date_of_manufacturer > date_of_event, confirming a rare record-level contradiction rather than a systemic format quirk.",
+    "SMT replay (witnesses/INV-TIME-DAG_manufacture_after_event_17869960.smt2): ('unsat', ['bound_event', 'bound_manufacture', 'order_manufacture_le_event'])."
+  ],
+  "smt_replayed": "unsat_verified",
+  "red_team_falsification_attempts": [
+    "Tested single-year typo hypothesis (2018 entered instead of 2023): plausible for date_of_event ('20180709' vs '20230709' relative to implant_date_year='2023' and date_report='20230927'), but date_removed_year='2018' ALSO asserts 2018 AND directly contradicts the final narrative stating the device was NOT explanted and remains in situ; even after 2026-11-08 date_changed, FDA retains the contradictory fields unamended.",
+    "Tested whether device was remanufactured/refurbished or IDE-exempt: falsified — single_use_flag='Y', reprocessed_and_reused_flag='N', exemption_number blank, and P960058 was originally approved 1997-06-26 (active PMA).",
+    "Tested whether report_number 3006556115-2023-01799 splits across multiple openFDA records: total_matching=1.",
+    "[redteam-1] Independently verified pma.parquet base APPR for P960058 (1997-06-26, 'CLARION MULTI-STRATEGY COCHLEAR IMPLANT'), exact DuckDB counts across P960058 (21,214 MDRs; 3 implant>removed, 2 mfg>event), and dk10_event.json verbatim (Danish health-professional report: Initial text 324910472 claimed explant+reimplant, Final text 338100569 states 'NOT EXPLANTED AND REMAINS IN SITU... RESOLVED WITH THE USE OF MOLESKIN'). Even though the initial mistaken explant notice explains why date_removed_year was once populated, leaving date_removed_year='2018' and date_of_event='20180709' un-amended through date_changed='20261108' against mfg='20220421' and implant='2023' constitutes a persistent, irreconcilable multi-field contradiction. Independently replayed Z3 SMT proof -> unsat."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [],
+  "regression_test_needed": null,
+  "summary": "Z3 QF_LIA proof replays UNSAT and live openFDA confirms irreconcilable internal contradictions in MDR 17869960 (3006556115-2023-01799): date_of_event (2018-07-09) and date_removed_year (2018) precede both device_date_of_manufacturer (2022-04-21, 1,382-day inversion) and implant_date_year (2023), while initial vs final mdr_text narratives directly contradict each other on whether the cochlear implant was explanted or remains in situ."
+}

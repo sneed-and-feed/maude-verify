@@ -1,0 +1,46 @@
+{
+  "docket_id": "DK-08",
+  "invariant_id": "INV-TIME-DAG",
+  "sub_rule": "implant_after_explant",
+  "proof_backing": "Z3_SMT_UNSAT",
+  "mdr_report_keys": [
+    "11169209"
+  ],
+  "report_numbers": [
+    "9613369-2021-00028"
+  ],
+  "verdict": "CONFIRMED_CONTRADICTION",
+  "confidence": "high",
+  "investigator_worker": "inv-1",
+  "red_team_worker": "redteam-1",
+  "verifier_worker": "verifier-1",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-24T01:45:08Z",
+  "live_api_urls": [
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"11169209\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=report_number:\"9613369-2021-00028\"&limit=20",
+    "https://api.fda.gov/device/510k.json?search=k_number:\"K122296\"&limit=5",
+    "https://api.fda.gov/device/recall.json?search=k_numbers:\"K122296\"&limit=10",
+    "https://api.fda.gov/device/classification.json?search=product_code:\"LZO\"&limit=5",
+    "https://api.fda.gov/device/event.json?search=device.lot_number:\"C1802247\"&limit=10"
+  ],
+  "verbatim_evidence": [
+    "openFDA last_updated=2026-12-09; mdr_report_key=\"11169209\", report_number=\"9613369-2021-00028\", event_type=\"Injury\", pma_pmn_number=\"K122296\", date_of_event=\"20180828\", date_received=\"20210114\", date_report=\"20210819\", date_changed=\"20261109\".",
+    "device[0]: brand_name=\"UNKNOWN SL-PLUS MIA STEM\", manufacturer_d_name=\"SMITH & NEPHEW ORTHOPAEDICS AG\", model_number=\"75000177\", lot_number=\"C1802247\", implant_date_year=\"2018\", date_removed_year=\"2001\", expiration_date_of_device=\"20250204\".",
+    "Live device/510k.json (k_number=\"K122296\"): decision_date=\"2012-08-28\", device_name=\"SL-PLUS MIA FEMORAL STEMS WITH TI/HA COATING\" — date_removed_year=\"2001\" precedes 510(k) clearance by 11 years, implant by 17 years, and expiration by 24 years.",
+    "mdr_text[key=226765025, Description of Event or Problem]: \"A REVISION SURGERY (CHANGE OF THE HEAD TO A LONGER VERSION) HAS ALREADY BEEN CARRIED OUT DUE TO ABRUPT SHORTENING OF THE LEG CAUSED BY SINTERING. WHILE DOING THE REVISION, IT WAS NOTICED THAT THE STEM WAS FIRMLY INTEGRATED AND, THEREFORE, WAS LEFT IN PLACE.\"",
+    "mdr_text[key=326269898, Additional Manufacturer Narrative]: \"WHILE DOING THE REVISION, IT WAS NOTICED THAT THE STEM WAS FIRMLY INTEGRATED AND, THEREFORE, WAS LEFT IN PLACE. THEREFORE, THE DEVICE, USED IN TREATMENT WAS NOT RETURNED FOR INVESTIGATION.\"",
+    "Z3 replay witnesses/INV-TIME-DAG_implant_after_explant_11169209.smt2 -> ('unsat', ['bound_implant', 'bound_explant', 'order_implant_le_explant'])."
+  ],
+  "smt_replayed": "unsat_verified",
+  "red_team_falsification_attempts": [
+    "Checked whether date_removed_year='2001' is simply a single-digit typo for '2021': even if corrected to 2021, populating date_removed_year on the SL-PLUS MIA STEM directly contradicts all three narrative entries stating the stem 'WAS LEFT IN PLACE' (only the femoral head was exchanged).",
+    "Checked DuckDB for other SMITH & NEPHEW ORTHOPAEDICS AG records with date_removed_year='2001': only 1 other record (MDR 10982910, BICON-PLUS PE INSERT, implant='2001', removed='2001', exp='20130828'), ruling out a widespread default sentinel.",
+    "Checked device/lot_number='C1802247' live on openFDA (total_matching=1) and device/recall.json for K122296 (0 recalls). Record was updated as recently as 2026-11-09 with both contradictions intact.",
+    "[redteam-1] Independently verified dk08_event.json verbatim: all three substantive mdr_text narratives (226765025, 324674012, 326269898) explicitly state 'THE STEM WAS FIRMLY INTEGRATED AND, THEREFORE, WAS LEFT IN PLACE', while patient[0].sequence_number_treatment records the femoral head exchange ('OXINIUM FEM HD 12/14 32MM +8'). Note: date_report='20210819' > date_received='20210114' is benign (reflects latest of 3 follow-ups), NOT part of the contradiction; however, implant_date_year='2018' > date_removed_year='2001' (5,845d min inversion; 2001 < K122296 2012-08-28) AND populating date_removed_year on a stem left in situ are irreconcilable. DuckDB confirms only 2 SMITH & NEPHEW ORTHOPAEDICS% records carry date_removed_year='2001' (10982910, 11169209). Independently replayed Z3 SMT proof -> unsat."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [],
+  "regression_test_needed": null,
+  "summary": "Confirmed dual contradiction on live openFDA Injury MDR 11169209 (9613369-2021-00028, Smith & Nephew SL-PLUS MIA STEM, K122296 cleared 2012-08-28): (1) temporally impossible implant_date_year='2018' > date_removed_year='2001' (5,845 days minimum inversion; 2001 also precedes 510(k) clearance by 11 years and expiration 20250204 by 24 years); (2) direct narrative contradiction — all three mdr_text narratives explicitly state 'THE STEM WAS FIRMLY INTEGRATED AND, THEREFORE, WAS LEFT IN PLACE' (only the femoral head was revised), so even a hypothetical '2001'->'2021' typo fix would still falsely mark the stem as explanted. Z3 QF_LIA proof replayed unsat."
+}

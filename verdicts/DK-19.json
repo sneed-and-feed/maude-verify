@@ -1,0 +1,44 @@
+{
+  "docket_id": "DK-19",
+  "invariant_id": "INV-RECLASS",
+  "sub_rule": "death_to_malfunction_downgrade",
+  "proof_backing": "EXACT_ARITHMETIC",
+  "mdr_report_keys": [
+    "51189182",
+    "51134307"
+  ],
+  "report_numbers": [
+    "3003442380-2026-012614"
+  ],
+  "verdict": "KILLED_ARTIFACT",
+  "confidence": "high",
+  "investigator_worker": "inv-3",
+  "red_team_worker": "redteam-2",
+  "verifier_worker": "verifier-2",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-24T01:45:37Z",
+  "live_api_urls": [
+    "https://api.fda.gov/device/event.json?search=report_number:\"3003442380-2026-012614\"&limit=100"
+  ],
+  "verbatim_evidence": [
+    "Live openFDA returns exactly 10 records with report_number='3003442380-2026-012614' (exact length=22 chars): ALL 10 are distinct 'Initial submission' records spanning multiple brands (Inset II, Inset, Quick Set), lots (6019857, 6005472, 6019306, 6016759, UNKNOWN), event dates (20250922, 20260918, 20260921, 20260922), and countries (e.g., Turkey in 51164471).",
+    "SMOKING GUN proving 22-character truncation directly inside openFDA mdr_text of 51134539 (report_number='3003442380-2026-012614'): verbatim Additional Manufacturer Narrative begins \"MDR 3003442380-2026-0126148 / Initial 1 of 2\" — a 23-character report number whose trailing digit '8' was truncated in the report_number field.",
+    "51134307 (Death, 20261019, evt=20260922, Inset II lot 6019857, patient_sex='Unknown', 'Initial 2 of 4') and sibling set 51134308/51134310/51134311 ('Initial 1/3/4 of 4') have event_type='Death' and sequence_number_outcome=['Death'], yet verbatim narrative reads: \"It was reported that the patient experienced bent cannula, led to high blood glucose levels and treated with bolus via pump event on (b)(6) 2026 with four infusion sets... Based on the available information, this event is deemed to be a serious injury.\" (Secondary genuine Death-vs-Serious-Injury coding contradiction within those 4 records.)",
+    "51189182 (Malfunction, 20261023, evt=20260921, Inset lot UNKNOWN, patient_sex='Female', patient_weight='291 LB', mdr_text=[], patient_problems=['No Clinical Signs, Symptoms or Conditions']) is a completely separate 'Initial submission' with different device, event date, and patient.",
+    "Unomedical FEI 3003442380 in DuckDB: length=21 has 143,531 rows / 143,531 distinct report_numbers (0 collisions, 20030423..20261129); length=22 has 58,756 rows collapsed into 10,623 distinct prefixes (48,133 extra rows, 20260422..20261130), generating 6,325 multi-event_type colliding chains (explaining Unomedical's 5,487 injury-to-malfunction, 29 death-to-malfunction, and 26 death-to-injury cluster counts in manufacturer_clusters.json).",
+    "Non-truncated INV-RECLASS survival count (redteam-2 DuckDB 27,115,485-row audit): len<22 yields 0 death_to_malfunction_downgrade, 0 death_to_injury_downgrade, 0 patient_outcome_erasure, and 14 injury_to_malfunction_downgrade (11 of which are mdr_report_key string-sort artifacts, leaving only 3 genuine multi-year delayed re-filings: 2124215-2008-30902, 2124215-2008-31995, 9710014-2006-00292)."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Fetched all 10 live openFDA records sharing report_number='3003442380-2026-012614' (limit=100, total_matching=10) and verified zero follow-up relationship: every record has type_of_report=['Initial submission'] with distinct brands, lots, event dates, and patient demographics.",
+    "Verified 23-char untruncated report number ('3003442380-2026-0126148') verbatim in 51134539 mdr_text, confirming the 22-char truncation cap documented across 27,115,485 DuckDB rows (0 rows >=23 chars; 802,314 colliding extra rows).",
+    "Checked Unomedical 3003442380 len=22 event_type breakdown in DuckDB: 34,660 Malfunction, 24,055 Injury, 41 Death — flagging that the 4 'Initial 1..4 of 4' Death-coded records (51134307/08/10/11) merit separate audit as a Death-vs-Serious-Injury miscoding.",
+    "[redteam-2] Independently ran full-corpus DuckDB audit across all 27,115,485 rows: max(length(report_number))=22, 0 rows >=23 chars; len=22 has 3,892,877 rows / 3,090,562 distinct (802,315 extra rows), of which 10-4-6 FEI-YYYY-NNNNNN accounts for 3,892,861 rows / 3,090,547 distinct (802,314 colliding extra rows) vs only 96 extra rows across 6,337,408 len=21 rows. 100% of len=22 Death downgrade chains contain >=2 Initial submission records (n_init distribution: 2:1, 4:1, 6:4, 7:4, 8:8, 9:7, 10:17).",
+    "[redteam-2] Non-truncated (len(report_number) < 22) INV-RECLASS survival count across all 27,115,485 rows: death_to_malfunction_downgrade=0 (vs 33 distinct / 92 rows at len=22), death_to_injury_downgrade=0 (vs 33 distinct / 98 rows at len=22), patient_outcome_erasure=0 (independent scan, vs 34 distinct / 172 rows at len=22), injury_to_malfunction_downgrade=14 (vs 6,364 distinct / 22,155 rows at len=22). Moreover, 11 of the 14 len<22 injury_to_malfunction hits (Medtronic 258xxxxx vs 478xxx..929xxx, same date_received) are lexicographic string-sort bugs in inv_reclass.py ('25812656' < '689066' — live API confirms 25812656 was added 20260721 vs 689066 added 20060320!), leaving only 3 genuine delayed re-filings (2124215-2008-30902, 2124215-2008-31995, 9710014-2006-00292; live-verified 2124215-2008-30902 and 9710014-2006-00292).",
+    "[redteam-2] Verified cached dk19_reclass.json (10/10 results, all Initial submission, Inset II/Inset/Quick Set) including 23-char '3003442380-2026-0126148' in 51134539 mdr_text, and DuckDB Unomedical 3003442380 (len=21: 143,531/143,531, 20030423..20261129; len=22: 58,756/10,623, 20260422..20261130). Verdict KILLED_ARTIFACT upheld."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [],
+  "regression_test_needed": "In src/maude_verify/invariants/inv_reclass.py: (1) exclude len(report_number) == 22 truncated prefixes matching ^[0-9]{10}-[0-9]{4}-[0-9]{6}$ from follow-up chain joins (isolating them into a separate report_number_truncation_collision diagnostic rule, eliminating 100% of false Death downgrades and 6,364/6,378 injury downgrades); (2) fix the FIRST_VALUE(mdr_report_key) / FIRST_VALUE(date_received) SQL bug (lines 216-223) to anchor on the actual prior-max-severity MDR key holding prev_max_sev (e.g., ARG_MAX/MAX_BY or window subquery over preceding rows); (3) order ties by TRY_CAST(e.mdr_report_key AS BIGINT) instead of string mdr_report_key (eliminating 11/14 false len<22 Medtronic downgrades such as '25812656' < '689066'); (4) wrap string_split(COALESCE(patient_outcomes_joined,''),'|') tokens in UPPER(TRIM()) (lines 181, 208) to prevent whitespace/case bypasses on code 'D'. Add unit tests covering 22-char colliding Initial submissions, non-first max-severity anchor keys, and 6-digit vs 8-digit mdr_report_key tie-breaking.",
+  "summary": "KILLED_ARTIFACT (as an INV-RECLASS downgrade; smoking-gun proof of FDA 22-char report_number truncation): No downgrade occurred between 51134307 and 51189182. All 10 live records sharing 3003442380-2026-012614 are unrelated 'Initial submission' reports spanning Inset II, Inset, and Quick Set lots and multiple patients/dates, collapsed onto 22 chars — proven verbatim by 51134539's narrative citing 'MDR 3003442380-2026-0126148' (23 chars). For Unomedical 3003442380, 143,531 len=21 rows have 0 collisions, while 58,756 len=22 rows (2026-04-22..2026-11-30) collapse into 10,623 prefixes (48,133 extra rows), driving the entire 5,542-hit Unomedical INV-RECLASS cluster. Secondary real anomaly noted: 51134307/08/10/11 are coded Death despite narratives stating 'deemed to be a serious injury' for a bent cannula/bolus event."
+}

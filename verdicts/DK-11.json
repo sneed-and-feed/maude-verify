@@ -1,0 +1,51 @@
+{
+  "docket_id": "DK-11",
+  "invariant_id": "INV-TIME-DAG",
+  "sub_rule": "manufacture_after_event",
+  "proof_backing": "Z3_SMT_UNSAT",
+  "mdr_report_keys": [
+    "25497284"
+  ],
+  "report_numbers": [
+    "3003442380-2026-33442"
+  ],
+  "verdict": "CONFIRMED_CORRUPTION",
+  "confidence": "high",
+  "investigator_worker": "inv-2",
+  "red_team_worker": "redteam-1",
+  "verifier_worker": "verifier-1",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-24T01:42:11Z",
+  "live_api_urls": [
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"25497284\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=report_number:\"3003442380-2026-33442\"&limit=20"
+  ],
+  "verbatim_evidence": [
+    "Live event fields (MDR 25497284, RN 3003442380-2026-33442): event_type='Death', pma_pmn_number='UNKNOWN', device_date_of_manufacturer='20260520', date_report='20260520', date_manufacturer_received='20260520', date_of_event='20240923', date_received='20260614', date_added='20260614', date_changed='20261204', source_type=['Foreign', 'Consumer'], type_of_report=['Initial submission'], report_to_fda='N'.",
+    "Live device[0]: brand_name='OTHER ACCESSORIES', generic_name='SET, ADMINISTRATION, INTRAVASCULAR', device_report_product_code='FPA', manufacturer_d_name='UNOMEDICAL DEVICES S.A DE C.V', lot_number='UNKNOWN', model_number='INFUSION DEVICES - UNKNOWN ICD', device_availability='No', device_evaluated_by_manufacturer='N'.",
+    "mdr_text[1] (Description of Event or Problem): 'IT WAS REPORTED THAT THE PATIENT HAS PASSED AWAY DUE TO AN UNKNOWN REASON ON (B)(6) 2024.'",
+    "mdr_text[0] (Additional Manufacturer Narrative): 'UNOMEDICAL HEREBY SUBMITS THIS INITIAL REPORT AS PART OF ITS COMPLAINT REMEDIATION ACTIVITIES CONDUCTED UNDER A CAPA 2356421 AND CAPA 2566479 IN ACCORDANCE WITH THE FDA ACTION PLAN... A LOT NUMBER OR ANY PRODUCT SPECIFIC INFORMATION WAS NOT PROVIDED. ... BECAUSE THE COMPLAINANT DID NOT IDENTIFY A SPECIFIC PRODUCT OR PRODUCT FAMILY, NO REVIEW OF MANUFACTURING OR RELEASE CONTROLS COULD BE CONDUCTED FOR THIS COMPLAINT. ... BASED ON THE AVAILABLE INFORMATION, THIS EVENT IS DEEMED TO BE A REPORTABLE DEATH.'",
+    "DuckDB prevalence across Unomedical 2026 batch (report_number LIKE '3003442380-2026-%' with non-empty device_date_of_manufacturer): 85,018 total records; 202 have device_date_of_manufacturer == date_report, 256 have device_date_of_manufacturer == date_manufacturer_received, and 4,327 have date_of_event < device_date_of_manufacturer.",
+    "SMT replay (witnesses/INV-TIME-DAG_manufacture_after_event_25497284.smt2): ('unsat', ['order_manufacture_le_event', 'bound_manufacture', 'bound_event']).",
+    "Exact red-team DuckDB recount for report_number LIKE '3003442380-2026-%' (144,099 total rows; 85,018 with non-empty device_date_of_manufacturer): 202 have mfg == date_report (top dates: 20261026 n=10, 20260826 n=9, 20261020 n=7, 20260825 n=7, 20261022 n=7), 256 have mfg == date_manufacturer_received, 5 have mfg == date_received; date_of_event < mfg hits 4,327 raw string compares ONLY because 3,327 rows have BLANK date_of_event (LENGTH=0, '' < '2026...') — actual non-empty LENGTH=8 mfg > event count is 1,000 (655 with gap >= 30 days; 4 Deaths). For mfg='20260520' specifically: 176 total rows, of which 3 are exact mfg==date_report==date_manufacturer_received='20260520' triplets — ALL 3 are Death MDRs (25497284, 25495770, 25497244, all lot='UNKNOWN', model='INFUSION DEVICES - UNKNOWN ICD')."
+  ],
+  "smt_replayed": "unsat_verified",
+  "red_team_falsification_attempts": [
+    "Tested whether 20260520 could reflect a real lot manufacture date for a replacement device: falsified — mdr_text[0] explicitly states 'A LOT NUMBER OR ANY PRODUCT SPECIFIC INFORMATION WAS NOT PROVIDED' and 'NO REVIEW OF MANUFACTURING OR RELEASE CONTROLS COULD BE CONDUCTED', while model_number='INFUSION DEVICES - UNKNOWN ICD' and lot_number='UNKNOWN'.",
+    "Tested whether this is an isolated manual typo: falsified — DuckDB finds 202 Unomedical 2026 remediation records with device_date_of_manufacturer == date_report, 256 equal to date_manufacturer_received, and 4,327 with manufacture after event date, proving a systematic synthetic/field-copy date corruption in CAPA 2356421/2566479 bulk submissions.",
+    "Tested whether report_number 3003442380-2026-33442 has follow-up records correcting the date: total_matching=1.",
+    "[redteam-1] Independently audited every count in inv-2's DK-11 and caught a 4.3x inflation error: '4,327 mfg>event records' was an unguarded SQL string compare counting 3,327 rows with blank date_of_event (LENGTH=0). True non-empty (LENGTH=8) date_of_event < device_date_of_manufacturer count is 1,000 (655 >= 30d, 4 Deaths). Verified exact counts for 85,018 non-empty mfg (out of 144,099), 202 mfg==date_report, 256 mfg==date_manufacturer_received, and 3 Death MDRs sharing mfg==date_report==date_mfr_rec=='20260520' (25497284, 25495770, 25497244). Core corruption stands 100% — and note report_to_fda='N' merely indicates complainant did not report directly to FDA, not a reporting waiver. Independently replayed Z3 SMT proof -> unsat."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:39516116",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39516116/",
+      "title": "Understanding Variation Among Medical Device Reporting Sources: A Study of the MAUDE Database.",
+      "relevance": "Clin Ther 2025: Reports user-facility MAUDE reports concentrated on intravascular sets (4.7%) vs manufacturer focus on infusion pumps (10.1%)."
+    }
+  ],
+  "regression_test_needed": null,
+  "summary": "Z3 QF_LIA proof replays UNSAT (604-day inversion) on Death MDR 25497284 (3003442380-2026-33442) where Unomedical explicitly reports no product, model, or lot was identified during CAPA 2356421/2566479 remediation, yet populated device_date_of_manufacturer='20260520' — copying date_report and date_manufacturer_received ('20260520') nearly 20 months after the 2024 death. Part of a systematic 2026 Unomedical date-copy pattern (85,018 non-empty mfg rows: 202 mfg==date_report, 256 mfg==date_mfr_rec, 3 Deaths with exact 20260520 triplet, and 1,000 true non-empty LENGTH=8 mfg>event rows [655 >=30d, 4 Deaths]; inv-2's '4,327' inadvertently included 3,327 blank date_of_event rows)."
+}

@@ -1,0 +1,44 @@
+{
+  "docket_id": "DK-18",
+  "invariant_id": "INV-RECLASS",
+  "sub_rule": "death_to_malfunction_downgrade",
+  "proof_backing": "EXACT_ARITHMETIC",
+  "mdr_report_keys": [
+    "22552173",
+    "22347120"
+  ],
+  "report_numbers": [
+    "3011175548-2025-000007"
+  ],
+  "verdict": "KILLED_ARTIFACT",
+  "confidence": "high",
+  "investigator_worker": "inv-3",
+  "red_team_worker": "redteam-2",
+  "verifier_worker": "verifier-2",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-24T01:45:37Z",
+  "live_api_urls": [
+    "https://api.fda.gov/device/event.json?search=report_number:\"3011175548-2025-000007\"&limit=100"
+  ],
+  "verbatim_evidence": [
+    "Live openFDA returns exactly 10 records with report_number='3011175548-2025-000007' (exact length=22 chars): ALL 10 are separate 'Initial submission' reports across 4+ unrelated product lines and distinct patients/event dates: 22347120 (Malfunction, 20250627, evt=20250611, OASIS 3600-100 open package); 22403322 (Death, 20250704, evt=20191023, unknown hernia mesh MW5171293); 22456623 (Malfunction, 20250709, evt=20250616, FLIXENE SLIDER GDS 25129 graft layer separation); 22502967 (Injury, 20250714, C-QUR V-PATCH lawsuit); 22506150 (Malfunction, 20250715, evt=20250625, OASIS 3600-100 missing kickstand); 22550278/22550448/22550454/22550471 (Injury, 20250719, 4 distinct C-QUR mesh lawsuits); 22552173 (Malfunction, 20250720, evt=20250708, EXPRESS 16400 mini chest drain home syringe user error).",
+    "22347120 (misidentified by Wave 1 witness as prior Death) is actually event_type='Malfunction', text='IT WAS REPORTED THAT THE OASIS DRAIN PACKAGE WAS OPEN, SO NOT STERILE AND NOT USED.' The actual Death record in the colliding group is 22403322 (MW5171293, 2019 bowel blockage hernia mesh, manufacturer narrative: 'THERE IS NO EVIDENCE THAT ATRIUM HERNIA MESH WAS USED IN THE PROCEDURE').",
+    "22552173 (claimed downgraded record) is event_type='Malfunction', patient 67M, text='REPORT RECEIVED FROM A PATIENT¿S WIFE REGARDING HER HUSBAND¿S ATRIUM EXPRESS MINI CHEST DRAIN DURING USE... HOME POST-CARDIOTHORACIC SURGERY' — completely unrelated device, patient, and event date (20250708 vs 20191023).",
+    "Full-corpus DuckDB proof (27,115,485 rows in data/parquet/device_event/): max(length(report_number)) == 22, rows with length(report_number) >= 23 == 0, rows with length(report_number) == 22 == 3,892,877. Among 10-4-X FEI-year-seq report_numbers: length=21 has 6,337,408 rows / 6,337,312 distinct (only 96 extra rows); length=22 has 3,892,861 rows / 3,090,547 distinct (802,314 colliding extra rows, with massive spikes at chain size 10 [60,376 groups] and 11 [21,889 groups]).",
+    "Atrium Medical FEI 3011175548 in DuckDB: length=21 has 6,961 rows / 6,961 distinct report_numbers (0 collisions, 20160413..20240906); length=22 has 362 rows collapsed into 39 distinct report_numbers (323 extra rows, 20240916..20261128), with 31 of 38 multi-row prefixes spanning multiple event_types.",
+    "Non-truncated INV-RECLASS survival count (redteam-2 DuckDB 27,115,485-row audit): len<22 yields 0 death_to_malfunction_downgrade, 0 death_to_injury_downgrade, 0 patient_outcome_erasure, and 14 injury_to_malfunction_downgrade (11 of which are mdr_report_key string-sort artifacts, leaving only 3 genuine multi-year delayed re-filings: 2124215-2008-30902, 2124215-2008-31995, 9710014-2006-00292)."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Fetched all 10 live openFDA records sharing report_number='3011175548-2025-000007' (limit=100, total_matching=10) and compared type_of_report, device brand/catalog/lot, patient demographics, date_of_event, and verbatim mdr_text — zero linkage between Death 22403322 and Malfunction 22552173.",
+    "Measured report_number length distribution across all 27,115,485 MAUDE rows in DuckDB and confirmed a hard 22-character truncation cap (0 rows >=23 chars), proving 10-digit FEI manufacturers exceeding 999,999 or 7-digit sequence numbers collapse 10 distinct MDRs onto identical 22-char prefixes (verified in Atrium starting 20240916).",
+    "Audited src/maude_verify/invariants/inv_reclass.py SQL and confirmed a secondary Wave 1 witness bug: FIRST_VALUE(e.mdr_report_key) logged the earliest row (22347120, Malfunction) instead of the row holding prev_max_sev=3 (22403322, Death).",
+    "[redteam-2] Independently ran full-corpus DuckDB audit across all 27,115,485 rows: max(length(report_number))=22, 0 rows >=23 chars; len=22 has 3,892,877 rows / 3,090,562 distinct (802,315 extra rows), of which 10-4-6 FEI-YYYY-NNNNNN accounts for 3,892,861 rows / 3,090,547 distinct (802,314 colliding extra rows) vs only 96 extra rows across 6,337,408 len=21 rows. 100% of len=22 Death downgrade chains contain >=2 Initial submission records (n_init distribution: 2:1, 4:1, 6:4, 7:4, 8:8, 9:7, 10:17).",
+    "[redteam-2] Non-truncated (len(report_number) < 22) INV-RECLASS survival count across all 27,115,485 rows: death_to_malfunction_downgrade=0 (vs 33 distinct / 92 rows at len=22), death_to_injury_downgrade=0 (vs 33 distinct / 98 rows at len=22), patient_outcome_erasure=0 (independent scan, vs 34 distinct / 172 rows at len=22), injury_to_malfunction_downgrade=14 (vs 6,364 distinct / 22,155 rows at len=22). Moreover, 11 of the 14 len<22 injury_to_malfunction hits (Medtronic 258xxxxx vs 478xxx..929xxx, same date_received) are lexicographic string-sort bugs in inv_reclass.py ('25812656' < '689066' — live API confirms 25812656 was added 20260721 vs 689066 added 20060320!), leaving only 3 genuine delayed re-filings (2124215-2008-30902, 2124215-2008-31995, 9710014-2006-00292; live-verified 2124215-2008-30902 and 9710014-2006-00292).",
+    "[redteam-2] Verified cached dk18_reclass.json (10/10 results, all Initial submission, unrelated OASIS/FLIXENE/C-QUR/MW5171293/EXPRESS) and DuckDB Atrium 3011175548 (len=21: 6,961/6,961, 20160413..20240906; len=22: 362/39, 20240916..20261128). Verdict KILLED_ARTIFACT upheld."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [],
+  "regression_test_needed": "In src/maude_verify/invariants/inv_reclass.py: (1) exclude len(report_number) == 22 truncated prefixes matching ^[0-9]{10}-[0-9]{4}-[0-9]{6}$ from follow-up chain joins (isolating them into a separate report_number_truncation_collision diagnostic rule, eliminating 100% of false Death downgrades and 6,364/6,378 injury downgrades); (2) fix the FIRST_VALUE(mdr_report_key) / FIRST_VALUE(date_received) SQL bug (lines 216-223) to anchor on the actual prior-max-severity MDR key holding prev_max_sev (e.g., ARG_MAX/MAX_BY or window subquery over preceding rows); (3) order ties by TRY_CAST(e.mdr_report_key AS BIGINT) instead of string mdr_report_key (eliminating 11/14 false len<22 Medtronic downgrades such as '25812656' < '689066'); (4) wrap string_split(COALESCE(patient_outcomes_joined,''),'|') tokens in UPPER(TRIM()) (lines 181, 208) to prevent whitespace/case bypasses on code 'D'. Add unit tests covering 22-char colliding Initial submissions, non-first max-severity anchor keys, and 6-digit vs 8-digit mdr_report_key tie-breaking.",
+  "summary": "KILLED_ARTIFACT (as an INV-RECLASS downgrade; exposes major upstream FDA 22-char truncation bug): Zero death-to-malfunction downgrade occurred on 3011175548-2025-000007. All 10 live records are unrelated 'Initial submission' events across OASIS drains, FLIXENE grafts, C-QUR hernia meshes, unknown mesh MW5171293 (Death 22403322), and EXPRESS mini chest drain (Malfunction 22552173). They collide because openFDA/MAUDE hard-truncates report_number at 22 characters across all 27.1M rows (0 rows >=23 chars; 802,314 colliding extra rows; Atrium 3011175548 has 0 collisions at len=21 across 6,961 rows vs 362 rows collapsed into 39 prefixes at len=22 starting 2024-09-16). Wave 1 also mislabeled first_mdr_key 22347120 (Malfunction) as the prior Death due to FIRST_VALUE SQL bug."
+}

@@ -1,0 +1,160 @@
+{
+  "docket_id": "DK-32",
+  "invariant_id": "INV-XREF-LIT",
+  "sub_rule": "literature_signal_contamination",
+  "proof_backing": "HEURISTIC_SCREEN",
+  "mdr_report_keys": [
+    "25025313",
+    "25026796",
+    "25027187",
+    "25027578",
+    "25031472",
+    "25040631",
+    "25041963",
+    "25041971",
+    "25041974",
+    "25042001"
+  ],
+  "report_numbers": [
+    "2016493-2026-24659",
+    "2016493-2026-25172",
+    "2016493-2026-24630",
+    "2016493-2026-24922",
+    "2016493-2026-25031",
+    "2016493-2026-24517",
+    "2016493-2026-25035",
+    "2016493-2026-25027",
+    "2016493-2026-24684",
+    "2016493-2026-25166"
+  ],
+  "verdict": "LITERATURE_CONTAMINATION",
+  "confidence": "high",
+  "investigator_worker": "lit-auditor",
+  "red_team_worker": "redteam-2",
+  "verifier_worker": "verifier-2",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-24T01:47:55Z",
+  "live_api_urls": [
+    "https://api.fda.gov/device/classification.json?search=product_code:%22FRN%22&limit=5",
+    "https://api.fda.gov/device/event.json?search=device.device_report_product_code:%22FRN%22&count=event_type.exact",
+    "https://api.fda.gov/device/event.json?search=report_number:%222016493-2026-24659%22&limit=10",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:%2225025313%22+OR+mdr_report_key:%2225026796%22+OR+mdr_report_key:%2225027187%22&limit=10",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:%2215483870%22&limit=1",
+    "https://api.fda.gov/device/510k.json?search=k_number:%22K133532%22&limit=5",
+    "https://api.fda.gov/device/recall.json?search=k_numbers:%22K133532%22&limit=25"
+  ],
+  "verbatim_evidence": [
+    "Live openFDA device/classification FRN: \"Pump, Infusion\", device_class=\"2\", regulation_number=\"880.5725\". Live FRN event_type counts (n=1,846,675): Malfunction=1,817,982 (98.45%), Injury=24,412, Death=1,770, Other=1,514, blank=994, No answer provided=3.",
+    "Live openFDA MDRs 25025313 (2016493-2026-24517), 25026796 (2016493-2026-24620), 25027187 (2016493-2026-24630), and 25027578 (2016493-2026-24659) — all CAREFUSION SD ALARIS SYSTEM FRN Malfunction, received 20260429, event_date 20260417, patient_problems=[\"No Clinical Signs, Symptoms or Conditions\"], identical verbatim mdr_text: \"IT WAS REPORTED THAT A FAILURE WAS OBSERVED DURING A PLANNED PREVENTIVE MAINTENANCE OR RECALL REMEDIATION SERVICE EVENT. THERE WAS NO REPORTED PATIENT INVOLVEMENT.\"",
+    "Live openFDA 2022 clone MDR 15483870 (live report_number 2016493-2022-198522; note Wave 1 docket snapshot had 2016493-2022-200549, received 20220926, event_date 20220916, event_type=\"Malfunction\", summary_report_flag=\"N\", pma_pmn_number=\"K133532\"): IDENTICAL verbatim description \"IT WAS REPORTED THAT A FAILURE WAS OBSERVED DURING A PLANNED PREVENTIVE MAINTENANCE OR RECALL REMEDIATION SERVICE EVENT. THERE WAS NO REPORTED PATIENT INVOLVEMENT.\" and manufacturer narrative citing \"PER 803.52(F)(11)(III) THE INFORMATION PROVIDED WAS OBTAINED FROM SERVICING ACTIVITIES PERFORMED ON THE DEVICE.\"",
+    "Live openFDA device/recall k_numbers=\"K133532\": 35 recalls total (incl. Z-1359-2020 software recall, Z-1309-2021 keypad/fluid ingress, Z-0184-2024..0186-2024 labeling), driving CareFusion SD's massive recall-remediation servicing MDR wave.",
+    "DuckDB corpus quantification (CAREFUSION SD, FRN): surged from 19-77 reports/yr (2015-2019) to 73,897 (2020), 182,507 (2021), 862,992 (2022 — 29.3% of ALL 2,945,385 MAUDE reports in 2022; 862,787/862,992 = 99.98% Malfunctions!), 149,967 (2023), 35,108 (2024), 31,510 (2025), 10,335 (2026). Total 1,346,508 MDRs (1,345,220 Malfunction, 1,110 Injury, 178 Death). Across all years, 427,504 rows (Wave 1: 427,505) sit in 11,338 high-entropy exact-narrative clone clusters >=5 rows (427,499 Malfunction, 5 Injury, 0 Death; peaking at 237,970 in 2022 and 118,432 in 2023).",
+    "CONTAMINATION PROOF 1 (PMID 39850626 / PMC11755539, Digital Health 2025): verbatim Abstract/Results state \"The 2018 Voluntary Malfunction Summary Reporting (VMSR) program correlated with an increase in manufacturers' event reporting, peaking at 3,135,501 events in 2022\" (from 2,945,026 submissions) and Discussion states \"The steeper upward trend observed between 2016 and 2022 can be attributed to the legislations implemented in 2015 and 2018\" (while Limitations hedges that it is 'challenging to definitively attribute differences solely to regulatory updates'). Full text never mentions CareFusion, Alaris, BD, FRN, or 803.52(f)(11)(iii). Yet DuckDB proves 100.0% (862,992/862,992) of CareFusion SD's 2022 FRN submissions have summary_report_flag=\"N\" and noe_summarized=1 (29.3% of all 2,945,385 2022 submissions — 4.46x larger than Table 3's 193,592 summary-report events; DuckDB reproduces Table 3 to within 1 report: 3,238 summary reports / 193,594 events in 2022). Lag impact (redteam-2 corrected from lit-auditor's unverified '62.57->68.53'): CareFusion SD FRN 2005-2022 Malfunction lag averages 114.39 days (median 4.0d; 2022 mean 119.32d); matching PMC11755539's Methods filter (type_of_report='Initial submission', n=5,694,035, non-negative lag), excluding CareFusion SD FRN lowers mean manufacturer Malfunction lag from 91.89 to 86.91 days (-4.98 days; paper reports 89d); across all is_initial=TRUE records (n=8,852,531), it lowers mean lag from 69.08 to 63.20 days (-5.88 days).",
+    "CONTAMINATION PROOF 2 (PMID 39516116, Clinical Therapeutics 2025): verbatim claims across 2005-2022 MAUDE data that \"Manufacturers predominantly focused on infusion pumps (10.1%) and Implant, Endosseous, Root-Form (IER) devices (7.6%)\". DuckDB reproduces this EXACT ranking and percentage: FRN = 1,484,120 / 14,667,129 manufacturer reports (10.12%, #1) and DZE = 1,129,898 (7.70%, #2). However, 1,119,588 of 1,484,120 (75.4%!) of manufacturer FRN reports come solely from CAREFUSION SD's 2020-2022 surge; excluding CAREFUSION SD drops FRN 3.76x from #1 (10.12%) to #8 (364,532 / 13,547,541 = 2.69%).",
+    "CONTAMINATION PROOF 3 (GlobalCE 2023, DOI:10.31354/globalce.v6i1.157, Zisimopoulos & Pallikarakis): verbatim Abstract verified live states \"An overall of about 15 million reports have been submitted to MAUDE during the 30 years period examined with more than 2.5 million of them during the first 10 months of the year 2022.\" (Methods: 'from 1991 up to 11/2022'; DuckDB 1991-01-01..2022-11-04 = 15,437,783). In 2022-01-01..2022-10-31 ('first 10 months'): 2,569,802 total, of which 834,709 (32.5%) are CAREFUSION SD FRN. In 2022-01-01..2022-11-04: 2,604,968 total, of which 839,246 (32.2%) are CAREFUSION SD FRN."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Tested whether CareFusion SD's 862,992 reports in 2022 were actually VMSR summary reports (supporting PMID 39850626's hypothesis) — FALSIFIED: 862,992/862,992 have summary_report_flag='N' and noe_summarized=1; they are individual non-summary malfunction filings under 21 CFR 803.52(f)(11)(iii) servicing disclosures.",
+    "Tested whether CareFusion SD's 2022 surge involved patient deaths/injuries — FALSIFIED: 862,787/862,992 (99.98%) are Malfunction events; across all 427,504 cloned cluster rows (>=5 rows), 427,499 are Malfunction, 5 Injury, and 0 Death.",
+    "Tested whether an independent 2026 study noticed the same boilerplate flood — CORROBORATED: Alawad (Nov 2026, LJHQPSR 1(1), Saudi FRN MAUDE 2020-2026) independently reported 91.9% BD/CareFusion Alaris, 50.5% peaking in 2022, only 1,345 distinct narratives across 7,781 reports, and 89.7% planned service/recall remediation.",
+    "Checked whether PMID 40105162 (AI infusion pump surveillance) or arXiv:2406.05307v1 (DeviceBERT) were directly contaminated — EXCLUDED from contamination_hits because PMID 40105162 trained on Bosnia/Herzegovina ISO 17020 inspections (n=988) and DeviceBERT annotates openFDA recalls rather than raw MAUDE event counts.",
+    "[redteam-2] Independently audited ALL 3 contamination hits against live papers (PubMed E-utilities, PMC11755539 full text, GlobalCE landing page) and 27.1M DuckDB rows: (1) PMC11755539 — tightened wording (paper says 'correlated with' / 'can be attributed to' and hedges in Limitations, not 'primarily'), reproduced Table 3 to 1 report (3,238/193,594 vs paper 3,239/193,592), and REPLACED lit-auditor's unverified '62.57->68.53 (+5.95d)' lag claim with exact DuckDB-reproduced figures (86.91->91.89, +4.98d on exact 'Initial submission'; 63.20->69.08, +5.88d on all is_initial=TRUE). (2) PMID:39516116 — verified EVERY number exactly (14,667,129 Manufacturer report; FRN 1,484,120 = 10.12% #1; DZE 1,129,898 = 7.70% #2; CareFusion SD FRN 1,119,588 = 75.4%; excl. CareFusion SD FRN = 364,532/13,547,541 = 2.69% #8, 3.76x drop). (3) GlobalCE 2023 — verified verbatim abstract and checked both Jan-Oct (834,709/2,569,802 = 32.5%) and Jan-Nov 4 (839,246/2,604,968 = 32.2%).",
+    "[redteam-2] Verified consistency with inv-4 (DK-27/DK-29): the contaminating CareFusion SD FRN wave consists of distinct serviced pump units under 21 CFR 803.52(f)(11)(iii) (NOT gateway-replayed duplicates of one event), but its 862,992 non-summary filings (99.98% Malfunction, no patient involvement) genuinely distort macro MAUDE volume/ranking/lag studies. Verdict LITERATURE_CONTAMINATION upheld (3 hits)."
+  ],
+  "contamination_hits": [
+    {
+      "citing_source": {
+        "source_type": "pubmed",
+        "identifier": "PMID:39850626 (PMC11755539)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/39850626/",
+        "title": "Evaluation of reporting trends in the MAUDE Database: 1991 to 2022.",
+        "relevance": "Open-access Digital Health 2025 MAUDE trends paper (1991-2022, PMC11755539) analyzing 2,945,026 submissions / 3,135,501 events in 2022 and manufacturer reporting lag."
+      },
+      "contaminated_claim": "States VMSR 'correlated with an increase in manufacturers' event reporting, peaking at 3,135,501 events in 2022' (from 2,945,026 submissions) and Discussion states 'the steeper upward trend observed between 2016 and 2022 can be attributed to the legislations implemented in 2015 and 2018' (noting Limitations hedge against sole attribution), without mentioning CareFusion/BD/Alaris or non-summary 803.52(f)(11)(iii) service boilerplate — whereas 100% (862,992/862,992) of CareFusion SD's 2022 FRN flood had summary_report_flag='N' (29.3% of all 2,945,385 2022 submissions, 4.46x larger than Table 3's 193,592 VMSR summary events). Its 114.39-day mean lag (median 4.0d; 2022 mean 119.32d) inflates 2005-2022 manufacturer Malfunction mean lag by +4.98d under exact 'Initial submission' (86.91->91.89d; paper reports 89d) or +5.88d across all is_initial=TRUE (63.20->69.08d).",
+      "impact_severity": "high"
+    },
+    {
+      "citing_source": {
+        "source_type": "pubmed",
+        "identifier": "PMID:39516116",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/39516116/",
+        "title": "Understanding Variation Among Medical Device Reporting Sources: A Study of the MAUDE Database.",
+        "relevance": "Clinical Therapeutics 2025 MAUDE reporting-source comparison (2005-2022) ranking top device categories by share of manufacturer reports."
+      },
+      "contaminated_claim": "Reports that 'Manufacturers predominantly focused on infusion pumps (10.1%) and Implant, Endosseous, Root-Form (IER) devices (7.6%)' (exact DuckDB match: FRN 1,484,120 / 14,667,129 = 10.12%, #1). Because 75.4% (1,119,588) of all 2005-2022 manufacturer FRN reports stem solely from CareFusion SD's 2020-2022 preventive-maintenance/recall-remediation batch flood, excluding CareFusion SD drops FRN 3.76x from #1 (10.12%) to #8 (2.69%).",
+      "impact_severity": "high"
+    },
+    {
+      "citing_source": {
+        "source_type": "journal_web",
+        "identifier": "DOI:10.31354/globalce.v6i1.157",
+        "url": "https://globalce.org/index.php/GlobalCE/article/view/157",
+        "title": "An Analysis of Adverse Event Reports in FDA's MAUDE Database",
+        "relevance": "Global Clinical Engineering Journal (2023) 30-year MAUDE overview (1991 through 2022-11-04) highlighting the 2022 volume explosion."
+      },
+      "contaminated_claim": "Reports 'more than 2.5 million' MAUDE reports 'during the first 10 months of the year 2022' (DuckDB 2022-01-01..2022-10-31: 2,569,802, 32.5% = 834,709 CareFusion SD FRN; Methods cutoff 2022-11-04: 2,604,968, 32.2% = 839,246 CareFusion SD FRN) as evidence that reporting 'is growing at an increasing rate', without disclosing that nearly one-third of 2022 reports came from one firm's non-patient-involved FRN servicing/recall-remediation boilerplate wave.",
+      "impact_severity": "medium"
+    }
+  ],
+  "literature_sources": [
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:39850626 (PMC11755539)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39850626/",
+      "title": "Evaluation of reporting trends in the MAUDE Database: 1991 to 2022.",
+      "relevance": "CONTAMINATED: Digital Health 2025 (PMC11755539) attributing 2022 MAUDE peak to 2018 VMSR program instead of CareFusion SD's non-summary FRN servicing flood."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:39516116",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39516116/",
+      "title": "Understanding Variation Among Medical Device Reporting Sources: A Study of the MAUDE Database.",
+      "relevance": "CONTAMINATED: Clinical Therapeutics 2025 ranking infusion pumps #1 at 10.1% of 2005-2022 manufacturer reports without filtering CareFusion SD's 75.4% share."
+    },
+    {
+      "source_type": "journal_web",
+      "identifier": "DOI:10.31354/globalce.v6i1.157",
+      "url": "https://globalce.org/index.php/GlobalCE/article/view/157",
+      "title": "An Analysis of Adverse Event Reports in FDA's MAUDE Database",
+      "relevance": "CONTAMINATED: GlobalCE 2023 macro MAUDE overview citing >2.5M reports in Jan-early Nov 2022 (32.2% CareFusion SD FRN)."
+    },
+    {
+      "source_type": "journal_web",
+      "identifier": "LJHQPSR:2026-1-1-750",
+      "url": "https://lumora.sa/journals/LJHQPSR/en/article/view/750",
+      "title": "Systems-based analysis of infusion pump adverse event reports from Saudi Arabia in the US FDA MAUDE database, 2020–2026: SEIPS 2.0 coding with a lexicon classifier and comparison with a US-reported sample",
+      "relevance": "NOT contaminated — corroborating 2026 study (Alawad) explicitly documenting BD/CareFusion Alaris 2022 spike (50.5%), 1,345 distinct narratives across 7,781 FRN reports, and 89.7% planned service/recall remediation."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:41100654 (PMC12624750)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41100654/",
+      "title": "Global trends in post-market surveillance of high-risk medical devices: An empirical analysis based on regulatory data.",
+      "relevance": "IJMR 2025 (PMC12624750) citing infusion pumps among highest-incident devices in 2024 EUDAMED/BfArM/MAUDE data (context; 2024 CareFusion SD FRN was 35,108, lower than 2022)."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:40105162",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40105162/",
+      "title": "Advancement of post-market surveillance of medical devices leveraging artificial intelligence: Infusion pumps case study.",
+      "relevance": "2025 AI infusion-pump surveillance study motivated by MAUDE, trained on ISO 17020 Bosnia/Herzegovina inspection data (not directly contaminated)."
+    },
+    {
+      "source_type": "arxiv",
+      "identifier": "arXiv:2406.05307v1",
+      "url": "https://arxiv.org/abs/2406.05307v1",
+      "title": "DeviceBERT: Applied Transfer Learning With Targeted Annotations and Vocabulary Enrichment to Identify Medical Device and Component Terminology in FDA Recall Summaries",
+      "relevance": "DeviceBERT (2024) NLP benchmark using openFDA device recalls (not raw MAUDE event narratives; checked for ML-benchmark contamination and excluded)."
+    },
+    {
+      "source_type": "arxiv",
+      "identifier": "arXiv:2610.09057v1",
+      "url": "https://arxiv.org/abs/2610.09057v1",
+      "title": "Epistemic Uncertainty-Aware Defect Detection for Quality Control in Medical Device Manufacturing",
+      "relevance": "2026 ML defect-detection paper combining manufacturing and device-report data; illustrates risk of uncleaned boilerplate MDR corpora in downstream ML."
+    }
+  ],
+  "regression_test_needed": null,
+  "summary": "LITERATURE_CONTAMINATION (high confidence, 3 verified downstream publications; redteam-2 audited & tightened). CareFusion SD's BD Alaris FRN 21 CFR 803.52(f)(11)(iii) servicing/recall-remediation flood (distinct serviced units per DK-27/DK-29, NOT HTTP replays; 1,346,508 MDRs total, 99.90% Malfunction, 427,504 rows in 11,338 exact-narrative clone clusters >=5 rows, 0 deaths / 5 injuries) was filed as non-summary individual reports (summary_report_flag='N' on 862,992/862,992 in 2022 = 29.3% of all 2022 MAUDE submissions). It distorted: (1) PMID 39850626/PMC11755539 (Digital Health 2025), which linked the 2022 peak to 2018 VMSR without disclosing CareFusion SD's 862,992 non-summary FRN filings (4.46x Table 3's 193,592 VMSR events) or +4.98d Initial-submission Malfunction lag inflation (86.91->91.89d; paper reports 89d); (2) PMID 39516116 (Clin Ther 2025), whose #1 manufacturer device ranking ('infusion pumps 10.1%', exact DuckDB match 10.12%) drops 3.76x to #8 (2.69%) without CareFusion SD (75.4% share); and (3) GlobalCE 2023 (DOI:10.31354/globalce.v6i1.157), where CareFusion SD FRN accounts for 32.5% of Jan-Oct 2022 (834,709/2,569,802) and 32.2% through Nov 4 (839,246/2,604,968)."
+}

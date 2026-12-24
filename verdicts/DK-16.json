@@ -1,0 +1,92 @@
+{
+  "docket_id": "DK-16",
+  "invariant_id": "INV-LINK-510K",
+  "sub_rule": "recalled_predicate_lineage",
+  "proof_backing": "GRAPH_REACHABILITY",
+  "mdr_report_keys": [
+    "16524764",
+    "16482259",
+    "16432743",
+    "16375553",
+    "15938660",
+    "15929196",
+    "15876793",
+    "15658673"
+  ],
+  "report_numbers": [],
+  "verdict": "KILLED_ARTIFACT",
+  "confidence": "high",
+  "investigator_worker": "inv-2",
+  "red_team_worker": "redteam-1",
+  "verifier_worker": "verifier-1",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-24T01:44:29Z",
+  "live_api_urls": [
+    "https://api.fda.gov/device/510k.json?search=k_number:\"K192659\"&limit=5",
+    "https://api.fda.gov/device/510k.json?search=k_number:\"K122953\"&limit=5",
+    "https://api.fda.gov/device/510k.json?search=k_number:\"K211575\"&limit=5",
+    "https://api.fda.gov/device/recall.json?search=k_numbers:\"K192659\"&limit=50",
+    "https://api.fda.gov/device/recall.json?search=k_numbers:\"K122953\"&limit=50",
+    "https://api.fda.gov/device/recall.json?search=recalling_firm:\"Insulet\"&limit=50",
+    "https://api.fda.gov/device/enforcement.json?search=recall_number:\"Z-0393-2016\"&limit=10",
+    "https://api.fda.gov/device/enforcement.json?search=event_id:(\"87305\" \"84982\" \"85552\" \"53012\" \"66483\" \"99034\" \"90987\" \"82003\")&limit=25",
+    "https://api.fda.gov/device/event.json?search=pma_pmn_number:\"K192659\"&count=event_type.exact",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"16524764\"&limit=5"
+  ],
+  "verbatim_evidence": [
+    "Live 510(k) lineage: K122953 (cleared 2012-12-07, 'OMNIPOD INSULIN MANAGMENT SYSTEM'), K192659 (cleared 2019-10-21, 'Omnipod Insulin Management System, Omnipod DASH Insulin Management System'), K211575 (cleared 2021-08-13, 'Omnipod® Insulin Management System, Omnipod DASH® Insulin Management System') — all Insulet Corporation, product_code='LZG'.",
+    "Live event_type counts for K192659: Malfunction=55093, Injury=5399, Death=40 (total=60532 vs 60531 in parquet). Note: sample Death MDR 16524764 states 'NO ALLEGATION OF DEVICE DEFICIENCY' and all 40 Death MDRs are Consumer-reported (25 'Consumer' + 15 'CONSUMER').",
+    "Live recalls directly linked to K192659 (all Class II, Terminated): Z-1553-2020 (event_id=84982, 2020-02-13..2021-09-14, inaccurate bolus calc >10min BG), Z-2164-2020/Z-2165-2020 (event_id=85552, 2020-04-02..2021-09-14, PDM slowdown/IOB), Z-1203-2021 (event_id=87305, 2021-02-01..2023-02-08, OUS user guide comma/period misprint).",
+    "Live Class I recalls for the SAME Omnipod DASH device family filed under newer 510(k) K211575 (LZG, NOT K192659): Z-0154-2023 (event_id=90987, Class I, Terminated 2022-10-17..2024-09-17, Omnipod DASH PDM battery swelling/leak/extreme heat) and Z-2604-2026/Z-2605-2026 (event_id=99034, Class I, Open/Classified, initiated 2026-05-20: 'External soft cannula damage during manufacturing that results in insulin leaking around the Pod'). Note: sibling recall Z-2603-2026 under the same event_id=99034 covers K231826 (Omnipod 5 ACE Pump, product_code='QFG', cleared 2023-10-18), not K211575.",
+    "Detector bug #1 in src/maude_verify/invariants/inv_link_510k.py lines 355-358: independent MIN(p.pred_recall_number) and MIN(p.pred_recall_date) stitched Z-0393-2016 (actually initiated 2015-11-02, event_id=72535) with 2015-07-13 (actually from Z-2484-2015/Z-2485-2015, event_id=71651).",
+    "Detector bug #2: rule matches on (applicant, product_code, decision_date > pred_recall_date) rather than parsed 510(k) predicate citations, and checks Class I recalls strictly per individual k_number (missing K211575 Class I recalls covering the exact same Omnipod DASH device family and omitting K192659's 3 Class II recalls).",
+    "Secondary openFDA data-hygiene anomaly found during live check: K122953 recall array erroneously includes two Elcam Medical Inc. stopcock/manifold recalls (res_event_number='71880', Z-2748-2015/Z-2749-2015, 'Elcam Medical Minimal Residual Volume Luer activated Swabbable stopcock')."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Tested the docket claim that K192659 'has accumulated 40 Death / 5399 Injury MDRs with no Class I recall' representing an un-recalled predicate continuation: falsified as a detector/granularity artifact — FDA issued 3 Class II recalls directly on K192659 AND 2 major Class I recall events (Z-0154-2023 battery; Ongoing Z-2603/2604/2605-2026 Pod soft cannula damage) on Omnipod DASH's subsequent 510(k) K211575.",
+    "Tested docket metadata integrity: exposed exact SQL aggregation bug in inv_link_510k.py (lines 355-358) mixing Z-0393-2016's recall number with Z-2484-2015's initiation date (2015-07-13 instead of 2015-11-02).",
+    "Checked K192659 live Death MDR narratives (16524764, 10010021, 10122722, 10367689, 10370039, 10385884): consumer-reported DKA/hypoglycemia/unknown deaths with devices not returned; no confirmed causal link to K122953's 2015 needle-deployment recall.",
+    "[redteam-1] Independently verified inv_link_510k.py lines 355-358 against recall.parquet + enforcement.parquet: K122953 holds Class I recalls Z-0393-2016/Z-0394-2016 (event_id='72535', initiated 2015-11-02) AND Z-2484-2015/Z-2485-2015 (event_id='71651', initiated 2015-07-13); independent MIN(pred_recall_number)='Z-0393-2016' ('0393'<'2484') stitched onto MIN(pred_recall_date)='20150713' (from Z-2484/2485-2015) + ANY_VALUE(pred_recall_reason). Also verified Elcam Medical stopcock recalls Z-2748/2749-2015 (event_id='71880') cross-linked onto K122953 and K192659's 3 direct Class II recalls (Z-1553-2020, Z-2164/2165-2020, Z-1203-2021). Caught a minor precision error in inv-2's text: under ongoing Class I event_id='99034' (initiated 2026-05-20), Z-2604-2026 & Z-2605-2026 belong to K211575 (Omnipod DASH, LZG), whereas Z-2603-2026 belongs to K231826 (Omnipod 5 ACE Pump, QFG, cleared 2023-10-18) — NOT K211575. KILLED_ARTIFACT stands strongly."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:38740730",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38740730/",
+      "title": "Themes, Rates, and Risk of Adverse Events of the Artificial Pancreas in the United States Using MAUDE.",
+      "relevance": "Ann Biomed Eng 2024: MAUDE 2016-Aug 2023 artificial pancreas adjusted rates — Tandem 50/100k (RR 0.0225), Insulet 300/100k (RR 0.1684), Medtronic 2,771.43/100k (RR 20.7857)."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:43150839",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43150839/",
+      "title": "An Overview of Recalls in Modern Diabetes Technology in the United States.",
+      "relevance": "Diabetes Technol Ther 2026: Overview of Class I/II FDA recalls in CGMs and insulin pumps (Jan 2017-Mar 2026)."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:36724310",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36724310/",
+      "title": "Insulin Pump-Associated Adverse Events: A Qualitative Descriptive Study of Clinical Consequences and Potential Root Causes.",
+      "relevance": "Diabetes Technol Ther 2023: Qualitative template analysis of 2,429 MAUDE AEs (H1 2020) across MiniMed 670G/630G, Omnipod, Omnipod DASH, and t:slim X2; highlights manufacturer narrative variability."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:40948456",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40948456/",
+      "title": "Analysis of Adverse Events in Medical Devices for Diabetes.",
+      "relevance": "J Diabetes Sci Technol (Epub/2027 Jan): 2019-2024 MAUDE totals — 1,339,652 insulin pump, 1,624,664 CGM, 52,601 BGM notifications (compare vs ANVISA)."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:25776138",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/25776138/",
+      "title": "Insulin pump risks and benefits: a clinical appraisal of pump safety standards, adverse event reporting, and research needs: a joint statement of the European Association for the Study of Diabetes and the American Diabetes Association Diabetes Technology Working Group.",
+      "relevance": "Diabetes Care 2015 EASD/ADA joint statement on insulin pump safety standards and MAUDE AE reporting limits."
+    }
+  ],
+  "regression_test_needed": "Fix src/maude_verify/invariants/inv_link_510k.py for Wave 3 (add unit test with multi-recall predicate fixture): (1) In Sub-rule B recalled_predicate_lineage (lines 348-368), replace independent MIN(p.pred_k), MIN(p.pred_recall_number), MIN(p.pred_recall_date), and ANY_VALUE(p.pred_recall_reason) with a single ROW_NUMBER() OVER (PARTITION BY s.k_number ORDER BY p.pred_recall_date ASC, p.pred_recall_number ASC) = 1 (or DuckDB ARG_MIN struct) so pred_k, pred_recall_number, pred_recall_date, and pred_recall_reason are strictly drawn from the same recall row; apply the same single-row fix to Sub-rule A class1_term (lines 165-178), which currently mixes MAX(term_date) with ANY_VALUE(res_num/cfres_id/reason_for_recall). (2) Require normalized recalling_firm == applicant (or token overlap) in recall_keys/pred_recalled joins to block cross-linked vendor recalls (e.g., Elcam Medical Z-2748/2749-2015 event_id=71880 attached to K122953). (3) Roll up Class I and Class II recalls across same-family sibling/successor 510(k)s (e.g., K192659 direct Class II recalls + K211575 Class I Z-0154-2023 and Z-2604/2605-2026) and distinguish heuristic (applicant, product_code, decision_date > pred_recall_date) pairing from parsed 510(k) predicate citations.",
+  "summary": "Killed as a Wave 1 detector/granularity artifact (while surfacing real openFDA vendor cross-links and an ongoing 2026 Class I Pod recall on successor K211575). Contrary to the docket claim, K192659 (Omnipod DASH) received 3 direct Class II recalls (Z-1553-2020, Z-2164/2165-2020, Z-1203-2021) and its successor K211575 (LZG, same Omnipod DASH family) received Class I recalls Z-0154-2023 (PDM battery) and ongoing Z-2604/2605-2026 (soft cannula damage; sibling Z-2603-2026 under event_id 99034 covers K231826 Omnipod 5, QFG). Additionally, inv_link_510k.py lines 355-358 stitch mismatched pred_recall_number (Z-0393-2016, actually 2015-11-02) with pred_recall_date (2015-07-13 from Z-2484/2485-2015), and K122953 carries cross-linked Elcam Medical recalls (event_id 71880)."
+}

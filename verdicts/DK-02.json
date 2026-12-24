@@ -1,0 +1,40 @@
+{
+  "docket_id": "DK-02",
+  "invariant_id": "INV-COUNT-SMT",
+  "sub_rule": "severe_event_requires_device",
+  "proof_backing": "Z3_SMT_UNSAT",
+  "mdr_report_keys": [
+    "20735452"
+  ],
+  "report_numbers": [
+    "MW5162688"
+  ],
+  "verdict": "CONFIRMED_CORRUPTION",
+  "confidence": "high",
+  "investigator_worker": "inv-1",
+  "red_team_worker": "redteam-1",
+  "verifier_worker": "verifier-1",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-24T01:45:08Z",
+  "live_api_urls": [
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"20735452\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=report_number:\"MW5162688\"&limit=20"
+  ],
+  "verbatim_evidence": [
+    "openFDA last_updated=2026-12-09; mdr_report_key=\"20735452\", report_number=\"MW5162688\", report_source_code=\"Voluntary report\", event_type=\"Death\", adverse_event_flag=\"Y\", product_problem_flag=\"N\", summary_report_flag=\"N\", noe_summarized=\"1\", date_report=\"20240914\", date_received=\"20241119\", date_added=\"20241120\", date_changed=\"20241122\".",
+    "number_devices_in_event=\"\", len(device)=0, len(mdr_text)=0, product_problems=[].",
+    "patient[0]: patient_sequence_number=\"1\", sequence_number_outcome=[\"Death\"], patient_age=\"NA\", patient_sex=\"Unknown\".",
+    "Z3 replay witnesses/INV-COUNT-SMT_severe_event_requires_device_20735452.smt2 -> ('unsat', ['obs_itemized_devices', 'cons_severe_event_requires_device'])."
+  ],
+  "smt_replayed": "unsat_verified",
+  "red_team_falsification_attempts": [
+    "Checked report_number=\"MW5162688\" live on openFDA for follow-up or linked sibling records containing device metadata: total_matching=1 (no follow-up, no device, no narrative text).",
+    "Checked DuckDB corpus-wide prevalence of severe_event_requires_device: 3,292 Death/Injury MDRs (224 Deaths, 3,068 Injuries) have both blank number_devices_in_event and empty device[], including 170 Manufacturer Deaths, 22 User Facility Deaths, 3 Distributor Deaths, and 29 Voluntary Deaths — ruling out a voluntary-only intake quirk.",
+    "Confirmed summary_report_flag='N' and noe_summarized='1', ruling out summary reporting aggregation.",
+    "[redteam-1] Tested whether 20735452 (date_added='20241120') belongs to a single-day ETL outage like DK-01: FALSIFIED — on 2024-11-20 it is the sole Death (1/66) and sole record (1/10,831 total) with device_array_len=0, and all neighboring keys 20735447..20735457 have intact device[], patient[], and mdr_text[]. Voluntary Death total: 29/4,224 lack device[], and 20735452 is the ONLY Voluntary Death (1/4,224) missing BOTH device[] and mdr_text[]. Separately uncovered corpus batch clusters of empty device[]+empty mdr_text[] on 2026-03-04 (31/31 Injury), 2026-03-06 (54/54 Injury), and 2026-05-20 (20/20 Injury, e.g., 2010-era backfill 1946861), plus 4 summary_report_flag='Y' Injury rows. Independently replayed Z3 SMT proof -> unsat."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [],
+  "regression_test_needed": "In src/maude_verify/invariants/inv_count.py (severe_event_requires_device, lines 106-110), add summary_report_flag='N' stratification (4 Injury rows are flag='Y') and annotate date_added batch backfill clusters (e.g., 2018-07..11 Injury with text vs 2026-03-04/06 and 2026-05-20 empty-device+empty-text backfills).",
+  "summary": "Confirmed orphaned Death record on live openFDA MDR 20735452 (MW5162688): event_type='Death' and patient[0].sequence_number_outcome=['Death'] with noe_summarized='1' and summary_report_flag='N', yet device[] is empty (0 entries), number_devices_in_event is blank, and mdr_text[] is completely empty (0 entries). Z3 QF_LIA proof replayed unsat. Representative of 3,292 corpus severe events (224 Deaths, 3,068 Injuries) unattributable to any device, including 170 Manufacturer Death reports."
+}

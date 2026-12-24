@@ -1,0 +1,62 @@
+{
+  "docket_id": "DK-12",
+  "invariant_id": "INV-TIME-DAG",
+  "sub_rule": "event_after_received",
+  "proof_backing": "Z3_SMT_UNSAT",
+  "mdr_report_keys": [
+    "17619014"
+  ],
+  "report_numbers": [
+    "2024168-2023-09281"
+  ],
+  "verdict": "CONFIRMED_CONTRADICTION",
+  "confidence": "high",
+  "investigator_worker": "inv-2",
+  "red_team_worker": "redteam-1",
+  "verifier_worker": "verifier-1",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-24T01:55:29Z",
+  "live_api_urls": [
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"17619014\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=report_number:\"2024168-2023-09281\"&limit=20",
+    "https://api.fda.gov/device/pma.json?search=pma_number:\"P110019\"&limit=5",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"17618961\"&limit=5",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"17619043\"&limit=5",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"17618808\"&limit=5"
+  ],
+  "verbatim_evidence": [
+    "Live event fields (MDR 17619014, RN 2024168-2023-09281): event_type='Death', pma_pmn_number='P110019', date_received='20230824', date_added='20230824', date_manufacturer_received='20230802', date_of_event='20250106', date_report='20251003', date_changed='20251022', source_type=['Other'], type_of_report=['Initial submission', 'Followup', 'Followup'].",
+    "Live device[0] & patient[0]: brand_name='XIENCE PRIME EVEROLIMUS ELUTING CORONARY STENT SYSTEM', product_code='NIQ', model_number='UNK RX PRIME', manufacturer_d_name='ABBOTT VASCULAR', patient_age='67 YR', patient_sex='Male', sequence_number_outcome=['Death'].",
+    "mdr_text[0] (2024 followup): 'SUBSEQUENT TO THE PREVIOUSLY FILED REPORTS, ADDITIONAL INFORMATION WAS RECEIVED ON 8/20/2024 AFTER MORE DATA WAS COLLECTED FOR THE POST-MARKET CLINICAL FOLLOW-UP (PMCF) EVALUATION REPORT XIENCE FAMILY OF STENTS. PROCEDURES WERE PERFORMED FROM (B)(6)2007 TO (B)(6)2023.'",
+    "mdr_text[1] (2024 followup corrections): 'CORRECTIONS: B2 - DATE OF DEATH UPDATED FROM (B)(6) 2022 TO ESTIMATED (B)(6) 2023. B3 - DATE OF EVENT UPDATED FROM 12/24/2022 TO ESTIMATED 10/4/2023. ... D6A - IMPLANT DATE: UPDATED FROM (B)(6) 2022 TO ESTIMATED (B)(6) 2023. ... ARTICLE TITLE: PMCF RPT2122673 REV D TO RPT2122673 REV E RELEASED ON 8/20/2024.'",
+    "mdr_text[4] & mdr_text[5] (2025 followup): 'SUBSEQUENT TO THE PREVIOUSLY FILED REPORTS, ADDITIONAL INFORMATION WAS RECEIVED ON 9/08/2025 WHEN MORE DATA WAS COLLECTED FOR THE POST-MARKET CLINICAL FOLLOW-UP EVALUATION REPORT XIENCE FAMILY OF STENTS. PROCEDURES WERE PERFORMED FROM (B)(6) 2025.' and 'CORRECTIONS: B2 ¿ DATE OF DEATH: UPDATED FROM (B)(6) 2025. B3 - DATE OF EVENT UPDATED FROM 1 (B)(6) 2025. ... D6A - IMPLANT DATE UPDATED FROM (B)(6) 2025.'",
+    "SMT replay (witnesses/INV-TIME-DAG_event_after_received_17619014.smt2): ('unsat', ['bound_received', 'order_event_le_received', 'bound_event']).",
+    "Red-team DuckDB + live openFDA sibling proof: 12 sequential Abbott 2024168-% Death/Injury MDRs (6 Death, 6 Injury) updated on date_report='20251003' show date_of_event > date_received and implant_date_year='2025' — 10 overwritten to date_of_event='20250106' (2024168-2023-09279..09287 [excl. 09285], drec='20230824'; plus 2024168-2024-10724..10725, drec='20240912') and 2 overwritten to '20250328' (2024168-2023-09275..09276, drec='20230824'). Live sibling 17618808 (2024168-2023-09275) mdr_text[351621321] states verbatim: \"DATE OF EVENT AND DEATH WERE UPDATED TO 04/01/2024 AS THAT IS END DATE OF THE STUDY PERIOD FOR THE DATA COLLECTED.\" and mdr_text[381776610] states: \"A2 ¿ AGE AT TIME OF EVENT: UPDATED FROM 47 TO 69. B2 ¿ DATE OF DEATH: UPDATED FROM (B)(6) 2024 TO (B)(6) 2025. B3 - DATE OF EVENT UPDATED FROM 4/1/2024 TO 3/28/2025.\""
+  ],
+  "smt_replayed": "unsat_verified",
+  "red_team_falsification_attempts": [
+    "Tested whether date_of_event='20250106' was a simple MM/DD or year typo for 2023: falsified — mdr_text[4]/[5] explicitly confirm a 2025-09-08 PMCF update that overwrote B2 (Date of Death), B3 (Date of Event), C4, and D6a (Implant Date) to 2025 values.",
+    "Tested whether openFDA returned separate records for the 2023 initial and 2025 follow-up: falsified — report_number='2024168-2023-09281' returns total_matching=1, flattening the initial 2023-08-24 date_received/date_added together with the 2025 follow-up's overwritten date_of_event='20250106' and date_report='20251003'.",
+    "Note on causality: Abbott's reuse of a 2023 PMCF report_number to overwrite B2/B3/D6a from 2022 -> 2023 -> 2025 (procedures 'FROM (B)(6) 2025') breaks causal ordering against initial receipt (2023-08-24) and strongly risks conflating distinct PMCF cohort patients under a single MDR identity.",
+    "[redteam-1] Resolved single-patient follow-up vs multi-patient/batch PMCF overwrite: CONFIRMED systematic 12-record Abbott Vascular PMCF batch overwrite on date_report='20251003' (6 Death, 6 Injury across 2024168-2023-09275..09287 and 2024168-2024-10724..10725). Live-checked 3 siblings: 17618961 (09280, XIENCE SIERRA, 70M, overwritten to 20250106/2025), 17619043 (09283, XIENCE ALPINE, 69M, overwritten to 20250106/2025), and 17618808 (09275, XIENCE, overwritten 3/23/2023 -> 4/1/2024 -> 3/28/2025 while jumping patient age 47 -> 69 — 22 years in a 2-year-old report!). This proves Abbott's PMCF Rev E/F pipeline systematically overwrote prior MDR identities with newer PMCF study-period end-dates and cohort demographics, breaking causal ordering and patient identity integrity. Independently replayed Z3 SMT proof -> unsat."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:22195199",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/22195199/",
+      "title": "Application of a temporal reasoning framework tool in analysis of medical device adverse events.",
+      "relevance": "AMIA 2011: CNTRO temporal reasoning applied to 15 MAUDE DES late-stent-thrombosis narratives (relevant to DK-12 event_after_received temporal checks!)."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:43217175 (PMC13886456)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43217175/",
+      "title": "Data quality of device identification in FDA MAUDE reports for cardiovascular devices.",
+      "relevance": "Digital Health 2026 (PMC13886456): Includes NIQ in coronary group GUDID matching audit; notes Medtronic appears under 34 name variants."
+    }
+  ],
+  "regression_test_needed": "In src/maude_verify/invariants/inv_time.py (event_after_received, lines 152-159), add batch-overwrite clustering by (report_number FEI prefix, date_report, date_of_event) to flag multi-MDR PMCF/literature follow-up waves (like Abbott's 12-record 2025-10-03 XIENCE overwrite) rather than treating each record as an isolated typo.",
+  "summary": "Z3 QF_LIA proof replays UNSAT (501-day inversion) on Death MDR 17619014 (2024168-2023-09281), proven NOT to be an isolated single-patient typo but a 12-record Abbott Vascular PMCF batch overwrite on date_report='20251003' (6 Death, 6 Injury across 2024168-2023-09275..09287 and 2024168-2024-10724..10725). Ten records were overwritten to date_of_event='20250106'/implant='2025' and two to '20250328'/'2025' against 2023-08-24 / 2024-09-12 initial receipts; live sibling 17618808 explicitly admits substituting the PMCF study-period end-date and jumps patient age from 47 to 69 — breaking both causal order and patient identity."
+}

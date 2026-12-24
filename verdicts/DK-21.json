@@ -1,0 +1,43 @@
+{
+  "docket_id": "DK-21",
+  "invariant_id": "INV-SCHEMA",
+  "sub_rule": "death_as_malfunction",
+  "proof_backing": "EXACT_ARITHMETIC",
+  "mdr_report_keys": [
+    "50601445"
+  ],
+  "report_numbers": [
+    "2124215-2026-45995"
+  ],
+  "verdict": "CONFIRMED_CORRUPTION",
+  "confidence": "high",
+  "investigator_worker": "inv-3",
+  "red_team_worker": "redteam-2",
+  "verifier_worker": "verifier-2",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-24T01:45:37Z",
+  "live_api_urls": [
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"50601445\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=report_number:\"2124215-2026-45995\"&limit=20"
+  ],
+  "verbatim_evidence": [
+    "Live openFDA JSON for mdr_report_key='50601445' (report_number='2124215-2026-45995', single record in chain): event_type='Malfunction', adverse_event_flag='Y', product_problem_flag='Y', type_of_report=['Initial submission', 'Followup', 'Followup'], date_of_event='20260811', date_received='20260904', date_added='20260904', date_report='20261028', date_changed='20261103', pma_pmn_number='P010012', brand_name='ACUITY? X4 Spiral S', manufacturer_d_name='BOSTON SCIENTIFIC CORPORATION', product_code='LWP'.",
+    "patient[0].sequence_number_outcome=['Life Threatening', ' D', ' R'] (note leading space in ' D' and ' R', which can defeat exact-string filters for 'D'/'Death').",
+    "Verbatim narrative (mdr_text_key=16109642038, Description of Event or Problem): \"Additional information indicated that lead placement was unsuccessful due to challenging patient anatomy. A pericardial effusion occurred secondary to multiple coronary sinus lead placement attempts. A pericardial drain was placed, and the procedure was completed.\\\\Additional information was received indicating the patient passed away while still in the hospital, five days after the therapy upgrade procedure was attempted. The attempted left ventricular (LV) leads were returned and are undergoing laboratory analysis.\"",
+    "Verbatim supplemental narrative (mdr_text_key=16618162168, Additional Manufacturer Narrative): \"This supplemental report is being filed to correct the H1: Type of Reportable Event.\" — despite filing a supplemental report specifically to correct H1, event_type remains 'Malfunction' in live openFDA as of date_changed='20261103'.",
+    "DuckDB prevalence context (redteam-2 corrected from inv-3's stale 2,745/33 which omitted 149 single-letter 'D'-only rows incl. 50601445 itself): 2,894 death_as_malfunction rows corpus-wide (matches data/prevalence_summary.json exactly: 2,744 has_death_outcome-only + 149 'D'-only + 1 both); 37 under Boston Scientific FEI 2124215 (33 has_death_outcome=True + 4 'D'-only).",
+    "[redteam-2] Whitespace ' D' & Parquet has_death_outcome audit across 27,115,485 rows: live openFDA emits leading-space ' D', which harvest.py:_s() strips on ingest (0 untrimmed ' D' / 'D ' tokens in Parquet; 11,100 exact 'D' tokens). HOWEVER, Parquet has_death_outcome is stale/False on 11,033 'D'-token rows (9,518 Death, 1,361 Injury, 149 Malfunction incl. 50601445 & 50616652, 4 Other, 1 blank), and inv_schema.py line 176 checks string_split(...,'|') for 'D' without UPPER(TRIM())."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Checked report_number='2124215-2026-45995' chain on live openFDA (total_matching=1): no separate Death version exists under the same report_number.",
+    "Read all 5 verbatim mdr_text blocks to test whether ' D' was an accidental outcome typo: ruled out — the narrative unambiguously confirms the patient 'passed away while still in the hospital, five days after the therapy upgrade procedure was attempted' following pericardial effusion during attempted LV lead placement.",
+    "Checked whether supplemental filing corrected H1: mdr_text 16618162168 states it was filed 'to correct the H1: Type of Reportable Event', yet live event_type remains 'Malfunction' even after date_changed='20261103'.",
+    "[redteam-2] Independently verified cached dk21_event.json (50601445, Malfunction, ae='Y', outcomes=['Life Threatening', ' D', ' R']) and DuckDB prevalence. Caught & corrected inv-3's undercount (2,745->2,894 corpus-wide; FEI 2124215 33->37) caused by filtering has_death_outcome without checking token 'D'.",
+    "[redteam-2] Audited DuckDB string_split for ' D' vs 'D' across all 27.1M rows: 0 untrimmed ' D' tokens exist in current Parquet because harvest.py:_s() strips tokens, so trimmed vs untrimmed SQL both yield 2,894, but Parquet has_death_outcome misses 11,033 'D' rows (incl. 149 Malfunctions spanning 20010619..20260904). Verdict CONFIRMED_CORRUPTION upheld."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [],
+  "regression_test_needed": "In src/maude_verify/invariants/inv_schema.py (line 176) and inv_reclass.py (lines 181, 208), normalize string_split tokens with list_transform(..., lambda x: UPPER(TRIM(x))) before matching 'D'/'DEATH' so untrimmed openFDA ' D' values can never slip through if raw data bypasses harvest.py:_s(); recompute/backfill Parquet has_death_outcome for the 11,033 'D'-coded rows currently stored as False (incl. 149 Malfunctions like 50601445).",
+  "summary": "CONFIRMED_CORRUPTION: True silent death-as-malfunction misfiling on Boston Scientific ACUITY X4 Spiral S LV lead (P010012, MDR 50601445 / 2124215-2026-45995). Verbatim narrative confirms pericardial effusion during multiple CS lead placement attempts and that 'the patient passed away while still in the hospital, five days after the therapy upgrade procedure was attempted,' matching patient outcome ' D' (with leading space) and adverse_event_flag='Y'. Even after a supplemental report (16618162168) explicitly filed 'to correct the H1: Type of Reportable Event', live openFDA event_type remains 'Malfunction' (date_changed=2026-11-03), hiding this fatal event from any query filtering event_type='Death'. One of 37 death_as_malfunction records for FEI 2124215 (2,894 corpus-wide; corrected from inv-3's 33/2,745 which omitted 149 'D'-only rows)."
+}

@@ -1,0 +1,60 @@
+{
+  "docket_id": "DK-17",
+  "invariant_id": "INV-LINK-510K",
+  "sub_rule": "recall_death_zero_mdr",
+  "proof_backing": "GRAPH_REACHABILITY",
+  "mdr_report_keys": [
+    "10520363",
+    "10489144",
+    "10489136",
+    "10367948",
+    "10367027",
+    "10348747",
+    "10338099",
+    "10338052"
+  ],
+  "report_numbers": [],
+  "verdict": "KILLED_ARTIFACT",
+  "confidence": "high",
+  "investigator_worker": "inv-3",
+  "red_team_worker": "redteam-2",
+  "verifier_worker": "verifier-2",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-24T01:45:37Z",
+  "live_api_urls": [
+    "https://api.fda.gov/device/recall.json?search=product_res_number:\"Z-0118-2022\"&limit=10",
+    "https://api.fda.gov/device/recall.json?search=k_numbers:\"K182417\"&limit=10",
+    "https://api.fda.gov/device/enforcement.json?search=recall_number:\"Z-0118-2022\"&limit=10",
+    "https://api.fda.gov/device/510k.json?search=k_number:\"K182417\"&limit=5",
+    "https://api.fda.gov/device/510k.json?search=k_number:\"K200511\"&limit=5",
+    "https://api.fda.gov/device/event.json?search=pma_pmn_number:\"K182417\"&count=event_type.exact",
+    "https://api.fda.gov/device/event.json?search=pma_pmn_number:\"K200511\"&count=event_type.exact",
+    "https://api.fda.gov/device/event.json?search=pma_pmn_number:\"K172444\"&count=event_type.exact",
+    "https://api.fda.gov/device/event.json?search=mdr_text.text:\"Z-0118-2022\"+OR+mdr_text.text:\"ZFA-2021-00198\"&count=event_type.exact",
+    "https://api.fda.gov/device/event.json?search=mdr_text.text:\"Z-0118-2022\"+OR+mdr_text.text:\"ZFA-2021-00198\"&limit=20",
+    "https://api.fda.gov/device/event.json?search=device.brand_name:\"ROSA\"+AND+device.device_report_product_code:\"HAW\"&count=event_type.exact",
+    "https://api.fda.gov/device/event.json?search=device.brand_name:\"ROSA\"+AND+event_type:\"Death\"&limit=20",
+    "https://api.fda.gov/device/event.json?search=device.manufacturer_d_name:\"MEDTECH\"+AND+event_type:\"Death\"&limit=20",
+    "https://api.fda.gov/device/event.json?search=device.manufacturer_d_name:\"ZIMMER\"+AND+device.device_report_product_code:\"HAW\"&count=event_type.exact"
+  ],
+  "verbatim_evidence": [
+    "device/recall Z-0118-2022 (cfres_id=189497, res_event_number=88746, recall_status='Open, Classified', event_date_initiated='2021-09-22', event_date_terminated=None, k_numbers=['K182417', 'K200511'], product_code='HAW'): reason_for_recall=\"The firm has become aware of a software anomaly affecting ROSA One 3.1 Brain application which led to the inaccurate placement of an electrode during surgery. The firm has received 3 global complaints related to the issue. An incorrect trajectory could result in serious injury or death if undetected during surgery.\"",
+    "device/enforcement Z-0118-2022 (event_id=88746, classification='Class I', status='Ongoing', recall_initiation_date='20210922', center_classification_date='20211025', report_date='20211103', product_quantity='119 (US); 55 (OUS)'): identical reason_for_recall stating hypothetical risk ('could result in serious injury or death if undetected during surgery'), with zero actual deaths reported.",
+    "device/510k: K182417 ('ROSA ONE Brain Application', applicant='Medtech S.A', decision_date='2019-02-07', product_code='HAW') and sibling K200511 ('ROSA ONE Brain application', applicant='Medtech S.A', decision_date='2020-05-29', product_code='HAW').",
+    "Live device/event counts: pma_pmn_number='K182417' -> Malfunction=166, Injury=46, Death=0 (total=212, matches Wave 1); pma_pmn_number='K200511' -> Malfunction=277, Injury=63, Death=0 (total=340); mdr_text matching 'Z-0118-2022' OR 'ZFA-2021-00198' -> 5 events (12681141, 12916645, 13619702, 14367332, 14495654), all Malfunction under K200511.",
+    "Live broad search device.brand_name:'ROSA' AND device.device_report_product_code:'HAW' -> Malfunction=1689, Injury=380, Death=1; device.manufacturer_d_name:'ZIMMER' AND product_code:'HAW' -> Malfunction=35, Injury=16, Other=1, Death=0; local Parquet blank pma_pmn_number ROSA/HAW -> Malfunction=3, Injury=1, Death=0.",
+    "Sole Medtech SA/SAS Death MDR found across all searches: mdr_report_key='8616721' (report_number='3009185973-2019-00183', date_received='20190516', pma_pmn_number='K172444', brand_name='ROSA BRAIN', manufacturer_d_name='MEDTECH SA') — 2.4 years prior to Z-0118-2022; verbatim narrative: \"THE SURGEON SAID THAT THE ROSA ACCURACY WAS GOOD, AND DIDN'T BELIEVE IT CONTRIBUTED TO THE DEATH.\""
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Checked sibling 510(k) K200511 listed in recall Z-0118-2022.k_numbers (omitted by Wave 1): 277 Malfunction, 63 Injury, 0 Death.",
+    "Searched live openFDA mdr_text for 'Z-0118-2022' and manufacturer field action ID 'ZFA-2021-00198': 5 Malfunction MDRs, all under K200511, 0 Deaths.",
+    "Checked blank-pma_pmn_number ROSA/HAW MDRs in local Parquet (3 Malfunction, 1 Injury, 0 Death) and broader brand_name:'ROSA'/HAW + manufacturer:'MEDTECH'/'ZIMMER' Death searches on live openFDA: only 1 unrelated pre-recall 2019 hemorrhage Death under predicate K172444.",
+    "[redteam-2] Independently audited src/maude_verify/invariants/inv_link_510k.py recall_cites_death(): confirmed it lacks conditional/hypothetical wording exclusion, returning True for 'An incorrect trajectory could result in serious injury or death if undetected during surgery.' and 'may cause serious injury or death'. Across all 27.1M rows + recall/enforcement Parquet tables, 22 of 31 Class I recall_death_zero_mdr hits (71.0%) match conditional/hypothetical phrasing ('could'/'may'/'might'/'potential'/'risk of'/'lead to'/'result in').",
+    "[redteam-2] Independently verified DuckDB counts: K182417 (166 Malf, 46 Inj, 0 Death), sibling K200511 (277 Malf, 63 Inj, 0 Death), blank-PMA ROSA/HAW (3 Malf, 1 Inj, 0 Death), and sole HAW Death matching ROSA/MEDTECH/ZIMMER is pre-recall 8616721 (3009185973-2019-00183, K172444, received 20190516, event 20190412). Verdict KILLED_ARTIFACT upheld."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [],
+  "regression_test_needed": "Update src/maude_verify/invariants/inv_link_510k.py recall_death_zero_mdr to: (1) explicitly exclude conditional/hypothetical fatality warnings (e.g., 'could result in ... death', 'may cause ... death', 'might lead to ... death', 'potential ... death', 'risk of ... death') unless the recall text affirms actual reported patient deaths (fixing 22/31 = 71.0% false positives), and add unit tests asserting recall_cites_death('...could result in serious injury or death...') is False while 'There have been 3 patient deaths reported' is True; (2) aggregate MDR counts across ALL k_numbers/pma_numbers linked to the recall (e.g., both K182417 and K200511 for Z-0118-2022) plus matching field action identifiers before flagging zero Death MDRs.",
+  "summary": "KILLED_ARTIFACT: Class I recall Z-0118-2022 (MEDTECH SAS, K182417 & K200511, ROSA One 3.1 Brain, initiated 2021-09-22) does not claim an actual patient death occurred; its reason_for_recall describes a software anomaly with 3 global complaints that 'could result in serious injury or death if undetected during surgery.' Live openFDA counts confirm 0 Death MDRs across K182417 (166 Malfunction, 46 Injury), sibling K200511 (277 Malfunction, 63 Injury), all 5 MDRs citing Z-0118-2022/ZFA-2021-00198 (all Malfunction), and blank-PMA ROSA/HAW records (3 Malfunction, 1 Injury). The only Medtech SA/SAS Death MDR ever filed is 8616721 (2019-05-16, predicate K172444, ROSA BRAIN), >2 years prior to this recall and explicitly attributed away from the device by the surgeon."
+}

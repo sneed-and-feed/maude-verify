@@ -1,0 +1,53 @@
+{
+  "docket_id": "DK-14",
+  "invariant_id": "INV-LINK-510K",
+  "sub_rule": "post_termination_severe_cluster",
+  "proof_backing": "GRAPH_REACHABILITY",
+  "mdr_report_keys": [
+    "16461518",
+    "14005768",
+    "13731252",
+    "13010102",
+    "12652602",
+    "12385925",
+    "12165384",
+    "11559897"
+  ],
+  "report_numbers": [],
+  "verdict": "DOWNGRADED_REGULATORY_EXPLAINED",
+  "confidence": "high",
+  "investigator_worker": "inv-2",
+  "red_team_worker": "redteam-1",
+  "verifier_worker": "verifier-1",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-24T01:42:45Z",
+  "live_api_urls": [
+    "https://api.fda.gov/device/510k.json?search=k_number:\"K034050\"&limit=5",
+    "https://api.fda.gov/device/recall.json?search=k_numbers:\"K034050\"&limit=50",
+    "https://api.fda.gov/device/enforcement.json?search=recall_number:\"Z-1887-2013\"&limit=10",
+    "https://api.fda.gov/device/recall.json?search=recalling_firm:\"Cordis\"+AND+product_code:\"DTK\"&limit=50",
+    "https://api.fda.gov/device/event.json?search=pma_pmn_number:\"K034050\"&count=event_type.exact",
+    "https://api.fda.gov/device/event.json?search=pma_pmn_number:\"K034050\"+AND+event_type:\"Death\"&count=source_type.exact",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"16461518\"&limit=5",
+    "https://api.fda.gov/device/event.json?search=pma_pmn_number:\"K034050\"+AND+event_type:\"Death\"+AND+device.implant_date_year:[2015+TO+2026]&limit=5"
+  ],
+  "verbatim_evidence": [
+    "Live 510(k) K034050: decision_date='2004-03-22', product_code='DTK', applicant='Cordis Corporation', device_name='CORDIS OPTEASE VENA CAVA FILTER, MODELS 466-F220A AND 466-F220B; RETRIEVABLE CATHETER, MODEL 466-C220F'.",
+    "Live recall & enforcement Z-1887-2013 (res_event_number='65482'): classification='Class I', status='Terminated', recall_initiation_date='20130329', termination_date='20141027', k_numbers=['K034050', 'K091077'], reason_for_recall='Correction to provide clarification and additional labeling to minimize likelihood on implanting filter backwards.' Sibling recall Z-0081-2014 (res_event_number='66483', K091077, Class II, Terminated 2014-09-23): 'printing error on one unit... in which the orientation arrow...'.",
+    "Live event_type counts for K034050: Injury=1166, Malfunction=152, Death=30 (parquet snapshot: Injury=1165, Malfunction=151, Death=30). Post-termination (date_of_event > '20141027') in parquet: 25 Death + 970 Injury = 995 severe MDRs.",
+    "DuckDB implant-year latency stratification of the 995 post-termination severe MDRs: 830/995 (83.4%) have implant_date_year <= 2014 (20/25 Deaths = 80.0%); 131/995 (13.2%) have implant_date_year >= 2015 (4/25 Deaths); 34/995 blank (1/25 Deaths).",
+    "Sample litigation MDR 16461518 (RN 9616099-2023-06281, event_type='Death', date_of_event='20221221', implant_date_year='2013', source_type=['Other']): 'PLEASE NOTE THAT THE EXACT EVENT DATE IS UNKNOWN AND THE EVENT DATE IN REPORT IS THE COMPLAINT AWARENESS DATE. REPORT SOURCE, LITIGATION ¿ SENIOR COUNSELOR.'",
+    "All 4 post-2014-implanted Death MDRs (13731252 imp=2016, 14005768 imp=2016, 6714541 imp=2015, 8857205 imp=2016) are legal-brief/litigation reports alleging IVC filter tilt, perforation, embedded strut, or PE — not the backwards-implantation labeling defect targeted by Z-1887-2013."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Tested pre-recall implant latency hypothesis: strongly supported — 830/995 (83.4%) post-termination severe MDRs and 20/25 (80.0%) post-termination Deaths reflect pre-2015 implants still in situ.",
+    "Tested whether litigation complaint-awareness dates inflate post-termination date_of_event counts: confirmed — live narratives explicitly substitute legal complaint awareness date (e.g. 2022-12-21 for a 2013 implant in MDR 16461518; 2022-01-26 for a 2016 implant in MDR 14005768) for unknown clinical event dates; live source_type counts show OTHER=12 + Other=5 of 30 Deaths.",
+    "Tested whether Z-1887-2013 withdrew the OPTEASE filter from market: falsified — it was a labeling-clarification correction to prevent backwards implantation, and sibling K091077 only had Class II printing-error recall Z-0081-2014 (5 MDRs in parquet).",
+    "[redteam-1] Independently verified K034050 in recall.parquet (only 1 Class I Terminated recall Z-1887-2013, so Sub-rule A's latent MAX(term_date)+ANY_VALUE bug did NOT affect DK-14), exact DuckDB implant_date_year stratification of post-term severe MDRs (Death: <=2014=20, >=2015=4, blank=1; Injury: <=2014=810, >=2015=127, blank=33; total <=2014 = 830/995 = 83.4%), K091077 MDR count (5 Injury MDRs), and verbatim litigation awareness-date substitutions in dk14_ev_sample1.json (16461518) and dk14_death_post2014.json (13731252, 14005768, 6714541, 8857205)."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [],
+  "regression_test_needed": "In src/maude_verify/invariants/inv_link_510k.py (post_termination_severe_cluster, lines 165-217): (1) replace MAX(term_date) + ANY_VALUE(...) (lines 168-173) with ROW_NUMBER()/ARG_MAX so recall metadata always comes from one row; (2) stratify implantable devices by implant_date_year relative to recall_terminated_date; and (3) down-weight litigation-dated MDRs where date_of_event reflects complaint awareness date rather than clinical event date.",
+  "summary": "The 995 post-termination severe MDRs (25 Deaths, 970 Injuries) on K034050 (Cordis OPTEASE IVC filter) after Class I recall Z-1887-2013 terminated on 2014-10-27 are overwhelmingly explained by (1) legacy pre-recall implants remaining in situ (830/995 = 83.4% severe MDRs and 20/25 = 80% Deaths implanted <=2014), (2) mass-tort litigation briefs substituting complaint-awareness dates for unknown event dates, and (3) the recall scope being a labeling clarification to avoid backwards implantation rather than a device withdrawal."
+}

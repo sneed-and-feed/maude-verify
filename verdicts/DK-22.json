@@ -1,0 +1,43 @@
+{
+  "docket_id": "DK-22",
+  "invariant_id": "INV-SCHEMA",
+  "sub_rule": "death_as_malfunction",
+  "proof_backing": "EXACT_ARITHMETIC",
+  "mdr_report_keys": [
+    "50616652"
+  ],
+  "report_numbers": [
+    "1018233-2026-05722"
+  ],
+  "verdict": "CONFIRMED_CONTRADICTION",
+  "confidence": "medium",
+  "investigator_worker": "inv-3",
+  "red_team_worker": "redteam-2",
+  "verifier_worker": "verifier-2",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-24T01:45:37Z",
+  "live_api_urls": [
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"50616652\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=report_number:\"1018233-2026-05722\"&limit=20"
+  ],
+  "verbatim_evidence": [
+    "Live openFDA JSON for mdr_report_key='50616652' (report_number='1018233-2026-05722', single record in chain): event_type='Malfunction', adverse_event_flag='N', product_problem_flag='Y', type_of_report=['Initial submission', 'Followup'], date_of_event='20260831', date_received='20260904', date_added='20260904', date_report='20260918', date_changed='20261130', pma_pmn_number='K910318', brand_name='Bardex® I.C. Temperature Sensing Foley Catheter', manufacturer_d_name='C.R. Bard Inc. (Covington) -1018233', product_code='MJC'.",
+    "patient[0].sequence_number_outcome=['Other', ' D'] (note leading space in ' D', mapped to Death outcome code in openFDA despite adverse_event_flag='N' and event_type='Malfunction').",
+    "Verbatim narrative (mdr_text_key=15827236411, Description of Event or Problem): \"It was reported that during use, a message from the ICU. The patient experienced urinary leakage, and upon examination, the foley catheter balloon was found to be ruptured.\"",
+    "Verbatim Additional Manufacturer Narrative (mdr_text_key=16327236412): \"The reported event was inconclusive because no sample was returned... Despite good faith efforts to obtain additional information, the complainant / reporter was unable or unwilling to provide any further patient, product, or procedural details to BD.\" — zero mention of patient death, mortality, or life-threatening harm anywhere in the record.",
+    "DuckDB prevalence context (redteam-2 corrected from inv-3's stale 2,745/4 which omitted 149 single-letter 'D'-only rows incl. 50616652 itself): 2,894 death_as_malfunction rows corpus-wide (matches data/prevalence_summary.json exactly); 6 under C.R. Bard FEI 1018233 (4 has_death_outcome=True + 2 'D'-only).",
+    "[redteam-2] Whitespace ' D' & Parquet has_death_outcome audit: Parquet has 0 untrimmed ' D' tokens (harvest.py:_s() trims on ingest), 11,100 exact 'D' tokens, and 11,033 'D'-token rows with has_death_outcome=False (incl. 50616652: 'D|Other', has_death_outcome=False)."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Checked report_number='1018233-2026-05722' chain on live openFDA (total_matching=1): no separate Death submission exists.",
+    "Read both verbatim mdr_text narratives in full: neither mentions death; the sole described clinical event is urinary leakage from a ruptured Foley catheter balloon, consistent with event_type='Malfunction' and adverse_event_flag='N', suggesting ' D' may be a miscoded outcome checkbox (while ICU setting and unavailable reporter follow-up prevent 100% exclusion of an unrelated ICU death).",
+    "Confirmed leading-space formatting ' D' in patient.sequence_number_outcome matches DK-21's openFDA serialization quirk.",
+    "[redteam-2] Verified cached dk22_event.json (50616652, Malfunction, ae='N', outcomes=['Other', ' D']). Caught & corrected inv-3's undercount (2,745->2,894 corpus-wide; FEI 1018233 4->6) caused by omitting token 'D'.",
+    "[redteam-2] Tested whether narrative implies fatal outcome missed by summary: narrative describes solely ICU urinary leakage from a ruptured Foley balloon with reporter unavailable, supporting medium-confidence CONFIRMED_CONTRADICTION (likely miscoded ' D', internally contradictory either way)."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [],
+  "regression_test_needed": "Same as DK-21: normalize patient_outcomes_joined tokens with UPPER(TRIM()) in inv_schema.py line 176 before checking 'D'/'DEATH', and backfill Parquet has_death_outcome on the 11,033 'D'-token rows (incl. 50616652).",
+  "summary": "CONFIRMED_CONTRADICTION (likely miscoded outcome code rather than confirmed silent death): C.R. Bard Bardex I.C. Foley Catheter (K910318, MDR 50616652 / 1018233-2026-05722) records event_type='Malfunction' and adverse_event_flag='N' alongside patient.sequence_number_outcome=['Other', ' D']. Unlike DK-21, verbatim narratives describe only urinary leakage from a ruptured catheter balloon in an ICU patient, with zero mention of death and no further details obtainable from the reporter. Confidence is medium because an unmentioned/unrelated ICU death cannot be definitively ruled out without reporter follow-up, but the structured record is internally contradictory either way (6 such records under FEI 1018233 (2,894 corpus-wide; corrected from inv-3's 4/2,745 which omitted 'D'-only rows))."
+}

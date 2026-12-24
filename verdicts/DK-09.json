@@ -1,0 +1,51 @@
+{
+  "docket_id": "DK-09",
+  "invariant_id": "INV-TIME-DAG",
+  "sub_rule": "clearance_after_event",
+  "proof_backing": "Z3_SMT_UNSAT",
+  "mdr_report_keys": [
+    "50524328"
+  ],
+  "report_numbers": [
+    "2135147-2026-05932"
+  ],
+  "verdict": "DOWNGRADED_REGULATORY_EXPLAINED",
+  "confidence": "high",
+  "investigator_worker": "inv-2",
+  "red_team_worker": "redteam-1",
+  "verifier_worker": "verifier-1",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-24T01:42:11Z",
+  "live_api_urls": [
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"50524328\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=report_number:\"2135147-2026-05932\"&limit=20",
+    "https://api.fda.gov/device/pma.json?search=pma_number:\"P230007\"&limit=10"
+  ],
+  "verbatim_evidence": [
+    "Live event fields (MDR 50524328, RN 2135147-2026-05932): event_type='Death', pma_pmn_number='P230007', date_of_event='20140901', date_report='20260831', date_received='20260831', date_added='20260901', date_changed='20261204', date_manufacturer_received='20260805', source_type=['Literature'], reporter_country_code='GM', report_source_code='Manufacturer report', type_of_report=['Initial submission'].",
+    "Device & patient fields: brand_name='TriClip Delivery System (TCDS)', model_number='Unknown TCDS', device_report_product_code='NPS', manufacturer_d_name='Abbott Medical', patient.sequence_number_outcome=['Death'], patient.patient_problems=['Insufficient Information'].",
+    "Base PMA P230007 (data/parquet/ref/pma.parquet): pma_number='P230007', supplement_number='', decision_date='2024-04-01', decision_code='APPR', applicant='ABBOTT MEDICAL', trade_name='TriClip G4 System'. Live device/pma returned 24 total rows (supplements including S002 2024-06-20, S007 2024-11-13, S012 2025-05-18, S020 2026-03-06, S022 2026-05-28).",
+    "mdr_text[0] (Description of Event or Problem): 'The article, \"Combined MitraClip and TriClip therapy in patients with severe mitral and tricuspid regurgitation:determinants and prediction of mid-term outcomes\", was reviewed. ... This study included patients who underwent TEER from 01 September 2014 to 28 February 2026. A total of 54 patients were included in the study, all of which received an Abbott device.' (Berlin, Germany: Vivantes Klinikum am Urban und Neukölln).",
+    "mdr_text[1] (Additional Manufacturer Narrative): 'A more comprehensive assessment could not be performed as the event was non-contemporaneously reported through a literature review and no device or individual patient information was received for analysis. ... B2: Death date was estimated. B3: Event date was estimated. D4: The UDI number is not known as the part and lot number were not provided.'",
+    "SMT replay (witnesses/INV-TIME-DAG_clearance_after_event_50524328.smt2): ('unsat', ['bound_event', 'bound_clearance', 'order_clearance_le_event'])."
+  ],
+  "smt_replayed": "unsat_verified",
+  "red_team_falsification_attempts": [
+    "Checked whether report_number 2135147-2026-05932 has multiple versions or follow-ups on live openFDA device/event: total_matching=1 (single initial submission).",
+    "Checked whether date_of_event='20140901' is a single-digit typo: falsified — mdr_text[0] explicitly cites the study enrollment window '01 September 2014 to 28 February 2026', proving 20140901 was deliberately entered as the cohort start date placeholder for B3.",
+    "Checked whether this represents unauthorized pre-approval US marketing of TriClip: falsified — reporter_country_code='GM' (Germany) and the narrative names Berlin, Germany, evaluating combined MitraClip + TriClip TEER procedures over a 12-year European single-center cohort; US PMA P230007 approval date (2024-04-01) does not govern foreign or MitraClip procedures.",
+    "[redteam-1] Independently verified dk09_event.json (reporter_country_code='GM', source_type=['Literature'], Berlin Vivantes Klinikum 54-patient MitraClip+TriClip study '01 September 2014 to 28 February 2026', B2/B3 estimated) and Z3 SMT proof -> unsat. Live-browsed PMID:43064649 (Cardiovasc Revasc Med 2026): confirms US TriClip FDA approval/launch in April 2024 (paper cites Apr 2, 2024 vs openFDA decision_date='2024-04-01'), further proving 2014-2023 pooled European cases cannot be US post-approval commercial TriClip marketing. Note Wave 1 ETL gap: device_event parquet lacks both source_type and reporter_country_code, preventing inv_time.py (lines 173-182) from filtering foreign Literature cohort proxies."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:43064649",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43064649/",
+      "title": "Reported adverse event with the TriClip device for tricuspid Transcatheter edge-to-edge repair: Analysis of the MAUDE database.",
+      "relevance": "Cardiovasc Revasc Med 2026: First-year TriClip MAUDE analysis (Apr 2, 2024-Apr 1, 2025; 723 reports, 634 patients, 4 all-cause deaths) — confirms commercial post-approval launch date Apr 2, 2024 (supports checking pre-approval clinical trial / date typo in DK-09!)."
+    }
+  ],
+  "regression_test_needed": "Add source_type and reporter_country_code to the device_event parquet ETL schema, then update src/maude_verify/invariants/inv_time.py (clearance_after_event, lines 173-182) to stratify/down-weight foreign Literature records and cohort-start B3 placeholder dates (same mechanism as DK-05 and DK-06).",
+  "summary": "Z3 QF_LIA proof replays UNSAT for date_of_event (2014-09-01) preceding US PMA P230007 approval (2024-04-01) by 3,500 days, but live mdr_text proves this is a foreign (Germany) pooled MitraClip+TriClip literature summary report where Abbott entered the study enrollment start date ('01 September 2014 to 28 February 2026') as an explicitly estimated B3 event date. Downgraded as regulatory/reporting-explained."
+}

@@ -1,0 +1,128 @@
+{
+  "docket_id": "DK-26",
+  "invariant_id": "INV-CLONE",
+  "sub_rule": "high_entropy_death_replay",
+  "proof_backing": "HEURISTIC_SCREEN",
+  "mdr_report_keys": [
+    "21101816",
+    "21121953",
+    "21122699",
+    "21134535",
+    "21156167",
+    "21186476",
+    "21188362",
+    "21189072",
+    "21190116"
+  ],
+  "report_numbers": [
+    "2518422-2025-000718",
+    "2518422-2025-001498",
+    "2518422-2025-001636",
+    "2518422-2025-001914",
+    "2518422-2025-002644",
+    "2518422-2025-004467",
+    "2518422-2025-004659",
+    "2518422-2025-004851",
+    "2518422-2025-005117"
+  ],
+  "verdict": "DOWNGRADED_REGULATORY_EXPLAINED",
+  "confidence": "high",
+  "investigator_worker": "inv-4",
+  "red_team_worker": "redteam-2",
+  "verifier_worker": "verifier-2",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-24T01:48:48Z",
+  "live_api_urls": [
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"21101816\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"21121953\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"21122699\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"21134535\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"21156167\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"21186476\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"21188362\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"21189072\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"21190116\"&limit=10"
+  ],
+  "verbatim_evidence": [
+    "Cluster[1] mdr_report_key=21101816 report_number=2518422-2025-000718 event_type=Death type_of_report=['Initial submission'] ae=Y pp=Y doe=20231009 dmfr=20231009 drep=20250108 dr=20250108 da=20250108 country='US' state='CA' rem='1974-2021' prod_prob=['Degraded', 'Degraded'] dev(brand='DREAMSTATION CPAP', model='', lot='', cat='', dom=None, exp=None, udi_di='', eval='N') pat(age='NA', sex='Unknown', outcomes=['Death'], probs=['Cancer', 'Cancer']) mdr_text: [Additional Manufacturer Narrative] \"SINCE NO DEVICE INFORMATION WAS PROVIDED, THE EXACT RECALL NUMBER IS UNKNOWN. POSSIBLE RECALL NUMBERS INCLUDE Z-1972-2021, Z-1973-2021, AND Z-1974-2021.\" | [Description of Event or Problem] \"THE MANUFACTURER WAS CONTACTED IN REFERENCE TO THE VOLUNTARY FIELD SAFETY NOTICE/RECALL NOTIFICATION RELATED TO THE SOUND ABATEMENT FOAM IN CERTAIN CPAP, BIPAP, AND MECHANICAL VENTILATOR DEVICES. THE MANUFACTURER RECEIVED INFORMATION THAT THE PATIENT ALLEGING CANCER AND DEATH. THERE WAS NO REPORT OF MEDICAL INTERVENTION. THE MANUFACTURER WAS MADE AWARE OF THIS COMPLAINT THROUGH A REPRESENTATIVE OF THE CUSTOMER. THE DEVICE HAS NOT BEEN RETURNED TO THE MANUFACTURER. AT THIS TIME, NO FURTHER INVESTIGATION CAN BE PERFORMED AT THIS TIME. IF ANY ADDITIONAL INFORMATION IS RECEIVED, A SUPPLEMENTAL REPORT WILL BE FILED.\"",
+    "Cluster[2] mdr_report_key=21121953 report_number=2518422-2025-001498 event_type=Death type_of_report=['Initial submission'] ae=Y pp=Y doe=20231009 dmfr=20231009 drep=20250110 dr=20250110 da=20250110 country='US' state='IN' rem='Z-1974-2021' prod_prob=['Degraded', 'Degraded'] dev(brand='DREAMSTATION CPAP', model='', lot='', cat='', dom=None, exp=None, udi_di='', eval='N') pat(age='NA', sex='Unknown', outcomes=['Death'], probs=['Cancer', 'Cancer']) mdr_text: [Additional Manufacturer Narrative] \"SINCE NO DEVICE INFORMATION WAS PROVIDED, THE EXACT RECALL NUMBER IS UNKNOWN. POSSIBLE RECALL NUMBERS INCLUDE Z-1972-2021, Z-1973-2021 AND Z-1974-2021.\" | [Description of Event or Problem] \"THE MANUFACTURER WAS CONTACTED IN REFERENCE TO THE VOLUNTARY FIELD SAFETY NOTICE/RECALL NOTIFICATION RELATED TO THE SOUND ABATEMENT FOAM IN CERTAIN CPAP, BIPAP, AND MECHANICAL VENTILATOR DEVICES. THE MANUFACTURER RECEIVED INFORMATION THAT THE PATIENT ALLEGING CANCER AND DEATH. THERE WAS NO REPORT OF MEDICAL INTERVENTION. THE MANUFACTURER WAS MADE AWARE OF THIS COMPLAINT THROUGH A REPRESENTATIVE OF THE CUSTOMER. THE DEVICE HAS NOT BEEN RETURNED TO THE MANUFACTURER. AT THIS TIME, NO FURTHER INVESTIGATION CAN BE PERFORMED AT THIS TIME. IF ANY ADDITIONAL INFORMATION IS RECEIVED, A SUPPLEMENTAL REPORT WILL BE FILED.\"",
+    "Cluster[3] mdr_report_key=21122699 report_number=2518422-2025-001636 event_type=Death type_of_report=['Initial submission'] ae=Y pp=Y doe=20231009 dmfr=20231009 drep=20250110 dr=20250110 da=20250110 country='US' state='TN' rem='Z-1974-2021' prod_prob=['Degraded', 'Degraded'] dev(brand='DREAMSTATION CPAP', model='', lot='', cat='', dom=None, exp=None, udi_di='', eval='N') pat(age='NA', sex='Unknown', outcomes=['Death'], probs=['Cancer', 'Cancer']) mdr_text: [Additional Manufacturer Narrative] \"SINCE NO DEVICE INFORMATION WAS PROVIDED, THE EXACT RECALL NUMBER IS UNKNOWN. POSSIBLE RECALL NUMBERS INCLUDE Z-1972-2021, Z-1973-2021, AND Z-1974-2021.\" | [Description of Event or Problem] \"THE MANUFACTURER WAS CONTACTED IN REFERENCE TO THE VOLUNTARY FIELD SAFETY NOTICE/RECALL NOTIFICATION RELATED TO THE SOUND ABATEMENT FOAM IN CERTAIN CPAP, BIPAP, AND MECHANICAL VENTILATOR DEVICES. THE MANUFACTURER RECEIVED INFORMATION THAT THE PATIENT ALLEGING CANCER AND DEATH. THERE WAS NO REPORT OF MEDICAL INTERVENTION. THE MANUFACTURER WAS MADE AWARE OF THIS COMPLAINT THROUGH A REPRESENTATIVE OF THE CUSTOMER. THE DEVICE HAS NOT BEEN RETURNED TO THE MANUFACTURER. AT THIS TIME, NO FURTHER INVESTIGATION CAN BE PERFORMED AT THIS TIME. IF ANY ADDITIONAL INFORMATION IS RECEIVED, A SUPPLEMENTAL REPORT WILL BE FILED.\"",
+    "Cluster[4] mdr_report_key=21134535 report_number=2518422-2025-001914 event_type=Death type_of_report=['Initial submission'] ae=Y pp=Y doe=20231009 dmfr=20231009 drep=20250113 dr=20250112 da=20250113 country='US' state='FL' rem='Z-1974-2021' prod_prob=['Degraded', 'Degraded'] dev(brand='DREAMSTATION CPAP', model='', lot='', cat='', dom=None, exp=None, udi_di='', eval='N') pat(age='NA', sex='Unknown', outcomes=['Death'], probs=['Cancer', 'Cancer']) mdr_text: [Additional Manufacturer Narrative] \"SINCE NO DEVICE INFORMATION WAS PROVIDED, THE EXACT RECALL NUMBER IS UNKNOWN. POSSIBLE RECALL NUMBERS INCLUDE Z-1972-2021, Z-1973-2021, AND Z-1974-2021.\" | [Description of Event or Problem] \"THE MANUFACTURER WAS CONTACTED IN REFERENCE TO THE VOLUNTARY FIELD SAFETY NOTICE/RECALL NOTIFICATION RELATED TO THE SOUND ABATEMENT FOAM IN CERTAIN CPAP, BIPAP, AND MECHANICAL VENTILATOR DEVICES. THE MANUFACTURER RECEIVED INFORMATION THAT THE PATIENT ALLEGING CANCER AND DEATH. THERE WAS NO REPORT OF MEDICAL INTERVENTION. THE MANUFACTURER WAS MADE AWARE OF THIS COMPLAINT THROUGH A REPRESENTATIVE OF THE CUSTOMER. THE DEVICE HAS NOT BEEN RETURNED TO THE MANUFACTURER. AT THIS TIME, NO FURTHER INVESTIGATION CAN BE PERFORMED AT THIS TIME. IF ANY ADDITIONAL INFORMATION IS RECEIVED, A SUPPLEMENTAL REPORT WILL BE FILED.\"",
+    "Cluster[5] mdr_report_key=21156167 report_number=2518422-2025-002644 event_type=Death type_of_report=['Initial submission'] ae=Y pp=Y doe=20231009 dmfr=20231009 drep=20250115 dr=20250115 da=20250115 country='US' state='GA' rem='Z-1974-2021' prod_prob=['Degraded', 'Degraded'] dev(brand='DREAMSTATION CPAP', model='', lot='', cat='', dom=None, exp=None, udi_di='', eval='N') pat(age='NA', sex='Unknown', outcomes=['Death'], probs=['Cancer', 'Cancer']) mdr_text: [Additional Manufacturer Narrative] \"SINCE NO DEVICE INFORMATION WAS PROVIDED, THE EXACT RECALL NUMBER IS UNKNOWN. POSSIBLE RECALL NUMBERS INCLUDE Z-1972-2021, Z-1973-2021, AND Z-1974-2021.\" | [Description of Event or Problem] \"THE MANUFACTURER WAS CONTACTED IN REFERENCE TO THE VOLUNTARY FIELD SAFETY NOTICE/RECALL NOTIFICATION RELATED TO THE SOUND ABATEMENT FOAM IN CERTAIN CPAP, BIPAP, AND MECHANICAL VENTILATOR DEVICES. THE MANUFACTURER RECEIVED INFORMATION THAT THE PATIENT ALLEGING CANCER AND DEATH. THERE WAS NO REPORT OF MEDICAL INTERVENTION. THE MANUFACTURER WAS MADE AWARE OF THIS COMPLAINT THROUGH A REPRESENTATIVE OF THE CUSTOMER. THE DEVICE HAS NOT BEEN RETURNED TO THE MANUFACTURER. AT THIS TIME, NO FURTHER INVESTIGATION CAN BE PERFORMED AT THIS TIME. IF ANY ADDITIONAL INFORMATION IS RECEIVED, A SUPPLEMENTAL REPORT WILL BE FILED.\"",
+    "Cluster[6] mdr_report_key=21186476 report_number=2518422-2025-004467 event_type=Death type_of_report=['Initial submission'] ae=Y pp=Y doe=20231009 dmfr=20231009 drep=20250118 dr=20250118 da=20250118 country='US' state='FL' rem='Z -1974-2021' prod_prob=['Degraded', 'Degraded'] dev(brand='DREAMSTATION CPAP', model='', lot='', cat='', dom=None, exp=None, udi_di='', eval='N') pat(age='NA', sex='Unknown', outcomes=['Death'], probs=['Cancer', 'Cancer']) mdr_text: [Additional Manufacturer Narrative] \"SINCE NO DEVICE INFORMATION WAS PROVIDED, THE EXACT RECALL NUMBER IS UNKNOWN. POSSIBLE RECALL NUMBERS INCLUDE Z-1972-2021, Z-1973-2021, AND Z-1974-2021.\" | [Description of Event or Problem] \"THE MANUFACTURER WAS CONTACTED IN REFERENCE TO THE VOLUNTARY FIELD SAFETY NOTICE/RECALL NOTIFICATION RELATED TO THE SOUND ABATEMENT FOAM IN CERTAIN CPAP, BIPAP, AND MECHANICAL VENTILATOR DEVICES. THE MANUFACTURER RECEIVED INFORMATION THAT THE PATIENT ALLEGING CANCER AND DEATH. THERE WAS NO REPORT OF MEDICAL INTERVENTION. THE MANUFACTURER WAS MADE AWARE OF THIS COMPLAINT THROUGH A REPRESENTATIVE OF THE CUSTOMER. THE DEVICE HAS NOT BEEN RETURNED TO THE MANUFACTURER. AT THIS TIME, NO FURTHER INVESTIGATION CAN BE PERFORMED AT THIS TIME. IF ANY ADDITIONAL INFORMATION IS RECEIVED, A SUPPLEMENTAL REPORT WILL BE FILED.\"",
+    "Cluster[7] mdr_report_key=21188362 report_number=2518422-2025-004659 event_type=Death type_of_report=['Initial submission'] ae=Y pp=Y doe=20231009 dmfr=20231009 drep=20250120 dr=20250120 da=20250120 country='US' state='IN' rem='Z-1974-2021' prod_prob=['Degraded', 'Degraded'] dev(brand='DREAMSTATION CPAP', model='', lot='', cat='', dom=None, exp=None, udi_di='', eval='N') pat(age='NA', sex='Unknown', outcomes=['Death'], probs=['Cancer', 'Cancer']) mdr_text: [Additional Manufacturer Narrative] \"SINCE NO DEVICE INFORMATION WAS PROVIDED, THE EXACT RECALL NUMBER IS UNKNOWN. POSSIBLE RECALL NUMBERS INCLUDE Z-1972-2021, Z-1973-2021 AND Z-1974-2021.\" | [Description of Event or Problem] \"THE MANUFACTURER WAS CONTACTED IN REFERENCE TO THE VOLUNTARY FIELD SAFETY NOTICE/RECALL NOTIFICATION RELATED TO THE SOUND ABATEMENT FOAM IN CERTAIN CPAP, BIPAP, AND MECHANICAL VENTILATOR DEVICES. THE MANUFACTURER RECEIVED INFORMATION THAT THE PATIENT ALLEGING CANCER AND DEATH. THERE WAS NO REPORT OF MEDICAL INTERVENTION. THE MANUFACTURER WAS MADE AWARE OF THIS COMPLAINT THROUGH A REPRESENTATIVE OF THE CUSTOMER. THE DEVICE HAS NOT BEEN RETURNED TO THE MANUFACTURER. AT THIS TIME, NO FURTHER INVESTIGATION CAN BE PERFORMED AT THIS TIME. IF ANY ADDITIONAL INFORMATION IS RECEIVED, A SUPPLEMENTAL REPORT WILL BE FILED.\"",
+    "Cluster[8] mdr_report_key=21189072 report_number=2518422-2025-004851 event_type=Death type_of_report=['Initial submission'] ae=Y pp=Y doe=20231009 dmfr=20231009 drep=20250120 dr=20250120 da=20250120 country='US' state='KY' rem='Z -1974-2021' prod_prob=['Degraded', 'Degraded'] dev(brand='DREAMSTATION CPAP', model='', lot='', cat='', dom=None, exp=None, udi_di='', eval='N') pat(age='NA', sex='Unknown', outcomes=['Death'], probs=['Cancer', 'Cancer']) mdr_text: [Additional Manufacturer Narrative] \"SINCE NO DEVICE INFORMATION WAS PROVIDED, THE EXACT RECALL NUMBER IS UNKNOWN. POSSIBLE RECALL NUMBERS INCLUDE Z-1972-2021, Z-1973-2021, AND Z-1974-2021.\" | [Description of Event or Problem] \"THE MANUFACTURER WAS CONTACTED IN REFERENCE TO THE VOLUNTARY FIELD SAFETY NOTICE/RECALL NOTIFICATION RELATED TO THE SOUND ABATEMENT FOAM IN CERTAIN CPAP, BIPAP, AND MECHANICAL VENTILATOR DEVICES. THE MANUFACTURER RECEIVED INFORMATION THAT THE PATIENT ALLEGING CANCER AND DEATH. THERE WAS NO REPORT OF MEDICAL INTERVENTION. THE MANUFACTURER WAS MADE AWARE OF THIS COMPLAINT THROUGH A REPRESENTATIVE OF THE CUSTOMER. THE DEVICE HAS NOT BEEN RETURNED TO THE MANUFACTURER. AT THIS TIME, NO FURTHER INVESTIGATION CAN BE PERFORMED AT THIS TIME. IF ANY ADDITIONAL INFORMATION IS RECEIVED, A SUPPLEMENTAL REPORT WILL BE FILED.\"",
+    "Cluster[9] mdr_report_key=21190116 report_number=2518422-2025-005117 event_type=Death type_of_report=['Initial submission'] ae=Y pp=Y doe=20231009 dmfr=20231009 drep=20250120 dr=20250120 da=20250120 country='US' state='IL' rem='Z-1974-2021' prod_prob=['Degraded', 'Degraded'] dev(brand='DREAMSTATION CPAP', model='', lot='', cat='', dom=None, exp=None, udi_di='', eval='N') pat(age='NA', sex='Unknown', outcomes=['Death'], probs=['Cancer', 'Cancer']) mdr_text: [Additional Manufacturer Narrative] \"SINCE NO DEVICE INFORMATION WAS PROVIDED, THE EXACT RECALL NUMBER IS UNKNOWN. POSSIBLE RECALL NUMBERS INCLUDE Z-1972-2021, Z-1973-2021, AND Z-1974-2021.\" | [Description of Event or Problem] \"THE MANUFACTURER WAS CONTACTED IN REFERENCE TO THE VOLUNTARY FIELD SAFETY NOTICE/RECALL NOTIFICATION RELATED TO THE SOUND ABATEMENT FOAM IN CERTAIN CPAP, BIPAP, AND MECHANICAL VENTILATOR DEVICES. THE MANUFACTURER RECEIVED INFORMATION THAT THE PATIENT ALLEGING CANCER AND DEATH. THERE WAS NO REPORT OF MEDICAL INTERVENTION. THE MANUFACTURER WAS MADE AWARE OF THIS COMPLAINT THROUGH A REPRESENTATIVE OF THE CUSTOMER. THE DEVICE HAS NOT BEEN RETURNED TO THE MANUFACTURER. AT THIS TIME, NO FURTHER INVESTIGATION CAN BE PERFORMED AT THIS TIME. IF ANY ADDITIONAL INFORMATION IS RECEIVED, A SUPPLEMENTAL REPORT WILL BE FILED.\"",
+    "Distinct-patient evidence across 9 live API records: 7 distinct US reporter_state_code values — CA (21101816), IN (21121953, 21188362), TN (21122699), FL (21134535, 21186476), GA (21156167), KY (21189072), IL (21190116) — distinct date_received values spanning 20250108-20250120 (cluster max 20250123 across 10 distinct date_received dates), distinct manual-entry quirks in removal_correction_number ('1974-2021', 'Z-1974-2021', 'Z -1974-2021'), Oxford-comma variation in mdr_text ('Z-1973-2021 AND Z-1974-2021.' on 21121953 vs 'Z-1973-2021, AND Z-1974-2021.' on others), and phone number populated only on 21122699.",
+    "DuckDB 27.1M-row corpus check: clone_key=125ba35e0c8bcf8d8d561464 has 15 distinct report_numbers (15 MDRs, 15 Death, 15 has_death_outcome=True, all date_of_event='20231009' = date_manufacturer_received='20231009', date_received 20250108..20250123 across 10 distinct dates). Broadly, RESPIRONICS, INC. / BZD has 24,187 MDRs (18,929 Injury, 3,784 Malfunction, 1,474 Death — 34.8% of Respironics' 4,240 all-time BZD deaths!) all sharing date_of_event='20231009', matching the Class I PE-PUR foam recall (Z-1972-2021, Z-1973-2021, Z-1974-2021, initiated 2021-06-14) mass-intake wave. Total Respironics BZD INV-CLONE footprint: 1,286 clusters, 12,409 cloned MDRs (4.7% of 266,215 total BZD MDRs), 46 deaths, 2,837 injuries.",
+    "[redteam-2] DuckDB year distribution of RESPIRONICS, INC. BZD date_of_event='20231009' backfill (n=24,187; plus 24 mixed-case 'Respironics, Inc.' = 24,211; 18,946 Injury, 3,791 Malfunction, 1,474 Death total): 2022 (2), 2023 (507), 2024 (19,914), 2025 (3,758), 2026 (6). Of the 24,187 exact-name rows, 23,694 (98.0%) have date_of_event == date_manufacturer_received, 23,280 (96.2%) populate removal_correction_number, spanning 20,952 distinct clone_keys (total Respironics BZD INV-CLONE >=5 distinct reports: 1,286 clusters, 12,409 MDRs, 46 deaths, 2,837 injuries)."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Tested gateway-replay hypothesis: REFUTED by 7 distinct US states (CA, IN, TN, FL, GA, KY, IL) across 9 live records, 10 distinct date_received dates (20250108-20250123), manual typo differences in removal_correction_number ('1974-2021' vs 'Z-1974-2021' vs 'Z -1974-2021'), Oxford-comma variation in mdr_text, and selectively populated contact phone fields.",
+    "Explained identical date_of_event='20231009': In all 15 records (and 24,187 BZD records on that date), date_of_event equals date_manufacturer_received='20231009', indicating Respironics backfilled unknown patient event dates with the batch/legal-representative awareness date during the Class I PE-PUR foam recall (Z-1972/1973/1974-2021) intake surge. Note patient age='NA' and sex='Unknown' reflect missing consumer-representative intake details, not replay.",
+    "Acknowledged secondary data-hygiene caveat: While these 15 records are distinct patients rather than gateway duplicates, reusing verbatim boilerplate ('AT THIS TIME, NO FURTHER INVESTIGATION CAN BE PERFORMED AT THIS TIME.') with blank model/lot/patient demographics and substituting awareness date for event date degrades deduplication and temporal surveillance for recall Z-1974-2021.",
+    "[redteam-2] Cross-checked ALL 6 BZD papers from swarm/lit_memo.json live via PubMed E-utilities (PMID:35352830/PMC9790747, 35144995, 35595314, 36877513, 37143357, 40383186) plus PubMed search for '(MAUDE) AND (DreamStation OR Respironics OR (Philips AND CPAP))' (0 additional hits): PMID:35352830 (Laryngoscope 2022, PMC9790747) analyzes 2014–2021 MAUDE data (predating the 20231009 backfill and DK-26's Jan 2025 filings) and explicitly warns of post-recall bandwagon reporting (200/209 cancer reports received in 2021); PMID:35144995 & 35595314 (Eur Respir J 2022) and PMID:40383186 (Chest 2025, Ontario n=248,358) are non-MAUDE clinical/admin cohorts; PMID:36877513 is a JAMA Intern Med commentary; PMID:37143357 is a 2022 clinician survey. Zero published DreamStation papers suffered from the 20231009 date backfill or DK-26 clone cluster (note ProPublica Sep 2023 investigative reporting also predates the 2024–2025 peak of 23,672/24,187 = 97.9% of 20231009 rows). Verdict DOWNGRADED_REGULATORY_EXPLAINED upheld."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "fda",
+      "identifier": "Z-1974-2021",
+      "url": "https://www.fda.gov/medical-devices/recalled-philips-ventilators-bipap-machines-and-cpap-machines/fda-activities-related-recalled-philips-ventilators-bipap-machines-and-cpap-machines",
+      "title": "FDA Class I Recall Z-1972-2021 / Z-1973-2021 / Z-1974-2021 — Philips Respironics PE-PUR Sound Abatement Foam",
+      "relevance": "All 9 verified MDRs explicitly cite recall numbers Z-1972-2021, Z-1973-2021, and Z-1974-2021 (Class I, Ongoing, initiated 2021-06-14) in verbatim mdr_text."
+    },
+    {
+      "source_type": "openfda",
+      "identifier": "K131982",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K131982%22&limit=5",
+      "title": "FDA 510(k) K131982 (REMSTAR AUTO A-FLEX HT, Respironics, Inc., 2013-10-18)",
+      "relevance": "510(k) clearance linked to the DreamStation CPAP cluster."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:35352830 (PMC9790747)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35352830/",
+      "title": "Cancer Risk Associated with Continuous Positive Airway Pressure: A National Study.",
+      "relevance": "Laryngoscope 2022 MAUDE study (2014-2021): 200/209 cancer reports in 2021; predates 20231009 backfill & Jan 2025 DK-26 cluster (checked, not contaminated by 20231009)."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:35144995",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35144995/",
+      "title": "Health risks related to polyurethane foam degradation in CPAP devices used for sleep apnoea treatment.",
+      "relevance": "Eur Respir J 2022 non-MAUDE cohort study (checked, unaffected by MAUDE 20231009 backfill)."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:35595314",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35595314/",
+      "title": "Cancer risk in adherent users of polyurethane foam-containing CPAP devices for sleep apnoea.",
+      "relevance": "Eur Respir J 2022 non-MAUDE cohort study (median 7.2-yr follow-up; unaffected by MAUDE 20231009 backfill)."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:36877513",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36877513/",
+      "title": "Recall of Philips Respironics Ventilators and CPAP Machines-Breakdowns in Medical Device Surveillance.",
+      "relevance": "JAMA Intern Med 2023 commentary; predates the 2024-2025 peak of 20231009 backfilled MDRs."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:37143357",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37143357/",
+      "title": "Quantifying the impact of the Philips recall on patients with sleep apnea and clinicians.",
+      "relevance": "J Clin Sleep Med 2023 clinician survey (n=136, Jun-Nov 2022); non-MAUDE."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:40383186",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40383186/",
+      "title": "Association Between a Recalled Positive Airway Pressure Device and Obstructive Lung Disease: A Province-Based Study.",
+      "relevance": "Chest 2025 Ontario health-admin cohort (n=248,358); non-MAUDE, unaffected by 20231009 backfill."
+    }
+  ],
+  "regression_test_needed": "Include reporter_state_code, removal_correction_number, and date_received dispersion in INV-CLONE scoring/pre-filtering to separate distinct-patient recall/litigation intake templates (where date_of_event == date_manufacturer_received across multiple states) from single-event gateway replays.",
+  "summary": "DOWNGRADED_REGULATORY_EXPLAINED: Live verification of 9 of 15 DreamStation CPAP Death MDRs in clone_key=125ba35e0c8bcf8d8d561464 refutes a gateway-replay hypothesis. The records represent distinct patient death allegations across 7 US states (CA, IN, TN, FL, GA, KY, IL) and 10 submission dates (2025-01-08 to 2025-01-23), with distinct manual-entry quirks ('1974-2021', 'Z -1974-2021', Oxford comma diff). The cluster triggered INV-CLONE because Philips Respironics uses a standardized template narrative for Class I PE-PUR foam recall (Z-1972/1973/1974-2021) allegations lacking device serial/lot/patient demographics and populates date_of_event with date_manufacturer_received (2023-10-09, a date shared by 24,187 BZD MDRs including 1,474 deaths—34.8% of all-time Respironics BZD deaths)."
+}

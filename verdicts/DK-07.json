@@ -1,0 +1,61 @@
+{
+  "docket_id": "DK-07",
+  "invariant_id": "INV-TIME-DAG",
+  "sub_rule": "manufacture_after_expiration",
+  "proof_backing": "Z3_SMT_UNSAT",
+  "mdr_report_keys": [
+    "51312097"
+  ],
+  "report_numbers": [
+    "8021545-2026-0080050"
+  ],
+  "verdict": "CONFIRMED_CORRUPTION",
+  "confidence": "high",
+  "investigator_worker": "inv-1",
+  "red_team_worker": "redteam-1",
+  "verifier_worker": "verifier-1",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-24T01:45:08Z",
+  "live_api_urls": [
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"51312097\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=report_number:\"8021545-2026-0080050\"&limit=20",
+    "https://api.fda.gov/device/510k.json?search=k_number:\"K210544\"&limit=5",
+    "https://api.fda.gov/device/recall.json?search=k_numbers:\"K210544\"&limit=10",
+    "https://api.fda.gov/device/classification.json?search=product_code:\"FPA\"&limit=5",
+    "https://api.fda.gov/device/event.json?search=device.lot_number:\"6015099\"&limit=10"
+  ],
+  "verbatim_evidence": [
+    "openFDA last_updated=2026-12-09; mdr_report_key=\"51312097\", report_number=\"8021545-2026-0080050\", event_type=\"Injury\", device_date_of_manufacturer=\"20250801\", device[0].expiration_date_of_device=\"19970701\", date_of_event=\"20261010\", date_report=\"20261011\", date_received=\"20261106\", pma_pmn_number=\"K210544\".",
+    "device[0]: brand_name=\"Inset Guard\", model_number=\"MMT-242A600\", lot_number=\"6015099\", manufacturer_d_name=\"UNOMEDICAL A/S\", device_report_product_code=\"FPA\".",
+    "Live device/510k.json (k_number=\"K210544\"): decision_date=\"2021-07-16\", device_name=\"Medtronic Extended infusion set\", applicant=\"Unomedical A/S\" — confirming expiration_date_of_device=\"19970701\" also precedes 510(k) clearance by 24 years.",
+    "mdr_text[key=16202150509, Description of Event or Problem]: \"It was reported that the patient experienced an infusion set bent cannula event that led to high blood glucose and was treated via correction on (b)(6) 2026.\"",
+    "Cross-check of lot_number=\"6015099\" (29 total MDRs in DuckDB and 10 live on openFDA): all other records inspected have device_date_of_manufacturer=\"20250801\" (one has MM/DD swap \"20250108\") and blank expiration_date_of_device; MDR 51312097 is the sole UNOMEDICAL record in the corpus with a 1997 expiration date.",
+    "Z3 replay witnesses/INV-TIME-DAG_manufacture_after_expiration_51312097.smt2 -> ('unsat', ['bound_event', 'bound_manufacture', 'bound_expiration', 'order_manufacture_le_expiration'])."
+  ],
+  "smt_replayed": "unsat_verified",
+  "red_team_falsification_attempts": [
+    "Checked report_number=\"8021545-2026-0080050\" live for follow-up corrections: total_matching=1 (initial submission only).",
+    "Checked lot_number=\"6015099\" across 29 matching MDRs in DuckDB and 10 live on openFDA: manufacture date consistently 20250801 (one record 50049354 shows MM/DD swap 20250108), proving 20250801 is the real manufacture date and 19970701 is the corrupted field (likely a century/year entry error for 20270701, ~23-month shelf life).",
+    "Confirmed no remanufacturing, refurbishment, or IDE exemption (single_use_flag='Y', reprocessed_and_reused_flag='N', exemption_number=''), and checked device/recall.json for K210544 (0 recalls).",
+    "[redteam-1] Independently queried ALL 29 DuckDB rows for lot_number='6015099' and caught a minor factual overstatement in inv-1's summary ('all other 28 ... 20250801, one MM/DD swap 20250108'): exact breakdown is 24 rows with mfg='20250801'/blank exp, 3 rows with MM/DD-swapped mfg='20250108'/blank exp, 1 row (25647362) with blank mfg/blank exp, and 1 row (51312097) with mfg='20250801'/exp='19970701' (across K173879=19, UNKNOWN=3, blank=2, K210544=2, K032854=1, K070430=1, K160648=1, reflecting Unomedical/Medtronic MiniMed OEM labeling on shared lot 6015099). Core corruption stands 100%: 51312097 is the sole UNOMEDICAL record in the 27.1M corpus with a 1997% expiration date, preceding mfg by 10,258d and K210544 (2021-07-16) by 24y. Independently replayed Z3 SMT proof -> unsat."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:36724310",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36724310/",
+      "title": "Insulin Pump-Associated Adverse Events: A Qualitative Descriptive Study of Clinical Consequences and Potential Root Causes.",
+      "relevance": "Diabetes Technol Ther 2023: Infusion set/site problems accounted for 8% of root-cause-informing remarks in 2,429 insulin pump MAUDE narratives."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:25776138",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/25776138/",
+      "title": "Insulin pump risks and benefits: a clinical appraisal of pump safety standards, adverse event reporting, and research needs: a joint statement of the European Association for the Study of Diabetes and the American Diabetes Association Diabetes Technology Working Group.",
+      "relevance": "Diabetes Care 2015 EASD/ADA statement highlighting insulin infusion set (IIS) blockage hazards."
+    }
+  ],
+  "regression_test_needed": null,
+  "summary": "Confirmed impossible expiration date on live openFDA Injury MDR 51312097 (8021545-2026-0080050, Unomedical Inset Guard, K210544 cleared 2021-07-16): device_date_of_manufacturer='20250801' vs expiration_date_of_device='19970701' (10,258 days / 28 years before manufacture and 24 years before 510(k) clearance). Across the 28 other MDRs sharing lot 6015099, 24 confirm mfg='20250801' (plus 3 MM/DD swaps '20250108' and 1 blank mfg 25647362), all with blank expiration; 51312097 is the sole Unomedical record corpus-wide with a 1997 expiration date (plausibly 20270701 mis-entered). Z3 QF_LIA proof replayed unsat."
+}

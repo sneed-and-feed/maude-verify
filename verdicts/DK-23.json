@@ -1,0 +1,42 @@
+{
+  "docket_id": "DK-23",
+  "invariant_id": "INV-SCHEMA",
+  "sub_rule": "death_event_no_death_outcome",
+  "proof_backing": "EXACT_ARITHMETIC",
+  "mdr_report_keys": [
+    "24334205"
+  ],
+  "report_numbers": [
+    "3004753838-2026-091433"
+  ],
+  "verdict": "CONFIRMED_CONTRADICTION",
+  "confidence": "high",
+  "investigator_worker": "inv-3",
+  "red_team_worker": "redteam-2",
+  "verifier_worker": "verifier-2",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-24T01:45:37Z",
+  "live_api_urls": [
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"24334205\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=report_number:\"3004753838-2026-091433\"&limit=20"
+  ],
+  "verbatim_evidence": [
+    "Live openFDA JSON for mdr_report_key='24334205' (report_number='3004753838-2026-091433', single record in chain): event_type='Death', adverse_event_flag='Y', product_problem_flag='Y', type_of_report=['Initial submission', 'Followup'], date_of_event=None, date_manufacturer_received='20260129', date_received='20260213', date_added='20260213', date_report='20260313', date_changed='20261203', pma_pmn_number='K213919', brand_name='DEXCOM G7 CONTINUOUS GLUCOSE MONITORING SYSTEM', manufacturer_d_name='DEXCOM, INC.', product_code='QBJ'.",
+    "patient[0].sequence_number_outcome=['Other', ' H'] — completely omits 'Death'/'D' despite event_type='Death' and confirmed fatality.",
+    "Verbatim narrative (mdr_text_key=393116326, Description of Event or Problem): \"IT WAS REPORTED VIA MAUDE (MW5182711) THAT THE PATIENT EXPERIENCED A WEARABLE FAILURE RESULTING IN THE PATIENT¿S DEATH... THE PATIENT WAS FOUND HAVING A GRAND MAL SEIZURE... HOSPITALIZED... PLACED IN A MEDICALLY INDUCED COMA AND SPENT 7 WEEKS IN THE ICU... DURING THIS TIME, THE PATIENT SUFFERED SEVERAL COMPLICATIONS INCLUDING A HEART ATTACK, ASPIRATION, AND SHOCK. THE PATIENT ULTIMATELY PASSED AWAY ON (B)(6) 2025.\"",
+    "Follow-up CGM data log investigation (mdr_text_key=395644273) notes alerts triggered (<40 mg/dL Urgent Low Alert at 100% volume from 6:17 PM to 10:07 PM, signal loss 10:08–10:52 PM, sensor failure at 2:52 AM due to very low counts aberration; 'THE PROBABLE CAUSE COULD NOT BE DETERMINED POST INVESTIGATION'). Causation aside, the patient outcome was unequivocally Death.",
+    "DuckDB prevalence context (redteam-2 corrected from inv-3's erroneous 16,847 / 59): exact inv_schema.py death_event_no_death_outcome SQL (excluding single-letter 'D') gives 3,245 rows corpus-wide (matches data/prevalence_summary.json exactly; 567 distinct manufacturers) and 6 rows under Dexcom FEI 3004753838. (Note: filtering NOT has_death_outcome without excluding 'D' inflates the count to 12,763 corpus-wide / 55 for FEI 3004753838 because 9,518 Death MDRs carry single-letter 'D' with stale Parquet has_death_outcome=False.)"
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Checked report_number='3004753838-2026-091433' chain on live openFDA (total_matching=1): no companion version carrying a 'Death' outcome code exists.",
+    "Read all 4 verbatim mdr_text blocks to test whether event_type='Death' was a miscoded non-fatal event: falsified — narrative explicitly reports the patient suffered grand mal seizure, 7-week ICU coma, heart attack, aspiration, shock, and 'ULTIMATELY PASSED AWAY ON (B)(6) 2025.'",
+    "Verified this is a systemic pattern rather than a one-off typo: 59 Dexcom (3004753838) MDRs and 16,847 corpus-wide MDRs have event_type='Death' without a Death/D entry in patient.sequence_number_outcome.",
+    "[redteam-2] Verified cached dk23_event.json (24334205, event_type='Death', outcomes=['Other', ' H']) — unequivocally fatal narrative omitting 'Death'/'D'.",
+    "[redteam-2] Caught & corrected major prevalence error in inv-3's DK-23 draft: inv-3 reported 16,847 corpus-wide / 59 FEI 3004753838, but independent DuckDB audit & data/prevalence_summary.json prove exact death_event_no_death_outcome count is 3,245 corpus-wide / 6 FEI 3004753838 (or 12,763 / 55 if forgetting to exclude the 9,518 'D'-coded Death rows with has_death_outcome=False). Verdict CONFIRMED_CONTRADICTION upheld."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [],
+  "regression_test_needed": "Normalize patient_outcomes_joined tokens with UPPER(TRIM()) in inv_schema.py line 176 before excluding 'D'/'DEATH', and backfill Parquet has_death_outcome for the 9,518 'D'-coded event_type='Death' rows so downstream queries using has_death_outcome alone do not overcount death_event_no_death_outcome (12,763 vs 3,245).",
+  "summary": "CONFIRMED_CONTRADICTION: Dexcom G7 CGM (K213919, MDR 24334205 / 3004753838-2026-091433) accurately sets event_type='Death' and reports verbatim that the patient had a grand mal seizure, spent 7 weeks in ICU coma, and 'ULTIMATELY PASSED AWAY ON (B)(6) 2025,' yet patient[0].sequence_number_outcome=['Other', ' H'] completely omits 'Death'/'D' (note also date_of_event is null). Any analysis or safety signal detector relying on patient.sequence_number_outcome to count fatal events silently misses this death. Systemic across 6 Dexcom FEI 3004753838 records and 3,245 records corpus-wide (corrected from inv-3's erroneous 59/16,847)."
+}

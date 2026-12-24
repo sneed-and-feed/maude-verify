@@ -1,0 +1,53 @@
+{
+  "docket_id": "DK-06",
+  "invariant_id": "INV-TIME-DAG",
+  "sub_rule": "clearance_after_event",
+  "proof_backing": "Z3_SMT_UNSAT",
+  "mdr_report_keys": [
+    "25860520"
+  ],
+  "report_numbers": [
+    "2916596-2026-2918225"
+  ],
+  "verdict": "DOWNGRADED_REGULATORY_EXPLAINED",
+  "confidence": "high",
+  "investigator_worker": "inv-1",
+  "red_team_worker": "redteam-1",
+  "verifier_worker": "verifier-1",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-24T01:45:08Z",
+  "live_api_urls": [
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"25860520\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=report_number:\"2916596-2026-2918225\"&limit=20",
+    "https://api.fda.gov/device/pma.json?search=pma_number:\"P160054\"&sort=decision_date:asc&limit=3",
+    "https://api.fda.gov/device/recall.json?search=pma_numbers:\"P160054\"&limit=10",
+    "https://api.fda.gov/device/classification.json?search=product_code:\"DSQ\"&limit=5"
+  ],
+  "verbatim_evidence": [
+    "openFDA last_updated=2026-12-09; mdr_report_key=\"25860520\", report_number=\"2916596-2026-2918225\", pma_pmn_number=\"P160054\", source_type=['Literature', 'Health Professional', 'Company representation'], event_type=\"Death\", date_of_event=\"20050101\", date_received=\"20260717\", date_report=\"20260717\", exemption_number=\"\".",
+    "Live device/pma.json (pma_number=\"P160054\", supplement_number=\"\", decision_code=\"APPR\"): decision_date=\"2017-08-23\", trade_name=\"HeartMate 3™ Left Ventricular Assist System\", applicant=\"ABBOTT MEDICAL\".",
+    "mdr_text[key=407933407, Additional Manufacturer Narrative]: \"SECTION B3: DATE OF EVENT IS APPROXIMATE AS THE DATA WERE COLLECTED BETWEEN JANUARY 2005 AND DECEMBER 2021.\"",
+    "mdr_text[key=407933408, Description of Event or Problem]: \"DEVICES IMPLANTED INCLUDED HEARTMATE II (61.1%), HEARTMATE 3 (24.2%), AND THE HEARTWARE HVAD (14.7%).\"",
+    "mdr_text[key=407933407, Additional Manufacturer Narrative]: \"HTTPS://DOI.ORG/10.1097/MAT.0000000000002402\" — verified via PubMed search as PMID 39977343 (Hall et al., ASAIO J. 2025 Sep 1;71(9):736-743; primary LVAD implantation cohort 2005–2021, n=761).",
+    "Z3 replay witnesses/INV-TIME-DAG_clearance_after_event_25860520.smt2 -> ('unsat', ['bound_event', 'bound_clearance', 'order_clearance_le_event'])."
+  ],
+  "smt_replayed": "unsat_verified",
+  "red_team_falsification_attempts": [
+    "Checked original PMA approval date for P160054 live via openFDA device/pma.json sorted by decision_date:asc (133 total records): earliest APPR decision is indeed 2017-08-23.",
+    "Checked cited DOI 10.1097/MAT.0000000000002402 externally: resolves to verified PMID 39977343 (ASAIO J. 2025), confirming the retrospective cohort truly spans 2005–2021 across HeartMate II (61.1%), HeartMate 3 (24.2%), and HeartWare HVAD (14.7%). Thus 20050101 is the documented cohort start-date proxy (not a typo or pre-PMA HeartMate 3 implant).",
+    "Checked device/recall.json for pma_numbers:'P160054': 18 recalls exist (e.g., res_event_number 93963 EOGO, 97782 controller backup battery connector, 93697 HeartMate Touch software, 84379 Mobile Power Unit) — none related to the 2005 proxy date.",
+    "[redteam-1] Independently browsed https://pubmed.ncbi.nlm.nih.gov/39977343/ live and confirmed exact match to MDR 25860520 narratives (407933407/407933408): Hall D, Chhana RA, Yang BQ, Deych E, Sparrow CT, Rao P, Nassif ME, LaRue SJ, Schilling JD; ASAIO J. 2025 Sep 1;71(9):736-743; doi:10.1097/MAT.0000000000002402; Epub 2025 Feb 20; 761 adult LVAD patients implanted 2005-2021. Confirmed dk06_pma_first.json (133 PMA rows; earliest APPR 2017-08-23) and replayed Z3 SMT proof -> unsat. Same Wave 1 gap as DK-05: device_event parquet lacks source_type, blocking inv_time.py (lines 173-182) from automatically stratifying Literature cohort-start proxy dates."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:39977343",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39977343/",
+      "title": "The Impact of Preoperative Right Ventricular Dysfunction and Ventricular Arrhythmias on Left Ventricular Assist Device Outcomes",
+      "relevance": "Verified live on PubMed: Hall et al., ASAIO J. 2025 Sep 1;71(9):736-743 (DOI 10.1097/MAT.0000000000002402), exact source study cited in MDR 25860520 (761 primary LVAD patients, 2005-2021), explaining the 20050101 cohort-start proxy date on a P160054 (2017) HeartMate 3 MDR."
+    }
+  ],
+  "regression_test_needed": "Add source_type to the device_event parquet ETL schema, then update src/maude_verify/invariants/inv_time.py (clearance_after_event, lines 173-182) to stratify/downgrade records where source_type includes 'Literature' and mdr_text notes an approximate/estimated B3 study-window start date (same cohort-proxy mechanism as DK-05 and DK-09).",
+  "summary": "Downgraded as documented literature-MDR proxy-date reporting (same mechanism as DK-05): although Z3 replays unsat for 2005-01-01 < P160054 approval 2017-08-23 (4,617 days), MDR 25860520 is a literature-surveillance report citing verified PMID 39977343 (Hall et al., ASAIO J. 2025, 2005–2021 retrospective cohort of 761 LVAD patients: 61.1% HeartMate II, 24.2% HeartMate 3, 14.7% HeartWare). Thoratec explicitly disclosed 'SECTION B3: DATE OF EVENT IS APPROXIMATE AS THE DATA WERE COLLECTED BETWEEN JANUARY 2005 AND DECEMBER 2021.'"
+}

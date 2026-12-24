@@ -1,0 +1,42 @@
+{
+  "docket_id": "DK-24",
+  "invariant_id": "INV-SCHEMA",
+  "sub_rule": "date_added_before_received",
+  "proof_backing": "EXACT_ARITHMETIC",
+  "mdr_report_keys": [
+    "10988463"
+  ],
+  "report_numbers": [
+    "1119779-2020-01208"
+  ],
+  "verdict": "CONFIRMED_CONTRADICTION",
+  "confidence": "high",
+  "investigator_worker": "inv-3",
+  "red_team_worker": "redteam-2",
+  "verifier_worker": "verifier-2",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-24T01:45:37Z",
+  "live_api_urls": [
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"10988463\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=report_number:\"1119779-2020-01208\"&limit=20"
+  ],
+  "verbatim_evidence": [
+    "Live openFDA JSON for mdr_report_key='10988463' (report_number='1119779-2020-01208', single record in chain): date_added='20201210' < date_received='20210113' (34-day inversion). device[0].date_received='20210113', patient[0].date_received='20210113', date_of_event='20201103', date_manufacturer_received='20201118', date_report='20211026', date_changed='20261119'.",
+    "Device & report metadata: brand_name='BD RAPID DETECTION OF SARS-COV-2 VERITOR¿', manufacturer_d_name='BECTON, DICKINSON & CO. (SPARKS)', product_code='QKP', pma_pmn_number='NA' (COVID-19 EUA), event_type='Malfunction', adverse_event_flag='N', product_problem_flag='Y', source_type=['Other', 'User facility'], type_of_report=['Initial submission', 'Followup', 'Followup', 'Followup', 'Followup'].",
+    "Verbatim narrative (mdr_text_key=221582552): \"IT WAS REPORTED THAT WHILE USING BD VERITOR PLUS ANALYZER WITH BD RAPID DETECTION OF SARS-COV-2 VERITOR¿ IT SHOWS A POSITIVE RESULT ON EVERY COVID TEST PERFORMED. THERE WAS NO REPORT OF PATIENT IMPACT.\" Follow-up 327280237 references CAPA 1878253 for false-positive trend.",
+    "DuckDB cohort proof ruling out 1990s migration: mdr_report_key=10988463 lies inside the sequential date_added='20201210' batch (keys 10981130..10991545, n=8,215). Immediate neighbors 10988458..10988462 and 10988464..10988468 ALL have date_added='20201210' AND date_received='20201210'. Conversely, 10988463 is the absolute MINIMUM mdr_report_key among all 10,383 records with date_received='20210113' (range 10988463..11170243).",
+    "DuckDB year distribution of valid non-sentinel 8-digit date_added < date_received (redteam-2 corrected from inv-3's erroneous '2020:15, 2021:11, 2022:1, 2025:4, 2026:3'): 811 total rows >=1 day inversion (379 rows >=30 days matching data/prevalence_summary.json across 222 manufacturers, 19 death-related). Modern years by date_added year: 2020 (14 total; 1 >=30d, which is DK-24 itself at 34d), 2021 (9 total; 0 >=30d), 2022 (1 total; 0 >=30d), 2023-2026 (0 rows!). By date_received year for date_added >= 2020: 2020 (13), 2021 (10), 2022 (1), 2023-2026 (0)."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Tested the 1990s legacy CDRH database migration hypothesis: decisively falsified — 10988463 is a 2020 COVID-19 EUA Veritor report (date_of_event='20201103', date_manufacturer_received='20201118'), and DuckDB shows modern inversions continue through 2020–2026.",
+    "Verified CDRH ingestion order via neighboring mdr_report_key IDs: 10988458..10988468 are all 20201210/20201210 except 10988463 (20201210/20210113), which is the minimum key in the 20210113 date_received cohort — proving date_received (plus device/patient.date_received) was overwritten 34 days after initial ingestion, consistent with a follow-up update overwriting the initial receipt date.",
+    "Checked report_number='1119779-2020-01208' chain on live openFDA (total_matching=1): no separate initial record preserves 20201210.",
+    "[redteam-2] Independently verified cached dk24_event.json (10988463, date_added='20201210' < date_received='20210113', 34d inversion) and DuckDB neighbor cohort 10988458..10988468 (all 20201210/20201210 except 10988463), date_received='20210113' (n=10,383, min=10988463, max=11170243), and date_added='20201210' (n=8,215, 10981130..10991545) — conclusively proving post-ingestion overwrite of date_received (not 1990s migration).",
+    "[redteam-2] Caught & corrected inv-3's year-distribution error: queried all 27.1M rows without upper year cap and confirmed 0 inversions exist with date_added >= 20230101 (inv-3 claimed 2025:4, 2026:3, which are absent in Parquet); exact modern counts are 2020:14 (1 >=30d), 2021:9 (0 >=30d), 2022:1 (0 >=30d). Verdict CONFIRMED_CONTRADICTION upheld."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [],
+  "regression_test_needed": null,
+  "summary": "CONFIRMED_CONTRADICTION: Modern 2020/2021 CDRH ingestion timestamp inversion (NOT a 1990s legacy migration artifact) on BD Veritor SARS-CoV-2 EUA report 10988463 / 1119779-2020-01208 (false-positive malfunction, CAPA 1878253, no patient impact). Live openFDA shows date_added='20201210' < date_received='20210113' (34 days earlier), with device/patient.date_received also set to '20210113'. Sequential mdr_report_key cohort analysis proves 10988463 was ingested on 2020-12-10 alongside neighbors 10988458..10988468 (all 20201210/20201210) and is the minimum key among 10,383 records with date_received='20210113' — showing date_received was overwritten post-ingestion, likely during one of 4 follow-up submissions."
+}

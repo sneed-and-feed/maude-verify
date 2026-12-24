@@ -1,0 +1,45 @@
+{
+  "docket_id": "DK-05",
+  "invariant_id": "INV-TIME-DAG",
+  "sub_rule": "clearance_after_event",
+  "proof_backing": "Z3_SMT_UNSAT",
+  "mdr_report_keys": [
+    "50105506"
+  ],
+  "report_numbers": [
+    "2135147-2026-05263"
+  ],
+  "verdict": "DOWNGRADED_REGULATORY_EXPLAINED",
+  "confidence": "high",
+  "investigator_worker": "inv-1",
+  "red_team_worker": "redteam-1",
+  "verifier_worker": "verifier-1",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-24T01:45:08Z",
+  "live_api_urls": [
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"50105506\"&limit=10",
+    "https://api.fda.gov/device/event.json?search=report_number:\"2135147-2026-05263\"&limit=20",
+    "https://api.fda.gov/device/pma.json?search=pma_number:\"P810002\"&sort=decision_date:asc&limit=3",
+    "https://api.fda.gov/device/recall.json?search=pma_numbers:\"P810002\"&limit=10",
+    "https://api.fda.gov/device/classification.json?search=product_code:\"LWQ\"&limit=5"
+  ],
+  "verbatim_evidence": [
+    "openFDA last_updated=2026-12-09; mdr_report_key=\"50105506\", report_number=\"2135147-2026-05263\", pma_pmn_number=\"P810002\", source_type=['Literature'], event_type=\"Death\", date_of_event=\"19650401\", date_received=\"20260731\", date_report=\"20260921\", exemption_number=\"\".",
+    "Live device/pma.json (pma_number=\"P810002\", supplement_number=\"\", decision_code=\"APPR\"): decision_date=\"1982-12-17\", trade_name=\"BILEAFLET-CENTER OPENING CARDIAC VALVE\", applicant=\"ABBOTT MEDICAL\".",
+    "mdr_text[key=15805159237, Description of Event or Problem]: \"The devices included in the study were Starr-Edwards ball valve, SAM tilting-disc valve, Bjork-Shiley tilting disc valves, St. Jude Medical bileaflet valves, ATS valve, Sorin Bicarbon valve, CarboMedics valve, On-X valves, and Hall-Kaster valve.\"",
+    "mdr_text[key=15805159237, Description of Event or Problem]: \"This study included patients under 18 years of age who underwent mMVR from 01 April 1965 to 31 January 2024.\"",
+    "mdr_text[key=16305159238, Additional Manufacturer Narrative]: \"B2: Death date was estimated.B3: Event date was estimated.\"",
+    "Z3 replay witnesses/INV-TIME-DAG_clearance_after_event_50105506.smt2 -> ('unsat', ['bound_event', 'bound_clearance', 'order_clearance_le_event'])."
+  ],
+  "smt_replayed": "unsat_verified",
+  "red_team_falsification_attempts": [
+    "Checked original PMA approval date for P810002 live via openFDA device/pma.json sorted by decision_date:asc (120 total records): earliest APPR decision is indeed 1982-12-17, ruling out a missing earlier supplement.",
+    "Checked whether 19650401 is a date typo or IDE exemption: FALSE for typo/IDE — it matches verbatim '01 April 1965' (the start date of a 1965–2024 retrospective pediatric cohort covering 9 valve types including Starr-Edwards), and the manufacturer explicitly disclosed 'B2: Death date was estimated.B3: Event date was estimated.' under source_type=['Literature'].",
+    "Checked device/recall.json for pma_numbers:'P810002': 0 matching recall records.",
+    "[redteam-1] Independently verified dk05_pma_first.json (120 PMA rows; earliest APPR decision for P810002 is 1982-12-17), dk05_event.json (source_type=['Literature'], 1965-2024 cohort including Starr-Edwards valves, B2/B3 explicitly estimated), and Z3 SMT proof -> unsat. Confirmed concrete Wave 1 pipeline gap: data/parquet/device_event/ schema has NO source_type column, so inv_time.py (clearance_after_event, lines 173-182) cannot guard Literature cohort-start proxy dates without adding source_type during ETL or checking mdr_text."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [],
+  "regression_test_needed": "Add source_type (and reporter_country_code) to the device_event parquet ETL schema, then update src/maude_verify/invariants/inv_time.py (clearance_after_event, lines 173-182) to stratify/downgrade records where source_type includes 'Literature' or mdr_text documents an estimated/approximate B3 cohort-start proxy date.",
+  "summary": "Downgraded as documented literature-MDR proxy-date reporting (not pre-PMA marketing or data corruption): although Z3 replays unsat for 1965-04-01 < P810002 approval 1982-12-17 (6,469 days), MDR 50105506 is a mandatory literature-surveillance report (source_type=['Literature']) summarizing a 1965–2024 retrospective cohort of 118 pediatric mitral valve replacements across 9 valve brands (including 1960s Starr-Edwards valves). Abbott entered the cohort start date (01 April 1965) as an estimated B3 event date and explicitly documented 'B2: Death date was estimated.B3: Event date was estimated.'"
+}

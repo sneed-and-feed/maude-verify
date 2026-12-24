@@ -1,0 +1,90 @@
+{
+  "docket_id": "DK-13",
+  "invariant_id": "INV-LINK-510K",
+  "sub_rule": "post_termination_severe_cluster",
+  "proof_backing": "GRAPH_REACHABILITY",
+  "mdr_report_keys": [
+    "15537108",
+    "9268991",
+    "9187704",
+    "9036867",
+    "8947280",
+    "8927904",
+    "8899387",
+    "8852140"
+  ],
+  "report_numbers": [],
+  "verdict": "DOWNGRADED_REGULATORY_EXPLAINED",
+  "confidence": "high",
+  "investigator_worker": "inv-2",
+  "red_team_worker": "redteam-1",
+  "verifier_worker": "verifier-1",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-24T01:46:24Z",
+  "live_api_urls": [
+    "https://api.fda.gov/device/510k.json?search=k_number:\"K111210\"&limit=5",
+    "https://api.fda.gov/device/recall.json?search=k_numbers:\"K111210\"&limit=50",
+    "https://api.fda.gov/device/enforcement.json?search=recall_number:\"Z-0827-2014\"&limit=10",
+    "https://api.fda.gov/device/recall.json?search=recalling_firm:\"Tandem Diabetes\"&limit=50",
+    "https://api.fda.gov/device/event.json?search=pma_pmn_number:\"K111210\"&count=event_type.exact",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:\"15537108\"&limit=5",
+    "https://api.fda.gov/device/event.json?search=pma_pmn_number:\"K111210\"+AND+event_type:\"Death\"+AND+date_of_event:[20150101+TO+20261231]&limit=5",
+    "https://api.fda.gov/device/event.json?search=pma_pmn_number:\"K111210\"+AND+event_type:\"Death\"+AND+date_of_event:[20140924+TO+20261231]+AND+mdr_text.text:\"leak\"&limit=5",
+    "https://api.fda.gov/device/event.json?search=pma_pmn_number:\"K111210\"+AND+event_type:\"Injury\"+AND+date_of_event:[20140924+TO+20261231]+AND+mdr_text.text:\"cartridge\"+AND+mdr_text.text:\"leak\"&limit=5"
+  ],
+  "verbatim_evidence": [
+    "Live 510(k) K111210: decision_date='2011-11-09', product_code='LZG', applicant='Tandem Diabetes Care, Inc.', device_name='T:SLIM (TM) INSULIN DELIVERY SYSTEM'.",
+    "Live recall & enforcement Z-0827-2014 (res_event_number='67264'): classification='Class I', status='Terminated', recall_initiation_date='20140110', termination_date='20140923', k_numbers=['K111210'], reason_for_recall='Specific lots of insulin cartridges that are used with the T:slim Insulin Pump may be at risk for leaking.  A cartridge leak could result in the device delivering too much or too little insulin, which can lead to a serious adverse event.'",
+    "Live event_type counts for K111210 (exact match to DuckDB parquet): Malfunction=65741, Injury=28070, Death=84, Other=15, ''=5 (total=93915). DuckDB post-termination (date_of_event > '20140923'): 77 Death + 26495 Injury = 26572 severe MDRs (pre-termination: 7 Death, 1575 Injury).",
+    "Recall-defect specificity check on live openFDA: 0/77 post-termination Death MDRs match mdr_text.text:'leak' (HTTP 404 'No matches found!'), and only 52/26495 (0.20%) post-termination Injury MDRs match mdr_text.text:'cartridge' AND mdr_text.text:'leak'.",
+    "Sample post-termination Death MDR narratives: 15537108 (2022-03-28, mfg='20140101', DKA, pump not uploaded to t:connect); 4599326 (2015-02-23, 'CAUSE OF DEATH WAS DUE TO COLON CANCER, AND THE PUMP DID NOT CONTRIBUTE'); 4655983 (heart failure); 4732317 (chronic high blood glucose, unknown if wearing pump); 4764551 (unknown date/cause).",
+    "Legacy fleet / successor regulatory numbers: Tandem Diabetes Care has 16 total recalls in openFDA device/recall — the 15 post-2014 recalls are filed under newer product codes/clearances (OYC P140015; PQF; QFG K193483, K201214, K203234, K223213, K232380, K233044, K240309, K241078, K250792, K253074). DuckDB shows K111210 Death/Injury reports peaked in 2017 (9,261) and declined to 2 in 2025, with all 10 most recent severe events (2023-2025) carrying manufacture dates in 2015-2018."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Tested whether the 77 post-termination Death MDRs and 26,495 Injury MDRs represent a recurrence of Z-0827-2014's leaking-cartridge defect: falsified — 0/77 post-termination Deaths even mention 'leak' in mdr_text, and only 52/26,495 (0.20%) post-termination Injuries mention both 'cartridge' and 'leak'.",
+    "Tested whether Tandem had zero subsequent recalls after 2014: falsified at the firm/device-family level — Tandem has 15 post-2014 recalls (through 2026-10-13) filed under newer product codes (OYC/PQF/QFG) and clearances (P140015, K201214, K203234, K232380, K240309, etc.), reflecting transition from legacy LZG K111210 to ACE/iCGM insulin pumps.",
+    "Tested whether post-termination K111210 MDRs reflect continued production into the 2020s: falsified — DuckDB shows the 10 latest severe MDRs (2023-11 to 2025-04) all carry manufacture dates between 2015-10-01 and 2018-02-01 (legacy in-use hardware), and total Death/Injury volume dropped from 9,261 (2017) to 2 (2025).",
+    "[redteam-1] Independently verified K111210 in recall.parquet (only 1 Class I Terminated recall Z-0827-2014, so inv_link_510k.py Sub-rule A's latent MAX(term_date)+ANY_VALUE bug did NOT affect DK-13), cached openFDA defect-specificity queries (0/77 Death 'leak', 52/26,495 Injury 'cartridge' AND 'leak', 8,016 Injury 'cartridge'), and 10 latest severe MDRs (all mfg 2015-10-01..2018-02-01). Clarification on volume trend: 2017 peak=9,261 is by date_received (by date_of_event post-term, 2017=8,670: 14 Death + 8,656 Injury), both falling sharply to 2 in 2025."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:38740730",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38740730/",
+      "title": "Themes, Rates, and Risk of Adverse Events of the Artificial Pancreas in the United States Using MAUDE.",
+      "relevance": "Ann Biomed Eng 2024: MAUDE 2016-Aug 2023 artificial pancreas adjusted rates — Tandem 50/100k (RR 0.0225), Insulet 300/100k (RR 0.1684), Medtronic 2,771.43/100k (RR 20.7857)."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:43150839",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43150839/",
+      "title": "An Overview of Recalls in Modern Diabetes Technology in the United States.",
+      "relevance": "Diabetes Technol Ther 2026: Overview of Class I/II FDA recalls in CGMs and insulin pumps (Jan 2017-Mar 2026)."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:36724310",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36724310/",
+      "title": "Insulin Pump-Associated Adverse Events: A Qualitative Descriptive Study of Clinical Consequences and Potential Root Causes.",
+      "relevance": "Diabetes Technol Ther 2023: Qualitative template analysis of 2,429 MAUDE AEs (H1 2020) across MiniMed 670G/630G, Omnipod, Omnipod DASH, and t:slim X2; highlights manufacturer narrative variability."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:40948456",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40948456/",
+      "title": "Analysis of Adverse Events in Medical Devices for Diabetes.",
+      "relevance": "J Diabetes Sci Technol (Epub/2027 Jan): 2019-2024 MAUDE totals — 1,339,652 insulin pump, 1,624,664 CGM, 52,601 BGM notifications (compare vs ANVISA)."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:25776138",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/25776138/",
+      "title": "Insulin pump risks and benefits: a clinical appraisal of pump safety standards, adverse event reporting, and research needs: a joint statement of the European Association for the Study of Diabetes and the American Diabetes Association Diabetes Technology Working Group.",
+      "relevance": "Diabetes Care 2015 EASD/ADA joint statement on insulin pump safety standards and MAUDE AE reporting limits."
+    }
+  ],
+  "regression_test_needed": "In src/maude_verify/invariants/inv_link_510k.py (post_termination_severe_cluster, lines 165-217): (1) replace MAX(term_date) + ANY_VALUE(res_num/cfres_id/reason_for_recall) (lines 168-173) with ROW_NUMBER()/ARG_MAX so recall metadata always comes from a single row; (2) match post-termination MDR narratives against the recall's defect mode rather than all-cause MDRs on a high-volume pump K-number; and (3) link subsequent recalls under successor product codes/clearances from the same manufacturer (LZG -> OYC/PQF/QFG).",
+  "summary": "The 77 Death / 26,495 Injury MDRs post-dating Class I recall Z-0827-2014 termination (2014-09-23) on Tandem t:slim (K111210) reflect routine all-cause reporting over a large legacy insulin-pump installed base rather than an unresolved cartridge-leak recall: Z-0827-2014 targeted specific leaking cartridge lots (not pump hardware), 0/77 post-termination Deaths mention 'leak', only 52/26,495 (0.20%) Injuries mention both 'cartridge' and 'leak', Tandem has 15 newer recalls under successor OYC/PQF/QFG clearances, and K111210 severe reports fell from 9,261 (2017) to 2 (2025)."
+}

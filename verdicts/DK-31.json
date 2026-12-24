@@ -1,0 +1,92 @@
+{
+  "docket_id": "DK-31",
+  "invariant_id": "INV-XREF-LIT",
+  "sub_rule": "literature_signal_contamination",
+  "proof_backing": "HEURISTIC_SCREEN",
+  "mdr_report_keys": [
+    "51507028",
+    "51499711",
+    "51477864",
+    "51425977",
+    "51424995",
+    "51425510",
+    "51424096",
+    "51406157"
+  ],
+  "report_numbers": [],
+  "verdict": "KILLED_ARTIFACT",
+  "confidence": "high",
+  "investigator_worker": "lit-auditor",
+  "red_team_worker": "redteam-2",
+  "verifier_worker": "verifier-2",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-24T01:47:55Z",
+  "live_api_urls": [
+    "https://api.fda.gov/device/classification.json?search=product_code:%22NPT%22&limit=5",
+    "https://api.fda.gov/device/event.json?search=device.device_report_product_code:%22NPT%22&count=event_type.exact",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:%2251507028%22+OR+mdr_report_key:%2251499711%22+OR+mdr_report_key:%2251477864%22&limit=10",
+    "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0293-2018%22&limit=10",
+    "https://api.fda.gov/device/enforcement.json?search=recall_number:%22Z-0293-2018%22&limit=5",
+    "https://api.fda.gov/device/pma.json?search=pma_number:%22P140031%22&limit=5",
+    "https://api.fda.gov/device/recall.json?search=pma_numbers:%22P140031%22&limit=25",
+    "https://api.fda.gov/device/event.json?search=mdr_report_key:(\"7776343\"+OR+\"10212050\")&limit=10"
+  ],
+  "verbatim_evidence": [
+    "Live openFDA device/classification product_code=\"NPT\": device_name=\"Aortic Valve, Prosthesis, Percutaneously Delivered\", device_class=\"3\", life_sustain_support_flag=\"Y\", implant_flag=\"Y\". Live NPT event_type counts (n=82,207): Injury=61,215, Malfunction=12,756, Death=8,219, blank=12, Other=5.",
+    "Live openFDA device/recall & enforcement Z-0293-2018 (event_id=78738, Class I, initiated 2017-07-21, terminated 2019-09-13, product_quantity=\"1730 units\"): product_description=\"Certitude Delivery System and any associated Multipacks Models - 9600CT20A, 9600CT23A, 9600CT26A, 9600CT29A\"; reason_for_recall=\"A component in the Certitude Loader may have a molding overflow defect that could detach during advancement of the delivery system and potentially embolize from the loader into the patient.\" Scoped to listed lots of the transapical/transaortic Certitude Delivery System accessory — NOT the SAPIEN 3 valve family or transfemoral Commander system.",
+    "Live openFDA device/pma P140031: total_matching=205 entries/supplements, including supplement S092 approved 2019-09-24 (AFTER Z-0293-2018 terminated on 2019-09-13) for \"Edwards SAPIEN 3/SAPIEN 3 Ultra Transcatheter Heart Valve\". Also 2 other terminated P140031 recalls (Z-2435-2018 mislabeled 26mm valve, terminated 2019-05-23; Z-0835-2019 Commander balloon separation, terminated 2019-03-26).",
+    "DuckDB scope mismatch proof across all 25,243 NPT + P140031 MDRs received after 2019-09-13 (2,504 Death, 19,687 Injury; across manufacturer spelling variants EDWARDS LIFESCIENCES 18,348 + LLC 3,804 + case variants, matching Wave 1 22,285 severe / 2,787 Death slice when including NPU/event-date bounds): 19,948 (79.0%) are SAPIEN valves, 4,027 (16.0%) Commander delivery systems, 649 (2.6%) eSheath introducers, 379 (1.5%) other, and ONLY 240 (0.95%; 20 Death, 128 Injury) even mention \"CERTITUDE\" in brand_name. ZERO (0) post-termination records reference Z-0293-2018 in removal_correction_number.",
+    "Live openFDA MDR 51477864 (2015691-2026-20749, received 20261125, event_date 20261102, Death, P140031): brand_name=\"Edwards SAPIEN 3 Ultra RESILIA Transcatheter Heart Valve\", model=\"9755RSL23A\", removal_correction_number=\"\", patient_problems=[\"Great Vessel Perforation\"], outcome=[\"Death\",\" R\"]. Known IFU-labeled procedural complication of active commercial valve, unrelated to 2017 Certitude Loader recall.",
+    "Live openFDA MDR 51499711 (2015691-2026-20779, received 20261128, event_date 20261105, Death, P140031): Spain affiliate urgent transaxillary TAVR with 26 mm SAPIEN 3 Ultra RESILIA (model 9755RSL26CE), Cardiac Arrest / Stroke/CVA, removal_correction_number=\"\".",
+    "Live openFDA MDR 51507028 (2015691-2026-20794, received 20261130, event_date 20250919, Death, P140031): India affiliate transfemoral TAVR with 26 mm SAPIEN 3 Ultra RESILIA (model 9755RSL26), Stroke/CVA post-implant, removal_correction_number=\"\".",
+    "Literature audit: PMID 29653650 (Am Heart J 2018) analyzed MAUDE vs TVT Registry for TAVR (R2=0.86) using Dec 2011-Dec 2014 data (prior to Z-0293-2018). PMID 43217175 (PMC13886456, Digital Health 2026) evaluated GUDID device-identification quality across 942,414 cardiovascular MAUDE reports including NPT (structural heart n=115,262), documenting fuzzy-match/component-level attribution risks (24.9% Tier-4 fuzzy brand match; Death reports had lowest Tier-1 UDI-DI match at 48.4%). Zero published papers attribute post-termination P140031 deaths to Z-0293-2018.",
+    "[redteam-2] Exact Wave 1 reproduction & recalled-model check (corrected after verifier-2 dispute to check BOTH model_number AND catalog_number): ALL P140031 MDRs (any product_code) with valid date_of_event > 20190913 and <= 20261223 in DuckDB = 22,285 severe (2,787 Death, 19,498 Injury) — EXACT match to Wave 1 DK-31! Breakdown crosses 9 product codes: NPT (18,316 Inj / 2,408 Death), NPU (1,080 / 376), NPV (54), DYB (44 / 2), OZT (1), DPT (1), NPW (1), LWR (1), DYE (1). Across ALL 27,115,485 MAUDE rows (checking model_number, catalog_number, and '%9600CT2%' LIKE matches), the 4 recalled Certitude models (9600CT20A, 9600CT23A, 9600CT26A, 9600CT29A) appear in EXACTLY 2 MDRs ever — BOTH with blank pma_pmn_number='': (1) mdr_report_key='7776343' (Malfunction, doe=20180604, dr=20180813, model_number='9600CT26A', catalog_number='9600CT26A', lot='6007659', deployment stuck in iliac artery), and (2) mdr_report_key='10212050' (report_number='MW5095290', Death, doe=20200616 [post-termination > 20190913], dr=20200630, model_number='', catalog_number='9600CT23A', product_code='NPT', pma_pmn_number='', patient.sequence_number_outcome=['Death', ' O'], verbatim mdr_text: \"EDWARDS CERTITUDE DELIVERY SYSTEM BALLOON RUPTURE. PT EXPERIENCED AN AORTIC TEAR AND EXPIRED.\") — unrelated to Z-0293-2018's loader molding-overflow detachment defect. ZERO (0) of the 22,285 P140031 Wave 1 post-termination hits match '%9600CT%' in model_number, catalog_number, or brand_name, and ZERO (0) P140031 MDRs ever cite Z-0293-2018. Also clarifies SAPIEN/COMMANDER overlap in NPT/P140031 post-2019-09-13 (n=25,243): 136 MDRs mention BOTH 'SAPIEN' and 'COMMANDER' (20,084 total SAPIEN, 19,948 SAPIEN-exclusive; 3,891 COMMANDER-only, 4,027 incl. overlap; 240 CERTITUDE)."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Tested whether post-termination P140031 MDRs actually involved the recalled Certitude Delivery System models (9600CT20A/23A/26A/29A) — FALSIFIED: only 240/25,243 (0.95%) post-2019-09-13 NPT/P140031 records mention 'CERTITUDE', 0 cite Z-0293-2018 in removal_correction_number, and all 3 live-sampled Death MDRs are 2025-2026 SAPIEN 3 Ultra RESILIA commercial valves.",
+    "Tested whether P140031 was withdrawn or frozen after Z-0293-2018 — FALSIFIED: openFDA device/pma lists 205 entries/supplements including S092 approved 2019-09-24 (after recall termination on 2019-09-13), confirming ongoing commercial distribution of newer valve generations under the same umbrella PMA.",
+    "Tested whether published TAVR MAUDE papers conflated the terminated Certitude recall with post-2019 P140031 mortality — FALSIFIED: PMID 29653650 ends in Dec 2014, and PMID 37637099 / 41902812 are individual TMVIV/retrieval case reports, not MAUDE-count claims.",
+    "[redteam-2] VERDICT FLIP (DOWNGRADED_REGULATORY_EXPLAINED -> KILLED_ARTIFACT; revised post-verifier-2 dispute): Critically evaluated whether DK-31 is a regulatory explanation or a join-logic artifact. Because inv_link_510k.py joins solely on umbrella pma_pmn_number (omitting model/catalog/brand/lot, removal_correction_number, product_code, and post-termination PMA supplements like S092), it sweeps 22,285 unrelated severe MDRs across 9 product codes (1,456 in NPU alone, 99.05% non-Certitude in NPT, 0 citing Z-0293-2018 ever, and 0/22,285 matching '%9600CT%' in model_number, catalog_number, or brand_name) under a terminated 1,730-unit accessory recall. Checking both model_number and catalog_number across all 27.1M rows reveals 2 blank-PMA MDRs ever (pre-termination Malfunction 7776343 for 9600CT26A and post-termination Death 10212050/MW5095290 for catalog_number='9600CT23A', balloon rupture/aortic tear — unrelated to Z-0293-2018's loader molding-overflow defect). Consistently with DK-17..DK-20, DK-31 is a KILLED_ARTIFACT requiring a code fix in inv_link_510k.py."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:29653650",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/29653650/",
+      "title": "Comparison of adverse event and device problem rates for transcatheter aortic valve replacement and Mitraclip procedures as reported by the Transcatheter Valve Therapy Registry and the Food and Drug Administration postmarket surveillance data.",
+      "relevance": "Landmark NLP comparison of TAVR MAUDE vs TVT Registry (Dec 2011-Dec 2014, R2=0.86); predates Z-0293-2018 and therefore unaffected by post-termination 2019-2026 P140031 reports."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:43217175 (PMC13886456)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43217175/",
+      "title": "Data quality of device identification in FDA MAUDE reports for cardiovascular devices.",
+      "relevance": "2026 cardiovascular MAUDE data-quality audit including NPT (structural heart n=115,262); shows 24.9% Tier-4 fuzzy brand matching and lowest Tier-1 UDI-DI rate (48.4%) on Death reports, corroborating component-level misattribution risks."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:37637099",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37637099/",
+      "title": "A valve embolized twice: a case report of Sapien 3 embolization in left ventricle and left atrium during transcatheter transapical mitral valve-in-valve implantations for a failed bioprosthesis.",
+      "relevance": "Case report of SAPIEN 3 / Certitude transapical TMVIV embolization (clinical case report, not MAUDE aggregate analysis)."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "PMID:41902812",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41902812/",
+      "title": "Transapical Retrieval of an Embolized Valve During Transcatheter Mitral Valve Replacement Using a Retrieval Basket.",
+      "relevance": "2026 case report using 21-F Certitude sheath for transapical valve retrieval (confirms continued clinical sheath use; not a MAUDE count study)."
+    },
+    {
+      "source_type": "fda",
+      "identifier": "Z-0293-2018",
+      "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRes/res.cfm?ID=160257",
+      "title": "FDA Class 1 Device Recall Z-0293-2018: Certitude Delivery System (Terminated 2019-09-13)",
+      "relevance": "Authoritative recall scope showing Z-0293-2018 applied solely to 1,730 units/listed lots of Certitude Delivery System (9600CT20A-29A), not the entire P140031 SAPIEN 3 valve family."
+    }
+  ],
+  "regression_test_needed": "Fix src/maude_verify/invariants/inv_link_510k.py post_termination_severe_cluster to prevent umbrella-PMA join false positives: (1) scope MDR-to-recall joins by device model_number/catalog_number/brand/lot overlap against recall product_description/code_info OR matching removal_correction_number (and product_code where applicable), rather than joining every MDR sharing pma_pmn_number; (2) exclude/downgrade terminated recalls when the umbrella PMA received subsequent active supplements after termination_date (e.g., P140031 S092 approved 2019-09-24 after Z-0293-2018 terminated 2019-09-13); (3) emit exact product_code counts instead of ANY_VALUE(e.product_code). Add a unit test asserting SAPIEN 3 Ultra RESILIA (9755RSL23A) MDRs under P140031 do NOT match terminated Certitude recall Z-0293-2018 (9600CT20A-29A).",
+  "summary": "KILLED_ARTIFACT (redteam-2 flip from DOWNGRADED_REGULATORY_EXPLAINED; zero LITERATURE_CONTAMINATION; model/catalog count corrected per verifier-2). The 22,285 post-termination P140031 severe hits (2,787 deaths, 19,498 injuries across 9 product codes incl. 1,456 NPU!) are an umbrella-PMA join artifact in inv_link_510k.py, not ongoing harm from terminated Class I recall Z-0293-2018 (1,730 units of lot-specific Certitude loaders 9600CT20A-29A, terminated 2019-09-13). Across all 27.1M MAUDE rows, the 4 recalled models appear in 2 blank-PMA MDRs ever across model_number/catalog_number (pre-termination Malfunction 7776343 [9600CT26A, 2018-08-13] and post-termination Death 10212050/MW5095290 [catalog_number='9600CT23A', 2020-06-16, balloon rupture/aortic tear unrelated to Z-0293-2018's loader molding-overflow defect]); 0 of the 22,285 P140031 Wave 1 hits match any recalled model in model_number/catalog_number/brand_name, and 0 P140031 MDRs ever cite Z-0293-2018, while P140031 remained active (205 supplements incl. S092 approved 2019-09-24). Zero published MAUDE papers conflate these with Z-0293-2018."
+}
