@@ -1,0 +1,240 @@
+{
+  "generated_utc": "2026-12-24T01:25:46.479456+00:00",
+  "openfda_last_updated": "2026-12-23",
+  "openfda_license": "https://open.fda.gov/license/",
+  "shards_scanned": 380,
+  "total_events_scanned": 27115485,
+  "corpus_breakdown": {
+    "distinct_report_numbers": 26312541,
+    "death_events": 233515,
+    "injury_events": 9756156,
+    "malfunction_events": 16960896,
+    "min_date_received": "19911224",
+    "max_date_received": "20261130"
+  },
+  "reference_counts": {
+    "classification": 7108,
+    "510k": 177032,
+    "pma": 57721,
+    "recall": 60043,
+    "enforcement": 40821
+  },
+  "docket_size": 32,
+  "docket_tier_counts": {
+    "tier_1_z3_smt_unsat": 12,
+    "tier_2_deterministic": 12,
+    "tier_3_heuristic_screen": 8
+  },
+  "smt2_proofs_exported": 184,
+  "tiers": {
+    "tier_1_z3_smt_unsat": {
+      "INV-TIME-DAG": {
+        "proof_backing": "Z3_SMT_UNSAT",
+        "prevalence": {
+          "manufacture_after_event": {
+            "total": 24768,
+            "deaths": 118,
+            "injuries": 11475,
+            "distinct_manufacturers": 949
+          },
+          "event_after_received": {
+            "total": 18692,
+            "deaths": 363,
+            "injuries": 10860,
+            "distinct_manufacturers": 1632
+          },
+          "implant_after_explant": {
+            "total": 879,
+            "deaths": 2,
+            "injuries": 798,
+            "distinct_manufacturers": 265
+          },
+          "manufacture_after_expiration": {
+            "total": 2781,
+            "deaths": 27,
+            "injuries": 1571,
+            "distinct_manufacturers": 337
+          },
+          "clearance_after_event": {
+            "total": 23697,
+            "deaths": 1975,
+            "injuries": 11950,
+            "distinct_manufacturers": 940
+          }
+        },
+        "smt_proofs_exported": 125
+      },
+      "INV-COUNT-SMT": {
+        "proof_backing": "Z3_SMT_UNSAT",
+        "prevalence": {
+          "devices_ge_itemized": {
+            "total": 0,
+            "deaths": 0,
+            "injuries": 0,
+            "distinct_manufacturers": 0
+          },
+          "patients_ge_itemized": {
+            "total": 0,
+            "deaths": 0,
+            "injuries": 0,
+            "distinct_manufacturers": 0
+          },
+          "death_requires_patient": {
+            "total": 0,
+            "deaths": 0,
+            "injuries": 0,
+            "distinct_manufacturers": 0
+          },
+          "severe_event_requires_event_count": {
+            "total": 139248,
+            "deaths": 0,
+            "injuries": 139248,
+            "distinct_manufacturers": 10
+          },
+          "non_summary_single_event": {
+            "total": 0,
+            "deaths": 0,
+            "injuries": 0,
+            "distinct_manufacturers": 0
+          },
+          "death_requires_itemized_patient": {
+            "total": 21,
+            "deaths": 21,
+            "injuries": 0,
+            "distinct_manufacturers": 12
+          },
+          "severe_event_requires_device": {
+            "total": 3292,
+            "deaths": 224,
+            "injuries": 3068,
+            "distinct_manufacturers": 92
+          },
+          "patients_ge_deaths": {
+            "total": 0,
+            "deaths": 0,
+            "injuries": 0,
+            "distinct_manufacturers": 0
+          },
+          "chain_patients_monotone": {
+            "total": 0,
+            "deaths": 0,
+            "injuries": 0,
+            "distinct_manufacturers": 0
+          }
+        },
+        "smt_proofs_exported": 59
+      }
+    },
+    "tier_2_deterministic": {
+      "INV-RECLASS": {
+        "proof_backing": "EXACT_ARITHMETIC",
+        "prevalence": {
+          "death_to_malfunction_downgrade": {
+            "total": 33,
+            "total_rows": 92,
+            "distinct_manufacturers": 3
+          },
+          "death_to_injury_downgrade": {
+            "total": 33,
+            "total_rows": 98,
+            "distinct_manufacturers": 5
+          },
+          "injury_to_malfunction_downgrade": {
+            "total": 6378,
+            "total_rows": 22169,
+            "distinct_manufacturers": 30
+          },
+          "patient_outcome_erasure": {
+            "total": 0,
+            "total_rows": 0,
+            "distinct_manufacturers": 0
+          }
+        },
+        "smt_proofs_exported": 0
+      },
+      "INV-LINK-510K": {
+        "proof_backing": "GRAPH_REACHABILITY",
+        "prevalence": {
+          "post_termination_severe_cluster": {
+            "total": 51,
+            "deaths": 4644,
+            "injuries": 83095
+          },
+          "recalled_predicate_lineage": {
+            "total": 36,
+            "deaths": 312,
+            "injuries": 17182
+          },
+          "recall_death_zero_mdr": {
+            "total": 31,
+            "deaths": 0,
+            "injuries": 316
+          },
+          "unrecalled_death_cluster": {
+            "total": 94,
+            "deaths": 26115,
+            "injuries": 516513
+          }
+        },
+        "smt_proofs_exported": 0
+      },
+      "INV-SCHEMA": {
+        "proof_backing": "EXACT_ARITHMETIC",
+        "prevalence": {
+          "death_as_malfunction": {
+            "total": 2745,
+            "death_related": 2745,
+            "distinct_manufacturers": 627
+          },
+          "death_event_no_death_outcome": {
+            "total": 12763,
+            "death_related": 12763,
+            "distinct_manufacturers": 1025
+          },
+          "future_date": {
+            "total": 0,
+            "death_related": 0,
+            "distinct_manufacturers": 0
+          },
+          "date_added_before_received": {
+            "total": 379,
+            "death_related": 19,
+            "distinct_manufacturers": 222
+          },
+          "sentinel_date": {
+            "total": 8523,
+            "death_related": 9,
+            "distinct_manufacturers": 86
+          },
+          "malformed_pma_pmn": {
+            "total": 858131,
+            "death_related": 20078,
+            "distinct_manufacturers": 3970
+          }
+        },
+        "smt_proofs_exported": 0
+      }
+    },
+    "tier_3_heuristic_screen": {
+      "INV-CLONE": {
+        "proof_backing": "HEURISTIC_SCREEN",
+        "prevalence": {
+          "high_entropy_batch_replay": {
+            "total_clusters": 73603,
+            "total_mdrs": 1067794,
+            "total_distinct_reports": 1067438,
+            "deaths": 281,
+            "injuries": 22735
+          },
+          "high_entropy_death_replay": {
+            "total_clusters": 41,
+            "total_mdrs": 303,
+            "deaths": 281
+          }
+        },
+        "smt_proofs_exported": 0
+      }
+    }
+  },
+  "elapsed_sec": 155.25
+}

@@ -287,6 +287,49 @@ def check_count_conservation(
         has_constraints = True
 
     if (
+        event_type == "Death"
+        and number_patients_in_event is None
+        and patient_array_len == 0
+    ):
+        v_item_p0 = _add_int("itemized_patients", 0, "obs_itemized_patients")
+        solver.assert_and_track(v_item_p0 >= 1, "cons_death_requires_itemized_patient")
+        smt_assertions.append(("cons_death_requires_itemized_patient", "(>= itemized_patients 1)"))
+        has_constraints = True
+
+    if (
+        event_type in ("Death", "Injury")
+        and noe_summarized is not None
+        and noe_summarized == 0
+    ):
+        v_noe = _add_int("events_summarized", 0, "obs_events_summarized")
+        solver.assert_and_track(v_noe >= 1, "cons_severe_event_requires_event_count")
+        smt_assertions.append(("cons_severe_event_requires_event_count", "(>= events_summarized 1)"))
+        has_constraints = True
+
+    srf_norm = (summary_report_flag or "").strip().upper()
+    if srf_norm == "N" and noe_summarized is not None and noe_summarized > 1:
+        v_noe2 = _add_int("events_summarized", noe_summarized, "obs_events_summarized")
+        v_is_sum = _add_int("is_summary_report", 0, "obs_summary_flag_N")
+        solver.assert_and_track(
+            z3.Implies(v_is_sum == 0, v_noe2 <= 1),
+            "cons_non_summary_single_event",
+        )
+        smt_assertions.append(
+            ("cons_non_summary_single_event", "(=> (= is_summary_report 0) (<= events_summarized 1))")
+        )
+        has_constraints = True
+
+    if (
+        event_type in ("Death", "Injury")
+        and number_devices_in_event is None
+        and device_array_len == 0
+    ):
+        v_item_d0 = _add_int("itemized_devices", 0, "obs_itemized_devices")
+        solver.assert_and_track(v_item_d0 >= 1, "cons_severe_event_requires_device")
+        smt_assertions.append(("cons_severe_event_requires_device", "(>= itemized_devices 1)"))
+        has_constraints = True
+
+    if (
         death_outcome_count > 0
         and number_patients_in_event is not None
         and number_patients_in_event < death_outcome_count
@@ -350,6 +393,8 @@ def check_count_conservation(
             "number_patients_in_event": number_patients_in_event,
             "patient_array_len": patient_array_len,
             "death_outcome_count": death_outcome_count,
+            "summary_report_flag": summary_report_flag,
+            "noe_summarized": noe_summarized,
             "chain_patient_counts": chain_patient_counts,
             "chain_device_counts": chain_device_counts,
         },

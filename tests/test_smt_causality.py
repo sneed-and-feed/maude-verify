@@ -139,3 +139,35 @@ def test_inv_count_smt_conservation_and_chain_drop() -> None:
     assert res3.status == "unsat"
     assert w3 is not None
     assert replay_smt2(res3.smtlib2)[0] == "unsat"
+
+
+def test_inv_count_smt_noe_and_empty_arrays() -> None:
+    # Non-summary report claiming noe_summarized = 12
+    row_noe = {
+        "mdr_report_key": "90000020",
+        "event_type": "Injury",
+        "summary_report_flag": "N",
+        "noe_summarized": 12,
+        "device_array_len": 1,
+        "patient_array_len": 1,
+    }
+    res, w = evaluate_event_count_smt(row_noe)
+    assert res.status == "unsat"
+    assert res.sub_rule == "non_summary_single_event"
+    assert w is not None and w.proof_backing == "Z3_SMT_UNSAT"
+    assert replay_smt2(res.smtlib2)[0] == "unsat"
+
+    # Death report with noe_summarized = 0 and 0 itemized patients
+    row_zero_death = {
+        "mdr_report_key": "90000021",
+        "event_type": "Death",
+        "summary_report_flag": "N",
+        "noe_summarized": 0,
+        "device_array_len": 1,
+        "patient_array_len": 0,
+    }
+    res2, w2 = evaluate_event_count_smt(row_zero_death)
+    assert res2.status == "unsat"
+    assert w2 is not None
+    assert replay_smt2(res2.smtlib2)[0] == "unsat"
+

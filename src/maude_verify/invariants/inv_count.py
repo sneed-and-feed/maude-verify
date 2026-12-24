@@ -88,6 +88,26 @@ def scan_inv_count_smt(
               AND number_patients_in_event IS NOT NULL
               AND number_patients_in_event = 0
         """,
+        "severe_event_requires_event_count": """
+            WHERE event_type IN ('Death', 'Injury')
+              AND noe_summarized IS NOT NULL
+              AND noe_summarized = 0
+        """,
+        "non_summary_single_event": """
+            WHERE UPPER(TRIM(COALESCE(summary_report_flag, ''))) = 'N'
+              AND noe_summarized IS NOT NULL
+              AND noe_summarized > 1
+        """,
+        "death_requires_itemized_patient": """
+            WHERE event_type = 'Death'
+              AND number_patients_in_event IS NULL
+              AND patient_array_len = 0
+        """,
+        "severe_event_requires_device": """
+            WHERE event_type IN ('Death', 'Injury')
+              AND number_devices_in_event IS NULL
+              AND device_array_len = 0
+        """,
         "patients_ge_deaths": """
             WHERE death_outcome_count > 0
               AND number_patients_in_event IS NOT NULL

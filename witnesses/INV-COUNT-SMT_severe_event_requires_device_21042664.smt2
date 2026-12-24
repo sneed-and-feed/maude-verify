@@ -1,0 +1,8 @@
+; INV-COUNT-SMT formal QF_LIA witness for MDR 21042664 (severe_event_requires_device)
+(set-option :produce-unsat-cores true)
+(set-logic QF_LIA)
+(declare-const itemized_devices Int)
+(assert (! (= itemized_devices 0) :named obs_itemized_devices))
+(assert (! (>= itemized_devices 1) :named cons_severe_event_requires_device))
+(check-sat)
+(get-unsat-core)

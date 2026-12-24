@@ -122,12 +122,36 @@ def _parse_int(val: Any) -> int | None:
     return None
 
 
-def _download_file(url: str, dest: Path, max_retries: int = 4) -> int:
+def _download_file(
+    url: str,
+    dest: Path,
+    *,
+    session: requests.Session | None = None,
+    max_retries: int = 8,
+    max_retry_after: int = 60,
+) -> tuple[int, bool]:
     dest.parent.mkdir(parents=True, exist_ok=True)
+    client = session or requests
     last_err: Exception | None = None
+    hit_429 = False
     for attempt in range(1, max_retries + 1):
         try:
-            with requests.get(url, stream=True, timeout=(20, 180)) as resp:
+            with client.get(url, stream=True, timeout=(20, 240)) as resp:
+                if resp.status_code == 429:
+                    hit_429 = True
+                    ra_hdr = resp.headers.get("Retry-After", "")
+                    ra = int(ra_hdr) if ra_hdr.isdigit() else min(30 * attempt, 120)
+                    if ra > max_retry_after:
+                        raise RuntimeError(
+                            f"HTTP 429 Retry-After={ra}s exceeds cap ({max_retry_after}s) for {url}"
+                        )
+                    wait_sec = ra + 15
+                    print(
+                        f"  [rate-limit] 429 on {dest.name} (Retry-After={ra}s), sleeping {wait_sec}s (attempt {attempt}/{max_retries})...",
+                        flush=True,
+                    )
+                    time.sleep(wait_sec)
+                    continue
                 resp.raise_for_status()
                 total = 0
                 tmp = dest.with_suffix(dest.suffix + ".part")
@@ -137,10 +161,12 @@ def _download_file(url: str, dest: Path, max_retries: int = 4) -> int:
                             f.write(chunk)
                             total += len(chunk)
                 os.replace(tmp, dest)
-                return total
+                return total, hit_429
         except Exception as exc:
             last_err = exc
-            time.sleep(min(2**attempt, 15))
+            if "Retry-After=" in str(exc):
+                raise
+            time.sleep(min(2**attempt, 20))
     raise RuntimeError(f"Failed downloading {url} after {max_retries} attempts: {last_err}")
 
 
@@ -312,22 +338,22 @@ def _extract_event_rows(shard_id: int, results: list[dict[str, Any]]) -> pa.Tabl
     return pa.Table.from_pydict(cols, schema=EVENT_ARROW_SCHEMA)
 
 
-def _process_event_shard(
+def _convert_zip_to_parquet(
     shard_id: int,
     url: str,
-    raw_dir_str: str,
+    zip_path_str: str,
+    zip_bytes: int,
     out_dir_str: str,
 ) -> dict[str, Any]:
+    """CPU-bound worker: parse already-downloaded .json.zip -> Zstd Parquet -> unlink .zip."""
     t0 = time.monotonic()
-    raw_dir = Path(raw_dir_str)
+    zip_path = Path(zip_path_str)
     out_dir = Path(out_dir_str)
     out_dir.mkdir(parents=True, exist_ok=True)
-    zip_path = raw_dir / f"event_shard_{shard_id:04d}.json.zip"
     parquet_path = out_dir / f"shard_{shard_id:04d}.parquet"
     tmp_parquet = out_dir / f"shard_{shard_id:04d}.parquet.tmp"
 
     try:
-        zip_bytes = _download_file(url, zip_path)
         payload = _read_zip_json(zip_path)
         results = payload.get("results") or []
         row_count = len(results)
@@ -529,6 +555,7 @@ def harvest_references(manifest: dict[str, Any], force: bool = False) -> None:
     ref_dir = PARQUET_DIR / "ref"
     ref_dir.mkdir(parents=True, exist_ok=True)
     RAW_DIR.mkdir(parents=True, exist_ok=True)
+    session = requests.Session()
 
     for ep in REFERENCE_ENDPOINTS:
         out_path = ref_dir / f"{ep}.parquet"
@@ -542,7 +569,7 @@ def harvest_references(manifest: dict[str, Any], force: bool = False) -> None:
         for idx, part in enumerate(ep_info["partitions"]):
             zip_path = RAW_DIR / f"ref_{ep}_{idx:03d}.json.zip"
             try:
-                _download_file(part["file"], zip_path)
+                _download_file(part["file"], zip_path, session=session)
                 payload = _read_zip_json(zip_path)
                 all_results.extend(payload.get("results") or [])
             finally:
@@ -575,9 +602,13 @@ def harvest_references(manifest: dict[str, Any], force: bool = False) -> None:
 def harvest_event_shards(
     manifest: dict[str, Any],
     *,
-    max_shards: int = 40,
+    max_shards: int = 30,
     workers: int = 3,
+    min_interval: float = 23.0,
+    auto_wait_429: bool = False,
+    largest_first: bool = False,
 ) -> dict[str, Any]:
+    """Polite single-stream HTTP downloader feeding parallel CPU JSON->Parquet workers."""
     out_dir = PARQUET_DIR / "device_event"
     out_dir.mkdir(parents=True, exist_ok=True)
     RAW_DIR.mkdir(parents=True, exist_ok=True)
@@ -585,55 +616,112 @@ def harvest_event_shards(
     partitions = manifest["device_event"]["partitions"]
     completed: dict[str, Any] = manifest["device_event"]["completed_shards"]
 
-    pending: list[tuple[int, str, float]] = []
+    pending: list[tuple[int, str, int]] = []
     for idx, part in enumerate(partitions):
         key = str(idx)
         pq_path = out_dir / f"shard_{idx:04d}.parquet"
         if key in completed and pq_path.exists():
             continue
-        pending.append((idx, part["file"], float(part.get("size_mb", 0))))
+        pending.append((idx, part["file"], int(part.get("records", 0))))
 
     if not pending:
         print("[event] All shards already harvested!", flush=True)
         return _manifest_summary(manifest)
 
+    if largest_first:
+        pending.sort(key=lambda x: (-x[2], x[0]))
+
     batch = pending[:max_shards] if max_shards > 0 else pending
+    max_ra = 900 if auto_wait_429 else 60
     print(
-        f"[event] Harvesting {len(batch)} shards (pending={len(pending)}/{len(partitions)}, workers={workers})...",
+        f"[event] Harvesting {len(batch)} shards (pending={len(pending)}/{len(partitions)}, "
+        f"1 polite HTTP stream + {workers} CPU workers, min_interval={min_interval}s, "
+        f"auto_wait_429={auto_wait_429}, largest_first={largest_first})...",
         flush=True,
     )
 
     t_batch = time.monotonic()
-    with ProcessPoolExecutor(max_workers=workers) as ex:
-        fut_map = {
-            ex.submit(
-                _process_event_shard,
-                idx,
-                url,
-                str(RAW_DIR),
-                str(out_dir),
-            ): idx
-            for idx, url, _ in batch
-        }
-        done_in_batch = 0
-        for fut in as_completed(fut_map):
+    session = requests.Session()
+    in_flight: dict[Any, int] = {}
+    done_in_batch = 0
+
+    def _drain_completed(wait_one: bool = False) -> None:
+        nonlocal done_in_batch
+        if not in_flight:
+            return
+        ready = [f for f in list(in_flight) if f.done()]
+        if wait_one and not ready:
+            for f in as_completed(list(in_flight)):
+                ready = [f]
+                break
+        for fut in ready:
+            in_flight.pop(fut, None)
             res = fut.result()
             completed[str(res["shard_id"])] = res
             done_in_batch += 1
             _save_manifest(manifest)
-            if done_in_batch % 5 == 0 or done_in_batch == len(batch):
-                tot_done = len(completed)
-                tot_recs = sum(int(v["records"]) for v in completed.values())
-                tot_mb = sum(int(v["parquet_bytes"]) for v in completed.values()) / 1e6
+            tot_done = len(completed)
+            tot_recs = sum(int(v["records"]) for v in completed.values())
+            tot_mb = sum(int(v["parquet_bytes"]) for v in completed.values()) / 1e6
+            if done_in_batch % 5 == 0 or done_in_batch == len(batch) or done_in_batch == 1:
                 print(
                     f"  [{done_in_batch}/{len(batch)}] shard {res['shard_id']:04d} "
-                    f"({res['records']:,} recs, {res['parquet_bytes']/1e6:.1f} MB, {res['elapsed_sec']}s) "
+                    f"({res['records']:,} recs, {res['parquet_bytes']/1e6:.1f} MB, parse={res['elapsed_sec']}s) "
                     f"| cumulative: {tot_done}/{len(partitions)} shards, {tot_recs:,} recs, {tot_mb:.1f} MB",
                     flush=True,
                 )
 
+    rate_limited = False
+    cur_interval = min_interval
+    last_req_start = 0.0
+    with ProcessPoolExecutor(max_workers=workers) as ex:
+        for idx, url, _ in batch:
+            while len(in_flight) >= workers:
+                _drain_completed(wait_one=True)
+            _drain_completed(wait_one=False)
+
+            if last_req_start > 0 and cur_interval > 0:
+                since_last = time.monotonic() - last_req_start
+                if since_last < cur_interval:
+                    time.sleep(cur_interval - since_last)
+
+            zip_path = RAW_DIR / f"event_shard_{idx:04d}.json.zip"
+            last_req_start = time.monotonic()
+            try:
+                zip_bytes, hit_429 = _download_file(
+                    url,
+                    zip_path,
+                    session=session,
+                    max_retry_after=max_ra,
+                )
+                if hit_429:
+                    cur_interval = min(cur_interval + 3.0, 45.0)
+                    last_req_start = time.monotonic()
+                    print(
+                        f"  [pacing] Adapted min_interval -> {cur_interval:.1f}s after 429 recovery.",
+                        flush=True,
+                    )
+            except Exception as exc:
+                print(f"  [stop] Stopping batch cleanly at shard {idx:04d}: {exc}", flush=True)
+                rate_limited = True
+                break
+
+            fut = ex.submit(
+                _convert_zip_to_parquet,
+                idx,
+                url,
+                str(zip_path),
+                zip_bytes,
+                str(out_dir),
+            )
+            in_flight[fut] = idx
+
+        while in_flight:
+            _drain_completed(wait_one=True)
+
     print(
-        f"[event] Batch complete in {time.monotonic() - t_batch:.1f}s.",
+        f"[event] Batch finished in {time.monotonic() - t_batch:.1f}s "
+        f"(completed_in_batch={done_in_batch}, rate_limited={rate_limited}).",
         flush=True,
     )
     return _manifest_summary(manifest)
@@ -657,8 +745,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Harvest openFDA device bulk data to Zstd Parquet")
     parser.add_argument("--refs-only", action="store_true", help="Harvest only reference endpoints")
     parser.add_argument("--skip-refs", action="store_true", help="Skip reference endpoints")
-    parser.add_argument("--max-shards", type=int, default=40, help="Max event shards per run (0=all)")
-    parser.add_argument("--workers", type=int, default=3, help="Parallel worker processes")
+    parser.add_argument("--max-shards", type=int, default=30, help="Max event shards per run (0=all)")
+    parser.add_argument("--workers", type=int, default=3, help="Parallel CPU workers for JSON->Parquet")
+    parser.add_argument("--min-interval", type=float, default=23.0, help="Min seconds between download starts")
+    parser.add_argument("--auto-wait-429", action="store_true", help="Automatically sleep through Retry-After 429s")
+    parser.add_argument("--largest-first", action="store_true", help="Harvest largest shards first")
+    parser.add_argument("--initial-wait", type=int, default=0, help="Initial cooldown wait seconds before starting")
     parser.add_argument("--refresh-manifest", action="store_true", help="Refresh remote download.json")
     parser.add_argument("--summary", action="store_true", help="Print harvest summary and exit")
     args = parser.parse_args()
@@ -668,10 +760,21 @@ def main() -> None:
         print(json.dumps(_manifest_summary(manifest), indent=2))
         return
 
+    if args.initial_wait > 0:
+        print(f"[wait] Sleeping {args.initial_wait}s initial cooldown...", flush=True)
+        time.sleep(args.initial_wait)
+
     if not args.skip_refs:
         harvest_references(manifest)
     if not args.refs_only:
-        summary = harvest_event_shards(manifest, max_shards=args.max_shards, workers=args.workers)
+        summary = harvest_event_shards(
+            manifest,
+            max_shards=args.max_shards,
+            workers=args.workers,
+            min_interval=args.min_interval,
+            auto_wait_429=args.auto_wait_429,
+            largest_first=args.largest_first,
+        )
         print(json.dumps(summary, indent=2))
 
 

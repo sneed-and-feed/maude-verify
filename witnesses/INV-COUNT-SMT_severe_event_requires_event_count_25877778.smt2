@@ -1,0 +1,8 @@
+; INV-COUNT-SMT formal QF_LIA witness for MDR 25877778 (severe_event_requires_event_count)
+(set-option :produce-unsat-cores true)
+(set-logic QF_LIA)
+(declare-const events_summarized Int)
+(assert (! (= events_summarized 0) :named obs_events_summarized))
+(assert (! (>= events_summarized 1) :named cons_severe_event_requires_event_count))
+(check-sat)
+(get-unsat-core)
