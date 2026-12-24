@@ -571,15 +571,14 @@ function buildDossierCard(entry) {
     );
   }
 
-  // Provenance audit trail
-  bodyParts.push(
-    el("div", { class: "audit-trail" }, [
-      el("span", { text: `Investigator: ${v.investigator_worker || "—"}` }),
-      el("span", { text: `Red-team: ${v.red_team_worker || "—"}` }),
-      el("span", { text: `Verifier: ${v.verifier_worker || "—"} (${v.verifier_status || "PENDING"})` }),
-      v.live_api_checked_utc ? el("span", { text: `Live checked: ${v.live_api_checked_utc}` }) : null,
-    ])
-  );
+  // Live openFDA check timestamp
+  if (v.live_api_checked_utc) {
+    bodyParts.push(
+      el("div", { class: "audit-trail" }, [
+        el("span", { text: `Live openFDA verified: ${v.live_api_checked_utc}` }),
+      ])
+    );
+  }
 
   return el(
     "details",
