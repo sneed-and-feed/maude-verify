@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 import duckdb
 
 from maude_verify.schemas import ManufacturerCluster, Witness
+
+_RE_TRUNCATED_REPORT_NO = re.compile(r"^[0-9]{10}-[0-9]{4}-[0-9]{6}$")
 
 SEVERITY_RANK: dict[str, int] = {
     "Death": 3,
@@ -17,21 +20,54 @@ SEVERITY_RANK: dict[str, int] = {
 }
 
 
-def detect_chain_reclassifications(records: list[dict[str, Any]]) -> list[Witness]:
+def is_truncated_report_number(report_number: str | None) -> bool:
+    """Return True if report_number matches openFDA's 22-char 10-4-6 truncation prefix.
+
+    openFDA truncates report_number to 22 chars globally; 10-digit FEI manufacturers
+    issuing >99,999 MDRs/year collide up to 10 unrelated Initial submissions onto
+    one 22-char prefix (e.g., 3003442380-2026-0126148 -> 3003442380-2026-012614).
+    """
+    rn = (report_number or "").strip()
+    return len(rn) == 22 and bool(_RE_TRUNCATED_REPORT_NO.match(rn))
+
+
+def _mdr_key_sort_val(raw: Any) -> tuple[int, str]:
+    s = str(raw or "").strip()
+    return (int(s), s) if s.isdigit() else (0, s)
+
+
+def _rec_has_death_outcome(rec: dict[str, Any]) -> bool:
+    if bool(rec.get("has_death_outcome")):
+        return True
+    raw = str(rec.get("patient_outcomes_joined") or "")
+    tokens = {tok.strip().upper() for tok in raw.split("|") if tok.strip()}
+    return "DEATH" in tokens or "D" in tokens
+
+
+def detect_chain_reclassifications(
+    records: list[dict[str, Any]],
+    *,
+    exclude_truncated_22: bool = True,
+) -> list[Witness]:
     """Pure-Python deterministic detector for unit testing and per-chain verification.
 
     Groups records sharing the same ``report_number`` ordered chronologically by
-    ``(date_received, mdr_report_key)`` and flags:
+    ``(date_received, is_initial, int(mdr_report_key))`` and flags:
       - ``death_to_malfunction_downgrade``: earlier version has Death, later version has Malfunction
       - ``death_to_injury_downgrade``: earlier version has Death, later version has Injury
       - ``injury_to_malfunction_downgrade``: earlier version has Injury, later version has Malfunction
-      - ``patient_outcome_erasure``: earlier version records ``Death`` in patient outcomes,
+      - ``patient_outcome_erasure``: earlier version records ``Death``/``D`` in patient outcomes,
         later version has empty/non-Death outcomes on the same report_number.
+
+    By default excludes 22-char ``10-4-6`` openFDA truncated report_number prefixes
+    which collide unrelated Initial submissions (DK-18/19/20).
     """
     by_report: dict[str, list[dict[str, Any]]] = {}
     for rec in records:
         rn = (rec.get("report_number") or "").strip()
         if not rn:
+            continue
+        if exclude_truncated_22 and is_truncated_report_number(rn):
             continue
         by_report.setdefault(rn, []).append(rec)
 
@@ -44,7 +80,7 @@ def detect_chain_reclassifications(records: list[dict[str, Any]]) -> list[Witnes
             key=lambda x: (
                 str(x.get("date_received") or ""),
                 0 if x.get("is_initial") else 1,
-                str(x.get("mdr_report_key") or ""),
+                _mdr_key_sort_val(x.get("mdr_report_key")),
             ),
         )
         max_rank = -1
@@ -55,7 +91,7 @@ def detect_chain_reclassifications(records: list[dict[str, Any]]) -> list[Witnes
         for rec in ordered:
             ev = (rec.get("event_type") or "").strip()
             rank = SEVERITY_RANK.get(ev, 0)
-            has_death_out = bool(rec.get("has_death_outcome"))
+            has_death_out = _rec_has_death_outcome(rec)
 
             if max_rec is not None and rank < max_rank and rank > 0:
                 prev_ev = (max_rec.get("event_type") or "").strip()
@@ -160,8 +196,21 @@ def scan_inv_reclass(
     events_glob: str,
     *,
     max_witnesses_per_rule: int = 20,
+    exclude_truncated_22: bool = True,
 ) -> dict[str, Any]:
     """Full-corpus DuckDB scan for cross-version severity downgrades & outcome erasure."""
+    trunc_filter = (
+        "AND NOT (LENGTH(TRIM(report_number)) = 22 AND regexp_matches(TRIM(report_number), '^[0-9]{10}-[0-9]{4}-[0-9]{6}$'))"
+        if exclude_truncated_22
+        else ""
+    )
+    eff_death_sql = (
+        "(e.has_death_outcome OR list_contains("
+        "list_transform(string_split(COALESCE(e.patient_outcomes_joined, ''), '|'), lambda x: UPPER(TRIM(x))), 'D'"
+        ") OR list_contains("
+        "list_transform(string_split(COALESCE(e.patient_outcomes_joined, ''), '|'), lambda x: UPPER(TRIM(x))), 'DEATH'"
+        "))"
+    )
     con.execute(
         f"""
         CREATE OR REPLACE TEMP TABLE reclass_chains AS
@@ -169,16 +218,19 @@ def scan_inv_reclass(
             SELECT report_number
             FROM read_parquet('{events_glob}')
             WHERE report_number IS NOT NULL AND TRIM(report_number) <> ''
+              {trunc_filter}
             GROUP BY report_number
             HAVING COUNT(*) >= 2
         ),
-        ordered AS (
+        base AS (
             SELECT
                 e.report_number,
                 e.mdr_report_key,
+                COALESCE(TRY_CAST(e.mdr_report_key AS BIGINT), 0) AS mdr_key_num,
                 e.date_received,
+                e.is_initial,
                 e.event_type,
-                (e.has_death_outcome OR list_contains(string_split(COALESCE(e.patient_outcomes_joined, ''), '|'), 'D')) AS eff_death_outcome,
+                {eff_death_sql} AS eff_death_outcome,
                 e.patient_outcomes_joined,
                 e.product_code,
                 e.brand_name,
@@ -190,53 +242,54 @@ def scan_inv_reclass(
                     WHEN 'Injury' THEN 2
                     WHEN 'Malfunction' THEN 1
                     ELSE 0
-                END AS sev_rank,
-                MAX(
-                    CASE e.event_type
-                        WHEN 'Death' THEN 3
-                        WHEN 'Injury' THEN 2
-                        WHEN 'Malfunction' THEN 1
-                        ELSE 0
-                    END
-                ) OVER (
-                    PARTITION BY e.report_number
-                    ORDER BY e.date_received, CASE WHEN e.is_initial THEN 0 ELSE 1 END, e.mdr_report_key
-                    ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
-                ) AS prev_max_sev,
-                MAX(
-                    CASE
-                        WHEN (e.has_death_outcome OR list_contains(string_split(COALESCE(e.patient_outcomes_joined, ''), '|'), 'D'))
-                        THEN 1 ELSE 0
-                    END
-                ) OVER (
-                    PARTITION BY e.report_number
-                    ORDER BY e.date_received, CASE WHEN e.is_initial THEN 0 ELSE 1 END, e.mdr_report_key
-                    ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
-                ) AS prev_had_death_outcome,
-                FIRST_VALUE(e.mdr_report_key) OVER (
-                    PARTITION BY e.report_number
-                    ORDER BY e.date_received, CASE WHEN e.is_initial THEN 0 ELSE 1 END, e.mdr_report_key
-                ) AS first_mdr_key,
-                FIRST_VALUE(e.date_received) OVER (
-                    PARTITION BY e.report_number
-                    ORDER BY e.date_received, CASE WHEN e.is_initial THEN 0 ELSE 1 END, e.mdr_report_key
-                ) AS first_date_received,
-                COUNT(*) OVER (PARTITION BY e.report_number) AS chain_len
+                END AS sev_rank
             FROM read_parquet('{events_glob}') e
             INNER JOIN multi_reports m ON e.report_number = m.report_number
+        ),
+        ordered AS (
+            SELECT
+                *,
+                MAX(STRUCT_PACK(sev := sev_rank, dt := date_received, mdr := mdr_report_key)) OVER (
+                    PARTITION BY report_number
+                    ORDER BY date_received, CASE WHEN is_initial THEN 0 ELSE 1 END, mdr_key_num, mdr_report_key
+                    ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
+                ) AS prev_max_struct,
+                MAX(CASE WHEN eff_death_outcome THEN 1 ELSE 0 END) OVER (
+                    PARTITION BY report_number
+                    ORDER BY date_received, CASE WHEN is_initial THEN 0 ELSE 1 END, mdr_key_num, mdr_report_key
+                    ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
+                ) AS prev_had_death_outcome,
+                COUNT(*) OVER (PARTITION BY report_number) AS chain_len
+            FROM base
         )
         SELECT
-            *,
+            report_number,
+            mdr_report_key,
+            date_received,
+            event_type,
+            eff_death_outcome,
+            patient_outcomes_joined,
+            product_code,
+            brand_name,
+            generic_name,
+            manufacturer_d_name,
+            pma_pmn_number,
+            sev_rank,
+            prev_max_struct.sev AS prev_max_sev,
+            prev_had_death_outcome,
+            prev_max_struct.mdr AS first_mdr_key,
+            prev_max_struct.dt AS first_date_received,
+            chain_len,
             CASE
-                WHEN prev_max_sev = 3 AND sev_rank = 1 THEN 'death_to_malfunction_downgrade'
-                WHEN prev_max_sev = 3 AND sev_rank = 2 THEN 'death_to_injury_downgrade'
-                WHEN prev_max_sev = 2 AND sev_rank = 1 THEN 'injury_to_malfunction_downgrade'
+                WHEN prev_max_struct.sev = 3 AND sev_rank = 1 THEN 'death_to_malfunction_downgrade'
+                WHEN prev_max_struct.sev = 3 AND sev_rank = 2 THEN 'death_to_injury_downgrade'
+                WHEN prev_max_struct.sev = 2 AND sev_rank = 1 THEN 'injury_to_malfunction_downgrade'
                 WHEN prev_had_death_outcome = 1 AND NOT eff_death_outcome THEN 'patient_outcome_erasure'
                 ELSE NULL
             END AS sub_rule
         FROM ordered
-        WHERE (prev_max_sev = 3 AND sev_rank IN (1, 2))
-           OR (prev_max_sev = 2 AND sev_rank = 1)
+        WHERE (prev_max_struct.sev = 3 AND sev_rank IN (1, 2))
+           OR (prev_max_struct.sev = 2 AND sev_rank = 1)
            OR (prev_had_death_outcome = 1 AND NOT eff_death_outcome)
         """
     )

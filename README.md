@@ -1,6 +1,11 @@
 # `maude-verify` — Formal Forensic Audit of openFDA MAUDE
 
-A 3-wave formal-verification forensic audit of the full historical **openFDA MAUDE** medical device adverse event corpus (`device/event`, ~27.1M reports across 1991–2026) cross-linked against **openFDA `device/recall`**, **`device/enforcement`**, **`device/510k`**, **`device/pma`**, and **`device/classification`**.
+A 3-wave formal-verification forensic audit of the full historical **openFDA MAUDE** medical device adverse event corpus (`device/event`, **27,115,485** reports across `1991-12-24`..`2026-11-30`, pinned `openfda_last_updated: 2026-12-23`) cross-linked against **openFDA `device/recall`**, **`device/enforcement`**, **`device/510k`**, **`device/pma`**, and **`device/classification`**.
+
+- **Interactive Explorer (Live)**: <https://maude-verify.sneed-and-feed.workers.dev>
+- **Full Forensic Report**: [`REPORT.md`](REPORT.md)
+- **Verified Verdict Dossiers**: [`verdicts/DK-01.json`](verdicts/DK-01.json) – [`verdicts/DK-32.json`](verdicts/DK-32.json) (**32 / 32 `APPROVED`** — 8 `CONFIRMED_CORRUPTION`, 7 `CONFIRMED_CONTRADICTION`, 1 `LITERATURE_CONTAMINATION` [3 peer-reviewed papers], 10 `DOWNGRADED_REGULATORY_EXPLAINED`, 6 `KILLED_ARTIFACT`)
+- **Standalone Z3 Proofs**: [`witnesses/`](witnesses/) (**184 / 184** `QF_LIA` `.smt2` proofs independently replayed `UNSAT`)
 
 ## Strict 3-Tier Provenance Taxonomy
 

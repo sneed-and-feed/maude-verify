@@ -16,6 +16,21 @@ _RE_DEATH_NEGATED = re.compile(
     r"\b(no|zero|0|without|none|not)\s+(reported\s+|known\s+)?(patient\s+)?(reports?\s+of\s+)?(death|deaths|fatal|fatalities)",
     re.IGNORECASE,
 )
+_RE_DEATH_CONDITIONAL = re.compile(
+    r"\b(could|may|might|can|potential(?:ly)?|risk(?:s)?\s+of|lead\s+to|result\s+in|capable\s+of|hazard\s+of)\b[^.;]{0,120}\b(death|deaths|fatal|fatalities)\b",
+    re.IGNORECASE,
+)
+_RE_DEATH_AFFIRMATIVE = re.compile(
+    r"(?:\b[1-9]\d*\s+(?:patient\s+|reported\s+|associated\s+)?(?:death|deaths|fatalit(?:y|ies))\b"
+    r"|\b(?:patient|patients)\s+(?:has|have)?\s*died\b"
+    r"|\b(?:death|deaths|fatalit(?:y|ies))\s+(?:have|has|were|was)\s+(?:been\s+)?reported\b"
+    r"|\breports?\s+of\s+(?:patient\s+)?(?:death|deaths|fatalit(?:y|ies))\b)",
+    re.IGNORECASE,
+)
+_FIRM_STOPWORDS = frozenset(
+    {"INC", "LLC", "LTD", "CORP", "CORPORATION", "CO", "COMPANY", "MEDICAL", "SYSTEMS", "TECHNOLOGIES", "GROUP", "THE", "USA", "US", "GMBH", "AG", "SA", "BV", "INTL", "INTERNATIONAL", "HEALTHCARE", "PRODUCTS", "DEVICES"}
+)
+_RE_MODEL_TOKEN = re.compile(r"\b(?=[A-Z0-9-]*[A-Z])(?=[A-Z0-9-]*[0-9])[A-Z0-9]{5,14}\b")
 
 
 def normalize_pma_pmn(raw: str | None) -> str | None:
@@ -29,13 +44,71 @@ def normalize_pma_pmn(raw: str | None) -> str | None:
 
 
 def recall_cites_death(reason: str | None) -> bool:
-    """Return True if recall reason positively cites patient death(s) without negation."""
+    """Return True if recall reason affirmatively cites actual reported patient death(s).
+
+    Excludes explicit negations ('no reported deaths', '0 deaths') AND conditional/
+    hypothetical risk language ('could result in serious injury or death', 'may cause death')
+    unless affirmative reported-death phrasing is also present (DK-17 regression fix).
+    """
     if not reason:
         return False
     if not _RE_DEATH_CITED.search(reason):
         return False
     if _RE_DEATH_NEGATED.search(reason):
         return False
+    if _RE_DEATH_CONDITIONAL.search(reason) and not _RE_DEATH_AFFIRMATIVE.search(reason):
+        return False
+    return True
+
+
+def firms_match(firm_a: str | None, firm_b: str | None) -> bool:
+    """Return True if two FDA firm/applicant strings share at least one distinctive token (DK-16)."""
+    if not firm_a or not firm_b:
+        return False
+    toks_a = {
+        t for t in re.findall(r"[A-Z0-9]+", firm_a.upper()) if len(t) >= 3 and t not in _FIRM_STOPWORDS
+    }
+    toks_b = {
+        t for t in re.findall(r"[A-Z0-9]+", firm_b.upper()) if len(t) >= 3 and t not in _FIRM_STOPWORDS
+    }
+    return bool(toks_a & toks_b)
+
+
+def event_matches_recall_scope(
+    event: dict[str, Any],
+    recall: dict[str, Any],
+) -> bool:
+    """Guard umbrella-PMA joins by checking product_code and recalled model/catalog scope (DK-31).
+
+    Returns False when:
+      1. Both recall and event have non-empty product_code and they differ, OR
+      2. Recall specifies explicit alphanumeric model/catalog identifiers in
+         ``product_description``/``code_info`` AND the event has a non-empty
+         ``model_number`` or ``catalog_number`` that does not overlap (unless
+         ``removal_correction_number`` explicitly matches the recall number).
+    """
+    rec_num = (recall.get("recall_number") or recall.get("product_res_number") or "").strip().upper()
+    ev_rem = (event.get("removal_correction_number") or "").strip().upper()
+    if rec_num and ev_rem and rec_num in ev_rem:
+        return True
+
+    rec_pc = (recall.get("product_code") or "").strip().upper().rstrip("-")
+    ev_pc = (event.get("product_code") or "").strip().upper().rstrip("-")
+    if rec_pc and ev_pc and rec_pc != ev_pc:
+        return False
+
+    recall_text = f"{recall.get('product_description') or ''} {recall.get('code_info') or ''}".upper()
+    recall_models = {
+        m for m in _RE_MODEL_TOKEN.findall(recall_text) if not _RE_VALID_PMN.match(m)
+    }
+    ev_models = {
+        v.strip().upper()
+        for v in (event.get("model_number"), event.get("catalog_number"))
+        if v and str(v).strip()
+    }
+    if recall_models and ev_models and not (recall_models & ev_models):
+        return False
+
     return True
 
 
@@ -159,23 +232,34 @@ def scan_inv_link_510k(
 
     # Sub-rule A: Post-termination active Death/Injury clusters after Class I recall termination
     # with zero newer recall initiated after term_date for that exact doc_num.
+    # Uses ROW_NUMBER() so recall metadata strictly comes from one recall row (DK-13/14/16)
+    # and constrains by recall product_code when present to curb umbrella-PMA leaks (DK-31).
     con.execute(
         f"""
         CREATE OR REPLACE TEMP TABLE post_term_clusters AS
-        WITH class1_term AS (
+        WITH class1_term_ranked AS (
             SELECT
                 doc_num,
-                MAX(term_date) AS last_term_date,
-                MAX(init_date) AS last_init_date,
-                ANY_VALUE(res_num) AS recall_number,
-                ANY_VALUE(cfres_id) AS cfres_id,
-                ANY_VALUE(recalling_firm) AS recalling_firm,
-                ANY_VALUE(reason_for_recall) AS reason_for_recall
+                term_date AS last_term_date,
+                init_date AS last_init_date,
+                res_num AS recall_number,
+                cfres_id,
+                recalling_firm,
+                product_code AS recall_product_code,
+                reason_for_recall,
+                ROW_NUMBER() OVER (
+                    PARTITION BY doc_num
+                    ORDER BY term_date DESC, init_date DESC, res_num DESC, cfres_id DESC
+                ) AS rn
             FROM recall_keys
             WHERE recall_class = 'Class I'
               AND recall_status = 'Terminated'
               AND LENGTH(term_date) = 8
-            GROUP BY doc_num
+        ),
+        class1_term AS (
+            SELECT * EXCLUDE (rn)
+            FROM class1_term_ranked
+            WHERE rn = 1
         ),
         newer_recalls AS (
             SELECT doc_num, MAX(init_date) AS max_any_init_date
@@ -200,7 +284,7 @@ def scan_inv_link_510k(
             SUM(CASE WHEN e.event_type = 'Death' THEN 1 ELSE 0 END)::BIGINT AS post_term_deaths,
             SUM(CASE WHEN e.event_type = 'Injury' THEN 1 ELSE 0 END)::BIGINT AS post_term_injuries,
             MAX(e.date_of_event) AS latest_event_date,
-            ANY_VALUE(e.product_code) AS product_code,
+            COALESCE(NULLIF(r.recall_product_code, ''), ANY_VALUE(e.product_code)) AS product_code,
             ANY_VALUE(e.brand_name) AS brand_name,
             ANY_VALUE(e.generic_name) AS generic_name,
             ANY_VALUE(e.manufacturer_d_name) AS manufacturer_d_name,
@@ -208,11 +292,16 @@ def scan_inv_link_510k(
         FROM no_new_recall r
         INNER JOIN read_parquet('{events_glob}') e
             ON UPPER(TRIM(e.pma_pmn_number)) = r.doc_num
+           AND (
+               r.recall_product_code IS NULL
+               OR TRIM(r.recall_product_code) = ''
+               OR UPPER(TRIM(COALESCE(e.product_code, ''))) = UPPER(TRIM(r.recall_product_code))
+           )
         WHERE e.event_type IN ('Death', 'Injury')
           AND LENGTH(e.date_of_event) = 8
           AND e.date_of_event > r.last_term_date
           AND e.date_of_event <= '20261223'
-        GROUP BY 1, 2, 3, 4, 5, 6
+        GROUP BY 1, 2, 3, 4, 5, 6, r.recall_product_code
         HAVING COUNT(*) >= 10
         """
     )
@@ -311,7 +400,8 @@ def scan_inv_link_510k(
     # Sub-rule B: Recalled-predicate / successor 510(k) lineage reachability
     # Same (applicant, product_code) where predecessor k_pred suffered Class I recall
     # and successor k_succ cleared later under same applicant & product_code accumulates severe MDRs
-    # without itself having a Class I recall.
+    # without itself having a Class I recall. Uses ROW_NUMBER() to draw all predicate recall
+    # fields from one single recall row (fixing DK-16 MIN/ANY_VALUE stitching bug).
     con.execute(
         f"""
         CREATE OR REPLACE TEMP TABLE recalled_lineage AS
@@ -329,7 +419,7 @@ def scan_inv_link_510k(
               AND LENGTH(REPLACE(COALESCE(decision_date, ''), '-', '')) = 8
         ),
         class1_k AS (
-            SELECT DISTINCT doc_num AS k_number, res_num, init_date, reason_for_recall
+            SELECT DISTINCT doc_num AS k_number, res_num, init_date, recalling_firm, reason_for_recall
             FROM recall_keys
             WHERE recall_class = 'Class I' AND doc_num LIKE 'K%'
         ),
@@ -341,21 +431,27 @@ def scan_inv_link_510k(
                 k.decision_date AS pred_decision_date,
                 c.res_num AS pred_recall_number,
                 c.init_date AS pred_recall_date,
+                c.recalling_firm AS pred_recalling_firm,
                 c.reason_for_recall AS pred_recall_reason
             FROM k_clean k
             INNER JOIN class1_k c ON k.k_number = c.k_number
         ),
-        succ AS (
+        succ_ranked AS (
             SELECT
                 s.k_number AS succ_k,
                 s.applicant,
                 s.product_code,
                 s.device_name AS succ_device_name,
                 s.decision_date AS succ_decision_date,
-                MIN(p.pred_k) AS pred_k,
-                MIN(p.pred_recall_number) AS pred_recall_number,
-                MIN(p.pred_recall_date) AS pred_recall_date,
-                ANY_VALUE(p.pred_recall_reason) AS pred_recall_reason
+                p.pred_k,
+                p.pred_recall_number,
+                p.pred_recall_date,
+                p.pred_recalling_firm,
+                p.pred_recall_reason,
+                ROW_NUMBER() OVER (
+                    PARTITION BY s.k_number
+                    ORDER BY p.pred_recall_date ASC, p.pred_k ASC, p.pred_recall_number ASC
+                ) AS rn
             FROM k_clean s
             INNER JOIN pred_recalled p
                 ON s.applicant = p.applicant
@@ -364,7 +460,11 @@ def scan_inv_link_510k(
                AND s.decision_date > p.pred_recall_date
             LEFT JOIN class1_k own_c1 ON s.k_number = own_c1.k_number
             WHERE own_c1.k_number IS NULL
-            GROUP BY 1, 2, 3, 4, 5
+        ),
+        succ AS (
+            SELECT * EXCLUDE (rn)
+            FROM succ_ranked
+            WHERE rn = 1
         )
         SELECT
             s.*,
@@ -382,28 +482,22 @@ def scan_inv_link_510k(
         """
     )
 
-    agg_b = con.execute(
+    rows_b_raw = con.execute(
         """
-        SELECT COUNT(*)::BIGINT, COALESCE(SUM(death_mdrs), 0)::BIGINT,
-               COALESCE(SUM(injury_mdrs), 0)::BIGINT
-        FROM recalled_lineage
-        """
-    ).fetchone()
-    prevalence["recalled_predicate_lineage"] = {
-        "total": int(agg_b[0] or 0),
-        "deaths": int(agg_b[1] or 0),
-        "injuries": int(agg_b[2] or 0),
-    }
-
-    rows_b = con.execute(
-        f"""
         SELECT *
         FROM recalled_lineage
         ORDER BY death_mdrs DESC, injury_mdrs DESC
-        LIMIT {max_witnesses_per_rule}
         """
     ).fetchall()
-    for r in rows_b:
+    # Enforce firm/applicant overlap to block cross-linked third-party vendor recalls (DK-16)
+    rows_b_filtered = [r for r in rows_b_raw if not r[8] or firms_match(r[1], r[8])]
+    prevalence["recalled_predicate_lineage"] = {
+        "total": len(rows_b_filtered),
+        "deaths": sum(int(r[11]) for r in rows_b_filtered),
+        "injuries": sum(int(r[12]) for r in rows_b_filtered),
+    }
+
+    for r in rows_b_filtered[:max_witnesses_per_rule]:
         (
             succ_k,
             applicant,
@@ -413,6 +507,7 @@ def scan_inv_link_510k(
             pred_k,
             pred_rec,
             pred_rec_dt,
+            _pred_firm,
             pred_reason,
             tot_mdrs,
             deaths,

@@ -173,7 +173,11 @@ def scan_inv_schema(
     """Full-corpus DuckDB scan for INV-SCHEMA pipeline & metadata corruptions."""
     sentinel_sql = ", ".join(f"'{s}'" for s in sorted(SENTINEL_DATES))
     has_death_expr = (
-        "(has_death_outcome = TRUE OR list_contains(string_split(COALESCE(patient_outcomes_joined, ''), '|'), 'D'))"
+        "(has_death_outcome = TRUE OR list_contains("
+        "list_transform(string_split(COALESCE(patient_outcomes_joined, ''), '|'), lambda x: UPPER(TRIM(x))), 'D'"
+        ") OR list_contains("
+        "list_transform(string_split(COALESCE(patient_outcomes_joined, ''), '|'), lambda x: UPPER(TRIM(x))), 'DEATH'"
+        "))"
     )
 
     sub_queries: dict[str, tuple[str, float]] = {

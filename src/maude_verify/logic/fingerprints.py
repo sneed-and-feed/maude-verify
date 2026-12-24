@@ -20,7 +20,19 @@ _BOILERPLATE_SUBSTRINGS: tuple[str, ...] = (
     "manufacturer has not received the device",
     "no patient injury reported",
     "no further information is available",
+    # 21 CFR 803.52(f)(11)(iii) preventive-maintenance / servicing boilerplate (DK-27/DK-29)
+    "per 803 52 f 11 iii",
+    "21 cfr 803 52 f 11 iii",
+    "planned preventive maintenance or recall remediation service event",
+    "there was no reported patient involvement",
+    "routine preventive maintenance",
 )
+
+_BRAND_SYNONYMS: dict[str, str] = {
+    "UNK": "UNKNOWN",
+    "N/A": "UNKNOWN",
+    "NA": "UNKNOWN",
+}
 
 MIN_NARRATIVE_CHARS = 180
 MIN_UNIQUE_TOKENS = 22
@@ -58,6 +70,12 @@ def is_high_entropy_narrative(norm_text: str) -> bool:
         return False
     if shannon_char_entropy(norm_text) < MIN_SHANNON_ENTROPY:
         return False
+    # Reject 21 CFR 803.52(f)(11)(iii) servicing remediation boilerplate directly (DK-27/DK-29)
+    if (
+        "803 52 f 11 iii" in norm_text
+        or "planned preventive maintenance or recall remediation service event" in norm_text
+    ):
+        return False
     # Reject narratives that are overwhelmingly boilerplate
     stripped = norm_text
     for phrase in _BOILERPLATE_SUBSTRINGS:
@@ -91,13 +109,18 @@ def compute_clone_fingerprint(
     narrative: str | None,
     summary_report_flag: str | None = None,
     noe_summarized: int | str | None = None,
+    device_date_of_manufacturer: str | None = None,
+    udi_di: str | None = None,
+    product_problems: str | None = None,
 ) -> tuple[str | None, str | None]:
     """Compute (narrative_hash, composite_clone_key) or (None, None) if guarded out.
 
     Pre-guards:
       - Excludes ASR / VMSR summary reports (summary_report_flag == 'Y' or noe_summarized > 1).
-      - Excludes short / low-entropy / boilerplate narratives (<180 chars, <22 unique tokens,
-        Shannon entropy < 3.6 bits).
+      - Excludes short / low-entropy / boilerplate / 21 CFR 803.52(f)(11)(iii) servicing narratives.
+      - Normalizes brand synonyms ('UNK' -> 'UNKNOWN') to prevent clone-cluster fragmentation (DK-25).
+      - Incorporates optional unit-distinguishing fields (device_date_of_manufacturer, udi_di,
+        product_problems) when present so distinct serviced hardware units are not conflated (DK-27/29).
       - Requires non-empty manufacturer_name and date_of_event.
     """
     if is_summary_report(summary_report_flag, noe_summarized):
@@ -108,13 +131,20 @@ def compute_clone_fingerprint(
         return None, None
 
     mfr = (manufacturer_name or "").strip().upper()
-    brand = (brand_name or "").strip().upper()
+    raw_brand = (brand_name or "").strip().upper()
+    brand = _BRAND_SYNONYMS.get(raw_brand, raw_brand)
     doe = (date_of_event or "").strip()
     lm = (lot_or_model or "").strip().upper()
     if not mfr or not doe:
         return None, None
 
     narr_hash = hashlib.blake2b(norm.encode("utf-8"), digest_size=12).hexdigest()
-    comp_raw = f"{mfr}|{brand}|{doe}|{lm}|{narr_hash}"
+    parts = [mfr, brand, doe, lm, narr_hash]
+    dom = (device_date_of_manufacturer or "").strip()
+    udi = (udi_di or "").strip().upper()
+    pprob = (product_problems or "").strip().upper()
+    if dom or udi or pprob:
+        parts.extend([dom, udi, pprob])
+    comp_raw = "|".join(parts)
     comp_hash = hashlib.blake2b(comp_raw.encode("utf-8"), digest_size=12).hexdigest()
     return narr_hash, comp_hash

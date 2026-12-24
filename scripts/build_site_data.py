@@ -30,9 +30,12 @@ def build_site_data(output_path: Path | None = None) -> Path:
     )
 
     verdicts_by_id: dict[str, Any] = {}
+    verdict_breakdown: dict[str, int] = {}
     for vf in sorted(VERDICTS_DIR.glob("DK-*.json")):
         v = json.loads(vf.read_text(encoding="utf-8"))
         verdicts_by_id[v["docket_id"]] = v
+        label = str(v.get("verdict") or "UNKNOWN")
+        verdict_breakdown[label] = verdict_breakdown.get(label, 0) + 1
 
     enriched_cases: list[dict[str, Any]] = []
     for entry in docket:
@@ -57,9 +60,13 @@ def build_site_data(output_path: Path | None = None) -> Path:
         "prevalence": prevalence,
         "manufacturer_clusters": clusters[:40],
         "verdict_count": len(verdicts_by_id),
+        "verdict_breakdown": dict(sorted(verdict_breakdown.items())),
         "cases": enriched_cases,
     }
-    target.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    target.write_text(
+        json.dumps(payload, separators=(",", ":"), ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
     return target
 
 

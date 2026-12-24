@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>try{const s=localStorage.getItem("color-scheme");if(s==="light"||s==="dark")document.querySelector('meta[name="color-scheme"]').content=s;}catch{}</script>
+  <meta name="description" content="Formal-verification forensic audit of 27,115,485 FDA MAUDE medical device adverse event reports (1991–2026) with standalone Z3 SMT-LIB2 proofs and 32 independently verified dossiers.">
+  <title>maude-verify · Formal-Verification Forensic Audit of FDA MAUDE</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <a href="#main-content" class="brand">
+        <span class="brand-mark" aria-hidden="true">§</span>
+        <span class="brand-name">maude-verify</span>
+      </a>
+      <nav aria-label="Primary sections" class="primary-nav">
+        <ul>
+          <li><a href="#prevalence">3-Tier Prevalence</a></li>
+          <li><a href="#dossiers">32 Dossiers</a></li>
+          <li><a href="#literature">Literature</a></li>
+          <li><a href="#clusters">Clusters</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a href="https://github.com/sneed-and-feed/maude-verify" rel="noopener noreferrer" class="btn-secondary github-link" aria-label="View maude-verify source code on GitHub">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+            <path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.35 9.35 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.27 10.27 0 0 0 22 12.26C22 6.58 17.52 2 12 2z"/>
+          </svg>
+          <span class="github-label">GitHub</span>
+        </a>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle color theme">
+          <span class="theme-option theme-to-dark">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <span>Dark</span>
+          </span>
+          <span class="theme-option theme-to-light">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <span>Light</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="hero" aria-labelledby="main-content">
+      <p class="eyebrow">
+        <span>openFDA Snapshot <time id="snapshot-date" datetime="2026-12-23">2026-12-23</time></span>
+        <span aria-hidden="true">·</span>
+        <span>380 / 380 Shards</span>
+        <span aria-hidden="true">·</span>
+        <span>32 / 32 Verdicts APPROVED</span>
+      </p>
+      <h1 id="main-content" tabindex="-1">Formal-Verification Forensic Audit of FDA MAUDE (1991–2026)</h1>
+      <p class="hero-lead">
+        Full-corpus audit of <strong id="hero-total-events">27,115,485</strong> medical device adverse event reports cross-linked against
+        510(k), PMA, Recall, Enforcement, and Classification tables — combining standalone <strong>Z3 <code>QF_LIA</code></strong>
+        contradiction proofs, deterministic relational checks, adversarial red-teaming, and independent cross-model verification.
+      </p>
+
+      <div class="kpi-grid" id="kpi-grid" aria-label="Audit summary metrics">
+        <article class="kpi-card">
+          <span class="kpi-label">MAUDE Corpus Scanned</span>
+          <strong class="kpi-value" id="kpi-corpus">27,115,485</strong>
+          <span class="kpi-sub" id="kpi-corpus-sub">233,515 Death · 9.76M Injury · 16.96M Malf</span>
+        </article>
+        <article class="kpi-card kpi-alert">
+          <span class="kpi-label">Confirmed Audit Findings</span>
+          <strong class="kpi-value" id="kpi-confirmed">16 / 32</strong>
+          <span class="kpi-sub" id="kpi-confirmed-sub">8 Corruption · 7 Contradiction · 1 Lit Contamination</span>
+        </article>
+        <article class="kpi-card kpi-muted">
+          <span class="kpi-label">Regulatory Explained</span>
+          <strong class="kpi-value" id="kpi-regulatory">10 / 32</strong>
+          <span class="kpi-sub">Literature proxies, servicing &amp; FDA migrations</span>
+        </article>
+        <article class="kpi-card kpi-killed">
+          <span class="kpi-label">Killed Detector Artifacts</span>
+          <strong class="kpi-value" id="kpi-killed">6 / 32</strong>
+          <span class="kpi-sub">Fixed &amp; regression-tested in Wave 3</span>
+        </article>
+        <article class="kpi-card kpi-proof">
+          <span class="kpi-label">Z3 SMT-LIB2 Proofs</span>
+          <strong class="kpi-value" id="kpi-smt">184 / 184</strong>
+          <span class="kpi-sub">100% independently replayed UNSAT</span>
+        </article>
+      </div>
+
+      <aside class="provenance-banner" aria-label="Three-tier provenance methodology">
+        <strong>Strict 3-Tier Provenance Separation:</strong>
+        Counts are never blended or summed across tiers —
+        <span class="tier-pill tier-1">Tier 1 · Z3_SMT_UNSAT</span> (formal <code>QF_LIA</code> proofs),
+        <span class="tier-pill tier-2">Tier 2 · Deterministic</span> (<code>GRAPH_REACHABILITY</code> &amp; <code>EXACT_ARITHMETIC</code>), and
+        <span class="tier-pill tier-3">Tier 3 · Heuristic Screen</span> (<code>HEURISTIC_SCREEN</code> requiring adjudication).
+      </aside>
+    </section>
+
+    <section id="prevalence" class="section-block" aria-labelledby="prevalence-heading">
+      <div class="section-head">
+        <h2 id="prevalence-heading">Three-Tier Corpus Prevalence</h2>
+        <p class="section-desc">
+          Click any column header to sort within each provenance tier. Tables remain strictly separated so formal Z3 proofs, deterministic checks, and heuristic screens are never conflated.
+        </p>
+      </div>
+
+      <div class="tier-tables-stack">
+        <div class="tier-panel">
+          <div class="tier-panel-head">
+            <span class="tier-pill tier-1">Tier 1 · Z3_SMT_UNSAT</span>
+            <h3>Formal Temporal &amp; Count Conservation Proofs (<code>QF_LIA</code>)</h3>
+          </div>
+          <div tabindex="0" role="region" aria-labelledby="caption-t1" class="table-wrapper">
+            <table id="table-tier1" class="data-table sortable-table">
+              <caption id="caption-t1" class="visually-hidden">Tier 1 Z3 SMT UNSAT prevalence by invariant and sub-rule</caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-type="text"><button type="button" commandfor="table-tier1" command="--sort" aria-description="Sortable">Invariant</button></th>
+                  <th scope="col" data-type="text"><button type="button" commandfor="table-tier1" command="--sort" aria-description="Sortable">Sub-Rule</button></th>
+                  <th scope="col" data-type="number" class="num"><button type="button" commandfor="table-tier1" command="--sort" aria-description="Sortable">Flagged</button></th>
+                  <th scope="col" data-type="number" class="num"><button type="button" commandfor="table-tier1" command="--sort" aria-description="Sortable">Deaths</button></th>
+                  <th scope="col" data-type="number" class="num"><button type="button" commandfor="table-tier1" command="--sort" aria-description="Sortable">Injuries</button></th>
+                  <th scope="col" data-type="number" class="num"><button type="button" commandfor="table-tier1" command="--sort" aria-description="Sortable">Distinct Mfrs</button></th>
+                </tr>
+              </thead>
+              <tbody id="tbody-tier1">
+                <tr><td colspan="6" class="loading-cell">Loading Tier 1 prevalence…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="tier-panel">
+          <div class="tier-panel-head">
+            <span class="tier-pill tier-2">Tier 2 · Deterministic</span>
+            <h3>Cross-Table Recall/510(k) Reachability, Reclassification &amp; Schema Checks</h3>
+          </div>
+          <div tabindex="0" role="region" aria-labelledby="caption-t2" class="table-wrapper">
+            <table id="table-tier2" class="data-table sortable-table">
+              <caption id="caption-t2" class="visually-hidden">Tier 2 deterministic prevalence by invariant and sub-rule</caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-type="text"><button type="button" commandfor="table-tier2" command="--sort" aria-description="Sortable">Invariant</button></th>
+                  <th scope="col" data-type="text"><button type="button" commandfor="table-tier2" command="--sort" aria-description="Sortable">Sub-Rule</button></th>
+                  <th scope="col" data-type="text"><button type="button" commandfor="table-tier2" command="--sort" aria-description="Sortable">Backing</button></th>
+                  <th scope="col" data-type="number" class="num"><button type="button" commandfor="table-tier2" command="--sort" aria-description="Sortable">Raw Hits</button></th>
+                  <th scope="col" data-type="number" class="num"><button type="button" commandfor="table-tier2" command="--sort" aria-description="Sortable">Death-Related</button></th>
+                  <th scope="col" data-type="number" class="num"><button type="button" commandfor="table-tier2" command="--sort" aria-description="Sortable">Injuries / Mfrs</button></th>
+                </tr>
+              </thead>
+              <tbody id="tbody-tier2">
+                <tr><td colspan="6" class="loading-cell">Loading Tier 2 prevalence…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="tier-panel">
+          <div class="tier-panel-head">
+            <span class="tier-pill tier-3">Tier 3 · Heuristic Screen</span>
+            <h3>High-Entropy Narrative Clone &amp; Replay Screens</h3>
+          </div>
+          <div tabindex="0" role="region" aria-labelledby="caption-t3" class="table-wrapper">
+            <table id="table-tier3" class="data-table sortable-table">
+              <caption id="caption-t3" class="visually-hidden">Tier 3 heuristic screen prevalence</caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-type="text"><button type="button" commandfor="table-tier3" command="--sort" aria-description="Sortable">Invariant</button></th>
+                  <th scope="col" data-type="text"><button type="button" commandfor="table-tier3" command="--sort" aria-description="Sortable">Sub-Rule</button></th>
+                  <th scope="col" data-type="number" class="num"><button type="button" commandfor="table-tier3" command="--sort" aria-description="Sortable">Clusters</button></th>
+                  <th scope="col" data-type="number" class="num"><button type="button" commandfor="table-tier3" command="--sort" aria-description="Sortable">Total MDRs</button></th>
+                  <th scope="col" data-type="number" class="num"><button type="button" commandfor="table-tier3" command="--sort" aria-description="Sortable">Deaths</button></th>
+                  <th scope="col" data-type="number" class="num"><button type="button" commandfor="table-tier3" command="--sort" aria-description="Sortable">Injuries</button></th>
+                </tr>
+              </thead>
+              <tbody id="tbody-tier3">
+                <tr><td colspan="6" class="loading-cell">Loading Tier 3 prevalence…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="dossiers" class="section-block" aria-labelledby="dossiers-heading">
+      <div class="section-head">
+        <h2 id="dossiers-heading">32 Independently Verified Forensic Dossiers</h2>
+        <p class="section-desc">
+          All 32 dossiers start collapsed for compact scanning and remain natively findable. Expand any case to inspect verbatim openFDA evidence, adversarial red-team attempts, standalone Z3 <code>.smt2</code> proofs, verified PubMed/PMC/DOI links, or run a live browser query against <code>api.fda.gov</code>.
+        </p>
+      </div>
+
+      <search class="filter-bar">
+        <form id="filter-form" class="filter-grid">
+          <div class="field field-grow">
+            <label for="filter-query">Search dossiers</label>
+            <input type="search" id="filter-query" placeholder="DK-32, Straumann, 51134539, CareFusion, P140031, PMID…">
+          </div>
+          <div class="field">
+            <label for="filter-tier">Tier</label>
+            <select id="filter-tier">
+              <option value="all">All tiers (32)</option>
+              <option value="1">Tier 1 · Z3 SMT (12)</option>
+              <option value="2">Tier 2 · Deterministic (12)</option>
+              <option value="3">Tier 3 · Heuristic (8)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filter-verdict">Verdict</label>
+            <select id="filter-verdict">
+              <option value="all">All verdicts</option>
+              <option value="CONFIRMED_CORRUPTION">Confirmed Corruption (8)</option>
+              <option value="CONFIRMED_CONTRADICTION">Confirmed Contradiction (7)</option>
+              <option value="LITERATURE_CONTAMINATION">Literature Contamination (1)</option>
+              <option value="DOWNGRADED_REGULATORY_EXPLAINED">Regulatory Explained (10)</option>
+              <option value="KILLED_ARTIFACT">Killed Artifact (6)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filter-invariant">Invariant</label>
+            <select id="filter-invariant">
+              <option value="all">All invariants</option>
+              <option value="INV-TIME-DAG">INV-TIME-DAG</option>
+              <option value="INV-COUNT-SMT">INV-COUNT-SMT</option>
+              <option value="INV-LINK-510K">INV-LINK-510K</option>
+              <option value="INV-RECLASS">INV-RECLASS</option>
+              <option value="INV-SCHEMA">INV-SCHEMA</option>
+              <option value="INV-CLONE">INV-CLONE</option>
+              <option value="INV-XREF-LIT">INV-XREF-LIT</option>
+            </select>
+          </div>
+          <div class="filter-actions">
+            <button type="button" id="reset-filters" class="btn-secondary">Reset</button>
+            <button type="button" id="toggle-all-btn" class="btn-secondary" commandfor="dossier-accordion" command="--toggle-all" aria-expanded="false">
+              <span class="label-expand">Expand all</span>
+              <span class="label-collapse">Collapse all</span>
+            </button>
+          </div>
+        </form>
+        <p class="filter-meta" id="filter-count">Showing 32 of 32 verified dossiers</p>
+      </search>
+
+      <div id="dossier-accordion" class="accordion" aria-label="Forensic docket dossiers">
+        <p class="loading-cell">Loading 32 verified dossiers…</p>
+      </div>
+    </section>
+
+    <section id="literature" class="section-block" aria-labelledby="literature-heading">
+      <div class="section-head">
+        <h2 id="literature-heading">Verified Downstream Literature Contamination (DK-32)</h2>
+        <p class="section-desc">
+          Three peer-reviewed studies were measurably distorted by CareFusion SD's 862,992 non-summary (<code>summary_report_flag='N'</code>) BD Alaris <code>FRN</code> servicing reports in 2022 (29.3% of all 2022 MAUDE submissions). Every citation and counterfactual was independently verified live.
+        </p>
+      </div>
+      <div id="literature-grid" class="lit-grid">
+        <p class="loading-cell">Loading verified contamination hits…</p>
+      </div>
+    </section>
+
+    <section id="clusters" class="section-block" aria-labelledby="clusters-heading">
+      <div class="section-head">
+        <h2 id="clusters-heading">Top Macro Manufacturer &times; Product Code Clusters</h2>
+        <p class="section-desc">
+          Wave 1 corpus concentrations across manufacturer and product code pairs. Inspect each cluster's proof backing and docket calibration before drawing causal conclusions.
+        </p>
+      </div>
+      <div tabindex="0" role="region" aria-labelledby="caption-clusters" class="table-wrapper">
+        <table id="table-clusters" class="data-table sortable-table">
+          <caption id="caption-clusters" class="visually-hidden">Top manufacturer and product code clusters</caption>
+          <thead>
+            <tr>
+              <th scope="col" data-type="text"><button type="button" commandfor="table-clusters" command="--sort" aria-description="Sortable">Manufacturer</button></th>
+              <th scope="col" data-type="text"><button type="button" commandfor="table-clusters" command="--sort" aria-description="Sortable">Code</button></th>
+              <th scope="col" data-type="text"><button type="button" commandfor="table-clusters" command="--sort" aria-description="Sortable">Invariant / Sub-Rule</button></th>
+              <th scope="col" data-type="text"><button type="button" commandfor="table-clusters" command="--sort" aria-description="Sortable">Backing</button></th>
+              <th scope="col" data-type="number" class="num"><button type="button" commandfor="table-clusters" command="--sort" aria-description="Sortable">Hits</button></th>
+              <th scope="col" data-type="number" class="num"><button type="button" commandfor="table-clusters" command="--sort" aria-description="Sortable">Deaths</button></th>
+              <th scope="col" data-type="number" class="num"><button type="button" commandfor="table-clusters" command="--sort" aria-description="Sortable">Injuries</button></th>
+            </tr>
+          </thead>
+          <tbody id="tbody-clusters">
+            <tr><td colspan="7" class="loading-cell">Loading manufacturer clusters…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>
+        <strong>openFDA Snapshot:</strong> <code id="footer-snapshot">2026-12-23</code> ·
+        Data provided by the U.S. Food and Drug Administration via openFDA under
+        <a id="footer-license" href="https://open.fda.gov/license/" rel="noopener noreferrer">CC0 1.0 Universal</a>.
+        <a href="https://github.com/sneed-and-feed/maude-verify" rel="noopener noreferrer">Source &amp; Z3 Proofs on GitHub</a>.
+      </p>
+      <p class="disclaimer">
+        Do not rely on openFDA to make decisions regarding medical care. While we make every effort to ensure that data is accurate, you should assume all results are unvalidated.
+      </p>
+    </div>
+  </footer>
+
+  <div id="live-status" role="status" class="visually-hidden"></div>
+</body>
+</html>

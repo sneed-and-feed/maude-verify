@@ -24,6 +24,25 @@ def _is_investigational_record(
     return False
 
 
+def is_literature_cohort_proxy(
+    source_type: str | list[str] | None,
+    narrative: str | None = None,
+) -> bool:
+    """Return True if a record is a retrospective Literature report using a cohort-start proxy date (DK-05/06/09)."""
+    if isinstance(source_type, list):
+        src_joined = " ".join(str(x) for x in source_type).lower()
+    else:
+        src_joined = str(source_type or "").lower()
+    if "literature" in src_joined:
+        return True
+    text = (narrative or "").lower()
+    if "literature article" in text and any(
+        cue in text for cue in ("estimated", "approximate", "study period", "cohort", "date of event is")
+    ):
+        return True
+    return False
+
+
 def evaluate_event_temporal_smt(
     row: dict[str, Any],
     *,
@@ -35,6 +54,9 @@ def evaluate_event_temporal_smt(
     is_ide = _is_investigational_record(
         row.get("exemption_number"),
         row.get("report_source_code"),
+    ) or is_literature_cohort_proxy(
+        row.get("source_type"),
+        row.get("narrative"),
     )
     res = check_temporal_dag(
         mdr_report_key=mdr_key,

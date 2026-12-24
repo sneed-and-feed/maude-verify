@@ -35,6 +35,9 @@ def detect_clone_clusters_in_memory(
             narrative=rec.get("narrative"),
             summary_report_flag=rec.get("summary_report_flag"),
             noe_summarized=rec.get("noe_summarized"),
+            device_date_of_manufacturer=rec.get("device_date_of_manufacturer"),
+            udi_di=rec.get("udi_di"),
+            product_problems=rec.get("product_problems"),
         )
         if comp_hash is None:
             continue
@@ -52,7 +55,16 @@ def detect_clone_clusters_in_memory(
 
         deaths = sum(1 for x in items if x.get("event_type") == "Death")
         injuries = sum(1 for x in items if x.get("event_type") == "Injury")
-        rep = items[0]
+        ordered_items = sorted(
+            items,
+            key=lambda x: (
+                str(x.get("date_received") or ""),
+                int(str(x.get("mdr_report_key") or "0"))
+                if str(x.get("mdr_report_key") or "").isdigit()
+                else 0,
+            ),
+        )
+        rep = ordered_items[0]
         score = round(min(99.0, 30.0 + len(distinct_reports) * 1.5 + deaths * 5.0), 2)
         witnesses.append(
             Witness(
@@ -62,7 +74,7 @@ def detect_clone_clusters_in_memory(
                 proof_tier=3,
                 mdr_report_key=str(rep["mdr_report_key"]),
                 report_number=rep.get("report_number") or None,
-                related_keys=[str(x["mdr_report_key"]) for x in items[:12]],
+                related_keys=[str(x["mdr_report_key"]) for x in ordered_items[:12]],
                 product_code=rep.get("product_code") or None,
                 brand_name=rep.get("brand_name") or None,
                 generic_name=rep.get("generic_name") or None,
@@ -83,7 +95,9 @@ def detect_clone_clusters_in_memory(
                     "total_mdrs_in_cluster": len(items),
                     "death_count": deaths,
                     "injury_count": injuries,
-                    "sample_report_numbers": sorted(distinct_reports)[:10],
+                    "sample_report_numbers": [
+                        str(x.get("report_number")) for x in ordered_items[:10] if x.get("report_number")
+                    ],
                     "date_of_event": rep.get("date_of_event"),
                 },
                 openfda_query=f'mdr_report_key:"{rep["mdr_report_key"]}"',
@@ -119,8 +133,8 @@ def scan_inv_clone(
             ANY_VALUE(pma_pmn_number) AS pma_pmn_number,
             ANY_VALUE(event_type) AS sample_event_type,
             MAX(narrative_len)::INT AS narrative_len,
-            LIST(mdr_report_key ORDER BY date_received, mdr_report_key)[:10] AS sample_keys,
-            LIST(DISTINCT report_number)[:10] AS sample_reports
+            LIST(mdr_report_key ORDER BY date_received, COALESCE(TRY_CAST(mdr_report_key AS BIGINT), 0), mdr_report_key)[:10] AS sample_keys,
+            LIST(report_number ORDER BY date_received, COALESCE(TRY_CAST(mdr_report_key AS BIGINT), 0), mdr_report_key)[:10] AS sample_reports
         FROM read_parquet('{events_glob}')
         WHERE clone_key IS NOT NULL
           AND clone_key <> ''

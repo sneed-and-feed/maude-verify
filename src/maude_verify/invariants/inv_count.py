@@ -145,7 +145,9 @@ def scan_inv_count_smt(
                 COUNT(*)::BIGINT AS total,
                 SUM(CASE WHEN event_type = 'Death' THEN 1 ELSE 0 END)::BIGINT AS deaths,
                 SUM(CASE WHEN event_type = 'Injury' THEN 1 ELSE 0 END)::BIGINT AS injuries,
-                COUNT(DISTINCT manufacturer_d_name)::BIGINT AS distinct_manufacturers
+                COUNT(DISTINCT manufacturer_d_name)::BIGINT AS distinct_manufacturers,
+                SUM(CASE WHEN UPPER(TRIM(COALESCE(summary_report_flag, ''))) = 'N' THEN 1 ELSE 0 END)::BIGINT AS summary_n,
+                SUM(CASE WHEN UPPER(TRIM(COALESCE(summary_report_flag, ''))) = 'Y' THEN 1 ELSE 0 END)::BIGINT AS summary_y
             FROM read_parquet('{events_glob}')
             {where_clause}
             """
@@ -155,6 +157,8 @@ def scan_inv_count_smt(
             "deaths": int(agg[1] or 0),
             "injuries": int(agg[2] or 0),
             "distinct_manufacturers": int(agg[3] or 0),
+            "summary_flag_n": int(agg[4] or 0),
+            "summary_flag_y": int(agg[5] or 0),
         }
         if prevalence[sub_rule]["total"] == 0:
             continue
